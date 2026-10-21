@@ -1,0 +1,8 @@
+# - - - - - - - - Function Signal - - - - - - - -
+def signal(t):
+    return np.sin(2*np.pi*5*t) + 0.5*np.sin(2*np.pi*20*t)
+
+t_function = np.arange(0,1,fs)
+y_Function = signal(t_function)
+
+displayTimeSignal(t_function,y_Function)
