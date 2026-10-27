@@ -1,0 +1,17 @@
+package.xml
+setup.cfg
+setup.py
+rb3_package/__init__.py
+rb3_package/movement.py
+rb3_package/rb3_node.py
+rb3_package/waypointTranslator.py
+rb3_package.egg-info/PKG-INFO
+rb3_package.egg-info/SOURCES.txt
+rb3_package.egg-info/dependency_links.txt
+rb3_package.egg-info/entry_points.txt
+rb3_package.egg-info/requires.txt
+rb3_package.egg-info/top_level.txt
+rb3_package.egg-info/zip-safe
+rb3_package/protocol/__init__.py
+rb3_package/protocol/decoder.py
+resource/rb3_package
