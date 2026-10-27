@@ -1,0 +1,7 @@
+routeComplete() bliver aldrig kaldt... route queue
+ bliver bare overflowed uden at blive til movement commands
+
+dårligt navn til routeComplete queueRouteCommands() er bedre navn
+
+heading navn er dårligt også siden heading og target betyder det samme
+ currentHeading og targetHeading er bedre. eller plannedHeading og targetHeading
