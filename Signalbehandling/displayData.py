@@ -7,7 +7,7 @@ from pathlib import Path
 
 print("Signal Display Program")
 
-def displayFunction(t, y, title, block=False):
+def displayFunction(t, y, title="Chart", block=False):
     plt.figure()
     plt.plot(t,y)
     plt.ylabel("Signal")

@@ -1,57 +1,46 @@
+from displayData import displayFunction
+from displayData import displayDataFile
+from displayData import readDataFile 
+
+
 import numpy as np
-from pathlib import Path
 
-from displayData import displayTimeSignal
+# Sampling
+fs = 16000
+duration = 1.0
+t = np.arange(0, duration, 1/fs)
 
-print("Signal Processing Program")
+# DTMF signal representing digit 5
+f1 = 770
+f2 = 1336
 
-# - - - - - - - - Signal Function - - - - - - - -
+dtmf = np.sin(2*np.pi*f1*t) + np.sin(2*np.pi*f2*t)
 
-def signal(t):
-    return np.sin(2*np.pi*5*t) + 0.5*np.sin(2*np.pi*20*t)
+# Unwanted high-frequency interference
+noise_frequency = 6664
+noise_amplitude = 0.4
 
-# - - - - - - - - Adding Noise - - - - - - - -
+noise = noise_amplitude * np.sin(2*np.pi*noise_frequency*t)
 
-noise_std = 0.1
+# Received signal
+received_signal = dtmf + noise
 
-# - - - - - - - - Sampling - - - - - - - -
+displayFunction(t[:500], received_signal[:500])
 
-fs = 1000          # Sampling frequency [Hz]
-N = 1000           # Number of samples
+import matplotlib.pyplot as plt
 
-t = np.arange(N) / fs
-noise = np.random.normal(0, noise_std, N)
-y = signal(t) + noise
+# Calculate Fourier transform
+N = len(received_signal)
 
-# - - - - - - - - Save Signal - - - - - - - -
+spectrum = np.fft.rfft(received_signal)
 
-# Get project directory
-project_dir = Path(__file__).resolve().parent
+# Determine frequency of each FFT bin
+frequencies = np.fft.rfftfreq(N, d=1/fs)
 
-# Create data directory if needed
-data_dir = project_dir / "data"
-data_dir.mkdir(parents=True, exist_ok=True)
+# Calculate amplitudes
+amplitudes = 2 * np.abs(spectrum) / N
 
-# Specify the next available filename
-file_number = 1
-while (data_dir / f"data{file_number}.txt").exists():
-    file_number += 1
-datafile1 = data_dir / f"data{file_number}.txt"
+displayFunction(frequencies, amplitudes, "DTMF Frequency Spectrum", True)
 
-# Combine time and signal into two columns
-data = np.column_stack((t, y))
 
-# Save data
-np.savetxt(datafile1, data, fmt="%.6f")
 
-print(f"Signal saved to: {datafile1}")
-
-# - - - - - - - - Load Signal - - - - - - - -
-
-data = np.loadtxt(datafile1)
-
-t_data = data[:, 0]
-y_data = data[:, 1]
-
-# Display loaded signal
-displayTimeSignal(t_data, y_data)
