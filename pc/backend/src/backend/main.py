@@ -6,14 +6,14 @@ from audio.dtmf_generator import DTMFGenerator
 def main():
     # Initialize layers
     application = RoutePlanner()
-    protocol = ProtocolEncoder()
+    encoder = ProtocolEncoder()
     audio = DTMFGenerator()
 
     # Generate route
-    commands = application.plan_route()
+    route = application.plan_route()
 
     # Encode commands into protocol symbols
-    symbols = protocol.encode(commands)
+    symbols = encoder.encode(route)
 
     # Generate and transmit DTMF audio
     audio.transmit(symbols)
