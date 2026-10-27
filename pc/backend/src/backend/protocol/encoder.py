@@ -8,7 +8,7 @@ class ProtocolEncoder:
         # Initialize any necessary state or configuration for the encoder
         pass
 
-    def encode(self, data: list[tuple[int, int]]) -> list[Packet]:
+    def encode(self, data: list[tuple[int, int]]) -> list[str]:
         if not data:
             raise ValueError("Data cannot be empty")
 
@@ -20,12 +20,10 @@ class ProtocolEncoder:
             if not all(type(coordinate) is int for coordinate in item):
                 raise ValueError("Both elements of each tuple must be integers")
 
-            # Check the configured grid bounds.
+            # Check coordinate limits
             x, y = item
-            if not (0 <= x <= 5) or not (0 <= y <= 6):
-                raise ValueError(
-                    "X must be in the range 0-5 and Y must be in the range 0-6"
-                )
+            if not (0 <= x <= 999 and 0 <= y <= 999):
+                raise ValueError("Coordinates must be between 0 and 999")
 
             # Encode each axis as three decimal digits, including leading zeroes.
             waypoints.append(f"{x:03d}{y:03d}")
@@ -37,7 +35,7 @@ class ProtocolEncoder:
                 id=1,  # Packet ID starts from 1
                 payload="".join(waypoints),
             )
-            return [packet]
+            return [packet.symbols]
 
         
 
@@ -48,7 +46,7 @@ class ProtocolEncoder:
 
 
         # set first packet type to START, last packet type to END, and all others to CONTINUE
-        packets: list[Packet] = []
+        packets: list[str] = []
         for i, payload in enumerate(payloads):
             if i == 0:
                 packet_type = PacketType.START
@@ -63,8 +61,7 @@ class ProtocolEncoder:
                 id=i + 1,  # Packet ID starts from 1
                 payload="".join(payload),
             )
-            packets.append(packet)
-
+            packets.append(packet.symbols)
 
         return packets
 
