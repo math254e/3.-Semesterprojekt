@@ -1,6 +1,9 @@
 package.xml
 setup.cfg
 setup.py
+protocol/__init__.py
+protocol/checksum.py
+protocol/models.py
 rb3_package/__init__.py
 rb3_package/movement.py
 rb3_package/rb3_node.py
@@ -12,6 +15,14 @@ rb3_package.egg-info/entry_points.txt
 rb3_package.egg-info/requires.txt
 rb3_package.egg-info/top_level.txt
 rb3_package.egg-info/zip-safe
+rb3_package/audio/__init__.py
+rb3_package/audio/dataCollection.py
+rb3_package/audio/errorDetector.py
+rb3_package/audio/main.py
+rb3_package/audio/audio/__init__.py
+rb3_package/audio/audio/audioRecorder.py
+rb3_package/audio/audio/dtmfDecoder.py
+rb3_package/audio/audio/toneTracker.py
 rb3_package/protocol/__init__.py
 rb3_package/protocol/decoder.py
 resource/rb3_package
