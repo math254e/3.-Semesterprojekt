@@ -15,6 +15,13 @@ npm install
 npm run dev
 ```
 
+If PowerShell blocks `npm.ps1`, run these commands from `pc/frontend`:
+
+```powershell
+npm.cmd install
+npm.cmd run dev
+```
+
 Open the address printed by Vite. The development server proxies `/api` requests to the backend on `127.0.0.1:8000`.
 
 If the backend's `.venv` fails with an access error on Windows, use a separate environment in the backend terminal:

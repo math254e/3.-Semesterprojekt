@@ -23,6 +23,8 @@ class movement:
         self.odomReceived = False 
         self.commandActive = False 
 
+        self.grid_cell_size = 0.25 #meter per grid unit
+
         self.currentX = 0.0
         self.currentY = 0.0
         self.startXCoord = 0.0
@@ -30,7 +32,13 @@ class movement:
 
         self.currentHeading = 0.0
 
-        #self.lastWayPoint = None 
+        self.grid_size = 0.25 # meter
+
+        self.currenYaw = 0.0 #meant for turn odom
+        self.startYaw = 0.0 #meant for turn odom
+
+
+        self.lastWayPoint = None
         self.pathPoints = []
 
         timerPeriod = 0.1 # 10 gange i sekundet
@@ -44,9 +52,6 @@ class movement:
 
         self.commandQueue = [] 
         self.commandStartTime = self.node.get_clock().now()
-#        self.addCommand('forward', -10) to hardcode a queue
- 
-
 
 
     def callback(self):
@@ -57,18 +62,18 @@ class movement:
             return 
 
         self._drainRouteQueue()
-        self.routeComplete()
+#        self.routeComplete()
 
         self.commandElapsed = (self.node.get_clock().now() - self.commandStartTime).nanoseconds / 1e9
          
         self.elapsedTime = (self.node.get_clock().now() - self.startTime).nanoseconds / 1e9
-        self.throttledLog(f'{self.elapsedTime}')
+#        self.throttledLog(f'{self.elapsedTime}')
 
         if len(self.commandQueue) == 0:
             self.throttledLog("queue empty")
         else:
             commandType, value = self.commandQueue[0]
-            self.throttledLog(f'{commandType}, {value}')
+#            self.throttledLog(f'{commandType}, {value}')
             if commandType == 'forward':
 
                 if not self.commandActive:
@@ -82,9 +87,23 @@ class movement:
                 movementNotFinished = distanceTravelled < targetDistance
 
             elif commandType == 'turn':
-                duration = math.radians(abs(value)) / self.angularSpeed
+                if not self.commandActive:
+                        self.previousYaw = self.currenYaw
+                        self.turnedYaw = 0.0
+                        self.commandActive = True
 
-                movementNotFinished = self.commandElapsed < duration
+                self.turnedYaw += self.normalizeAngle(self.currenYaw - self.previousYaw)
+                self.previousYaw = self.currenYaw
+
+                targetTurn = math.radians(value)
+                progress = self.turnedYaw if targetTurn >= 0 else -self.turnedYaw
+                movementNotFinished = progress < abs(targetTurn)
+
+                
+
+                #turned = self.normalizeAngle(self.currenYaw - self.startYaw)
+
+                #movementNotFinished = abs(turned) < abs(targetTurn)
 
             if movementNotFinished:
                 if commandType =='forward':
@@ -125,11 +144,17 @@ class movement:
         self.pub.publish(twistStamped)
 
     def addCommand(self, commandType, value): #this is using driving by passed time and not by distance, and for turning it is degrees,  
+        if not self.commandQueue:
+            self.commandStartTime = self.node.get_clock().now()
         self.commandQueue.append((commandType, value))
 
     def odomCallBack(self, msg):
         self.currentX = msg.pose.pose.position.x
         self.currentY = msg.pose.pose.position.y
+
+        q = msg.pose.pose.orientation
+        self.currenYaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+
         self.odomReceived = True
         self.throttledLog(f'current pos x: {self.currentX}, current pos y: {self.currentY}')
 
@@ -157,7 +182,7 @@ class movement:
 
     def setHeading(self, degrees):
         self.currentHeading = math.radians(degrees)
-    '''
+
     def addWaypoint(self, x, y):
         if self.lastWayPoint == None:
             self.lastWayPoint = (x, y)
@@ -165,6 +190,7 @@ class movement:
         dx = x - self.lastWayPoint[0]
         dy = y - self.lastWayPoint[1]
         dist = math.hypot(dx, dy)
+        dist_meters = dist * self.grid_size
 
         if dist == 0:
             return
@@ -175,11 +201,10 @@ class movement:
         if abs(turn) > 1e-9:
             self.addCommand('turn', math.degrees(turn))
 
-        self.addCommand('forward', dist * 100)
+        self.addCommand('forward', dist_meters * 100)
     
         self.currentHeading = target
         self.lastWayPoint = (x, y)
-    '''
 
 
 
@@ -194,47 +219,13 @@ class movement:
             if kind == 'direction':
                 self.setHeading(value)
             elif kind == 'waypoint':
-                x, y = value
-                self.addWaypoint(x, y)
+                self.pathPoints.append(value)
+            elif kind == "end":
+                self.lastWayPoint = None
+                for x,y in self.pathPoints:
+                    self.addWaypoint(x,y)
+                self.pathPoints.clear()
 
     def normalizeAngle(self, angle):
-        angle_norm = ((angle + math.pi) % 2*math.pi) - math.pi
+        angle_norm = ((angle + math.pi) % (2 * math.pi)) - math.pi
         return angle_norm 
-
-        # REVIEW: Har ændret while statement til denne line
-        #  da det er hurtigere og simplere
-
-
- 
-# this commented out code, is for if we need a whole wayPoint path list, before any kind of execution.
-# 
-    def addWaypoint(self, x, y):
-        self.pathPoints.append((x, y))
-# 
-    def routeComplete(self):
-        heading = self.currentHeading
-# 
-        for i in range(1, len(self.pathPoints)):
-            x0, y0 = self.pathPoints[i - 1]
-            x1, y1 = self.pathPoints[i]
-# 
-            dx = x1 - x0
-            dy = y1 - y0
-            dist = math.hypot(dx, dy)
-# 
-            if dist == 0:
-                continue
-# 
-            target = math.atan2(dy, dx)
-            turn = self.normalizeAngle(target - heading)
-# 
-            if abs(turn) > 1e-9:
-                self.addCommand('turn', math.degrees(turn))
-# 
-            self.addCommand('forward', dist * 100)
-# 
-            heading = target
-# 
-        self.currentHeading = heading
-        self.pathPoints = []
-# 

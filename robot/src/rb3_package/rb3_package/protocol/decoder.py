@@ -7,6 +7,7 @@ from typing import Literal
 RouteItem = (
     tuple[Literal["direction"], int]
     | tuple[Literal["waypoint"], tuple[int, int]]
+    | tuple[Literal["end"], None]
 )
 
 class ProtocolDecoder:
@@ -36,6 +37,9 @@ class ProtocolDecoder:
                         x = int(packet.payload[i:i + 3])
                         y = int(packet.payload[i + 3:i + 6])
                         route_queue.put(("waypoint", (x, y)))
+
+                    if packet.type in (PacketType.SINGLE, PacketType.END):
+                        route_queue.put(("end", None))
                             
                 self.last_processed_packet_id = packet.id
         

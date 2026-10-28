@@ -1,0 +1,18 @@
+[13.703s] Invoking command in '/home/pi/project/3.-Semesterprojekt/build/rb3_package': PYTHONPATH=/home/pi/project/3.-Semesterprojekt/build/rb3_package/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/pi/project/3.-Semesterprojekt/install/rb3_package/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/pi/project/3.-Semesterprojekt/build/rb3_package/build --no-deps symlink_data
+[17.126s] running develop
+[19.377s] running egg_info
+[19.570s] writing rb3_package.egg-info/PKG-INFO
+[19.572s] writing dependency_links to rb3_package.egg-info/dependency_links.txt
+[19.574s] writing entry points to rb3_package.egg-info/entry_points.txt
+[19.576s] writing requirements to rb3_package.egg-info/requires.txt
+[19.578s] writing top-level names to rb3_package.egg-info/top_level.txt
+[19.982s] reading manifest file 'rb3_package.egg-info/SOURCES.txt'
+[19.990s] writing manifest file 'rb3_package.egg-info/SOURCES.txt'
+[20.200s] running build_ext
+[20.204s] Creating /home/pi/project/3.-Semesterprojekt/install/rb3_package/lib/python3.12/site-packages/rb3-package.egg-link (link to .)
+[20.210s] Installing movement script to /home/pi/project/3.-Semesterprojekt/install/rb3_package/lib/rb3_package
+[20.213s] Installing rb3_node script to /home/pi/project/3.-Semesterprojekt/install/rb3_package/lib/rb3_package
+[20.216s] 
+[20.217s] Installed /home/pi/project/3.-Semesterprojekt/build/rb3_package
+[20.219s] running symlink_data
+[20.565s] Invoked command in '/home/pi/project/3.-Semesterprojekt/build/rb3_package' returned '0': PYTHONPATH=/home/pi/project/3.-Semesterprojekt/build/rb3_package/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/pi/project/3.-Semesterprojekt/install/rb3_package/lib/python3.12/site-packages:${PYTHONPATH} /usr/bin/python3 -W ignore:setup.py install is deprecated -W ignore:easy_install command is deprecated setup.py develop --editable --build-directory /home/pi/project/3.-Semesterprojekt/build/rb3_package/build --no-deps symlink_data
