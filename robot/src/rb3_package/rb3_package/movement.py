@@ -6,7 +6,7 @@ from rclpy.node import Node
 import math #for the degree conversion
 import time
 from rclpy.signals import SignalHandlerOptions 
-from waypointTranslator import waypointTransImp
+from .waypointTranslator import waypointTransImp
 
 from nav_msgs.msg import Odometry #odometry or /odom is used so the robot knows its coordinates
 
