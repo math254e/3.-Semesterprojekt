@@ -4,6 +4,8 @@ package_name = 'rb3_package'
 
 packages = find_packages(exclude=['test'])
 
+packages = find_packages(exclude=['test'])
+
 setup(
     name=package_name,
     version='0.1.0',
