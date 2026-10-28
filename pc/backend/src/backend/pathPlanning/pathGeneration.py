@@ -23,16 +23,36 @@ class GridPath:
         self.grid = self.setupGrid()
         
         self.parent = self.aStarSearch()
-        path = [None]
+        self.path = [None]
         if self.found != True:
             print("No path found")
         else:
-            path = self.reconstructPath()
+            self.path = self.reconstructPath()
+            self.path = self.shortenPath(self.path)
             print("Path found")
-        self.printMat(path)
+        self.printMat(self.path)
+        #self.printMat(path)
 
     def getPath(self):
         return self.path
+
+    def shortenPath(self,path): # Removes intermediate nodes
+        pathPoint = path[0]
+        newPath = []
+        case = 0
+        for i in range(len(path)-1):
+            if (((abs(path[i][0] - path[i+1][0]) == 0) and (abs(path[i][1] - path[i+1][1]) != 0))): # Change in y
+                if case != 1:
+                    newPath.append(pathPoint)
+                    case = 1
+                pathPoint = path[i+1]
+            elif (((abs(path[i][1] - path[i+1][1]) == 0) and (abs(path[i][0] - path[i+1][0]) != 0))): # Change in x
+                if case != 2:
+                    newPath.append(pathPoint)
+                    case = 2
+                pathPoint = path[i+1]
+        newPath.append(pathPoint)
+        return newPath
 
     def makeGrid(self,val=0):
         xLine = []
