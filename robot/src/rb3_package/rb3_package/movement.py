@@ -24,7 +24,7 @@ class movement:
         self.odomReceived = False 
         self.commandActive = False 
 
-        self.grid_cell_size = 0.25 #meter per grid unit
+        self.grid_cell_size = 0.25 - 0.0225 #meter per grid unit
 
         self.currentX = 0.0
         self.currentY = 0.0
@@ -32,8 +32,6 @@ class movement:
         self.startYCoord = 0.0
 
         self.currentHeading = 0.0
-
-        self.grid_size = 0.25 # meter
 
         self.currenYaw = 0.0 #meant for turn odom
         self.startYaw = 0.0 #meant for turn odom
@@ -98,7 +96,7 @@ class movement:
 
                 targetTurn = math.radians(value)
                 progress = self.turnedYaw if targetTurn >= 0 else -self.turnedYaw
-                movementNotFinished = progress < abs(targetTurn-0.01)
+                movementNotFinished = progress < abs(targetTurn)-0.02
 
                 #turned = self.normalizeAngle(self.currenYaw - self.startYaw)
 
@@ -178,10 +176,6 @@ class movement:
         self.pub.publish(twistStamped)
 
 
-    def setHeading(self, value):
-        self.currentHeading = value # / 10 
-
-
 
 
     def _drainRouteQueue(self):
@@ -193,7 +187,7 @@ class movement:
 
             kind, value = item
             if kind == 'direction':
-                self.setHeading(value)
+                self.currentHeading = value / 10
             elif kind == 'waypoint':
                 self.pathPoints.append(value)
             elif kind == "end":
