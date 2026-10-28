@@ -226,7 +226,7 @@ class Deg45Path:
                     self.obstacles[i][j] = self.obstacles[i][j]//self.factor
 
         # Setup grid
-        m = math.sqrt(2)
+        m = round(math.sqrt(2))
         self.moves = [[1,0],[-1,0],[0,1],[0,-1],[m,m],[-m,m],[m,-m],[-m,-m]]
         self.found = False
         self.grid = self.setupGrid()
@@ -367,8 +367,8 @@ class Deg45Path:
             
             # Estimate neighbors
             for i in range(len(self.moves)):
-                nxI = cx + round(self.moves[i][0])
-                nyI = cy + round(self.moves[i][1])
+                nxI = cx + self.moves[i][0]
+                nyI = cy + self.moves[i][1]
 
                 if ((nxI < 0) or (nxI >= self.nx) or (nyI < 0) or (nyI >= self.ny)): # Check for out of bounds
                     continue
@@ -402,3 +402,216 @@ class Deg45Path:
 # 0 0 0
 #test21 = Deg45Path(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]])
 #test21.printMat(test21.getPath())
+
+
+class DegTurnPath:
+    def __init__(self,x,y,start,end,obs = None,turnDeg=90,factr=1,clc=0.5): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
+        self.factor = factr
+        self.nx = x//self.factor +1
+        self.ny = y//self.factor +1
+        self.dDeg = turnDeg
+        self.dRad = turnDeg*180/math.pi
+        self.clearance = clc
+
+        # Normalize input coordinates
+        self.startPoint = start
+        for i in range(len(self.startPoint)):
+            self.startPoint[i] = self.startPoint[i]//self.factor
+        self.endPoint = end
+        for i in range(len(self.endPoint)):
+            self.endPoint[i] = self.endPoint[i]//self.factor
+        self.obstacles = obs
+        if self.obstacles != None:
+            for i in range(len(self.obstacles)):
+                for j in range(len(self.obstacles[i])):
+                    self.obstacles[i][j] = self.obstacles[i][j]//self.factor
+
+        # Setup grid
+        self.moves = []
+        for i in range(round((2*math.pi)//self.dRad)): # Generate movement options
+            x = math.cos(i*self.dRad)
+            y = math.sin(i*self.dRad)
+            x = round(abs(x)+self.clearance) * self.sign(x)
+            y = round(abs(y)+self.clearance) * self.sign(y)
+            self.moves.append([x,y])
+        
+        self.found = False
+        self.grid = self.setupGrid()
+
+        # Setup path
+        self.parent = self.aStarSearch()
+        self.path = [None]
+        if self.found != True:
+            print("No path found")
+        else:
+            self.path = self.reconstructPath()
+            self.path = self.shortenPath(self.path)
+            print("Path found")
+        
+        #self.printMat(self.path)
+    
+    def sign(self,val):
+        if val<0:
+            return -1
+        else:
+            return 0
+
+    def degToRad(self, deg):
+        return deg*180/math.pi
+
+    def getPath(self):
+        return self.path
+
+    def shortenPath(self,path): # Removes intermediate nodes
+        pathPoint = path[0]
+        newPath = []
+        case = 0
+        for i in range(len(path)-1):
+            if (((abs(path[i][0] - path[i+1][0]) == 0) and (abs(path[i][1] - path[i+1][1]) != 0))): # Change in y
+                if case != 1:
+                    print(case)
+                    newPath.append(pathPoint)
+                    case = 1
+                pathPoint = path[i+1]
+            elif (((abs(path[i][1] - path[i+1][1]) == 0) and (abs(path[i][0] - path[i+1][0]) != 0))): # Change in x
+                if case != 2:
+                    print(case)
+                    newPath.append(pathPoint)
+                    case = 2
+                pathPoint = path[i+1]
+            elif (((path[i][1] - path[i+1][1] < 0) and (path[i][0] - path[i+1][0] < 0)) or ((path[i][1] - path[i+1][1] > 0) and (path[i][0] - path[i+1][0] > 0))): # / shaped change
+                if case != 3:
+                    print(case)
+                    newPath.append(pathPoint)
+                    case = 3
+                pathPoint = path[i+1]
+            elif (((path[i][1] - path[i+1][1] < 0) and (path[i][0] - path[i+1][0] > 0)) or ((path[i][1] - path[i+1][1] > 0) and (path[i][0] - path[i+1][0] < 0))): # \ shaped change
+                if case != 4:
+                    print(case)
+                    newPath.append(pathPoint)
+                    case = 4
+                pathPoint = path[i+1]
+        newPath.append(pathPoint) # Add end point
+        return newPath
+
+    def makeGrid(self,val=0):
+        xLine = []
+        for i in range(self.nx): # Create x line
+            xLine.append(val)
+        yLine = []
+        for i in range(self.ny): # Add an x line to each y line
+            yLine.append(xLine.copy())
+        return yLine
+
+    def setupGrid(self):
+        grid = self.makeGrid(0)
+        if self.obstacles != None:
+            for i in range(len(self.obstacles)): # Insert obstacles
+                grid[self.obstacles[i][1]][self.obstacles[i][0]] = 1
+
+        # Check for start/end collision
+        if grid[self.startPoint[1]][self.startPoint[0]] == 1:
+            raise ValueError("Start point on obstacle")
+        if grid[self.endPoint[1]][self.endPoint[0]] == 1:
+            raise ValueError("End point on obstacle")
+        
+        return grid
+
+    def printMat(self,mat):
+        for x,y in enumerate(mat):
+            print(f"{x} ; {y}")
+
+    def eucDis(self,a,b): # Diagonal diastance (in units of path cost)
+        return (math.sqrt(math.pow(a-self.endPoint[0],2) + math.pow(b-self.endPoint[1],2))) # Estimated cost from position to end point
+
+    def isAny(self,mat,val,inverse = False):
+        for i in range(len(mat)): # create x line
+            for j in range(len(mat[i])): # add an x line to each y line
+                if inverse == False:
+                    if mat[i][j] == val:
+                        return True
+                elif inverse == True:
+                    if mat[i][j] != val:
+                        return True
+        return False
+
+    def getLowIdx(self,mat):
+        lowCoord = [0,0]
+        lowVal = mat[0][0]
+        for i in range(len(mat)):
+            for j in range(len(mat[i])):
+                if mat[i][j] < lowVal:
+                    lowVal = mat[i][j]
+                    lowCoord = [i,j]
+        return lowCoord
+
+    def aStarSearch(self):
+        inf = float('inf')
+        g = self.makeGrid(inf) # Cost from start to a given position
+        f = self.makeGrid(inf)
+        openSpot = self.makeGrid(0)
+        closedSpot = self.makeGrid(0)
+        parent = self.makeGrid(None)
+
+        g[self.startPoint[1]][self.startPoint[0]] = 0 # Set cost from start to start
+        f[self.startPoint[1]][self.startPoint[0]] = self.eucDis(self.startPoint[0],self.startPoint[1]) # Set estimated total path length
+        openSpot[self.startPoint[1]][self.startPoint[0]] = 1 # Define start node as open
+
+        while (self.isAny(openSpot,0,True)): #any(any(row) for row in openSpot):
+            fMasked = f.copy()
+            for i in range(len(fMasked)): # Set all closed values to f=inf
+                for j in range(len(fMasked[i])):
+                    if openSpot[i][j] == 0:
+                        fMasked[i][j] = inf
+            
+            # Get idx for lowest masked f
+            lowestValCoord = self.getLowIdx(fMasked)
+            cx = lowestValCoord[1]
+            cy = lowestValCoord[0]
+
+            # Check for completion
+            if ((cx==self.endPoint[0]) and (cy==self.endPoint[1])):
+                self.found = True
+                break
+
+            # Close node
+            openSpot[cy][cx] = 0
+            closedSpot[cy][cx] = 1
+            
+            # Estimate neighbors
+            for i in range(len(self.moves)):
+                nxI = cx + self.moves[i][0]
+                nyI = cy + self.moves[i][1]
+
+                if ((nxI < 0) or (nxI >= self.nx) or (nyI < 0) or (nyI >= self.ny)): # Check for out of bounds
+                    continue
+                elif ((self.grid[nyI][nxI] == 1) or (closedSpot[nyI][nxI]) == 1): # Check for collision
+                    continue
+
+                # Calculate cheapest route
+                tentative = g[cy][cx] + self.factor
+                if tentative < g[nyI][nxI]:
+                    g[nyI][nxI] = tentative
+                    f[nyI][nxI] = tentative + self.eucDis(nxI,nyI)
+                    parent[nyI][nxI] = [cx,cy]
+                    openSpot[nyI][nxI] = 1
+        
+        return parent
+
+    def reconstructPath(self):
+        path = [self.endPoint.copy()]
+        while self.startPoint != path[-1]:
+            path.append(self.parent[path[-1][1]][path[-1][0]])
+        path.reverse()
+        for i in range(len(path)):
+            for j in range(len(path[i])):
+                path[i][j] = path[i][j]*self.factor
+        return path
+
+# g 1 s
+# 0 1 0
+# 0 1 0
+# 0 1 0
+# 0 0 0
+test31 = DegTurnPath(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]],90,1,0.5)
+test31.printMat(test31.getPath())
