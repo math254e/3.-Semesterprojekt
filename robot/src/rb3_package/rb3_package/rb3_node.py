@@ -1,15 +1,15 @@
 #!/usr/bin/env python
 
 import rclpy
-from rb3_package.movement import movement
+from rb3_package.movement import Movement
 import time
 
 
 def main():
-    move = movement()
-    move.move(0.22, 0)
+    move = Movement()
+    move.move(0.22, 0.)
     time.sleep(1)
-    move.move(0,0)
+    move.move(0.,0.)
 
 
 
