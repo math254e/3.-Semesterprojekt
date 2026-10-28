@@ -6,6 +6,7 @@ from rclpy.node import Node
 import math #for the degree conversion
 import time
 from rclpy.signals import SignalHandlerOptions 
+from waypointTranslator import waypointTransImp
 
 from nav_msgs.msg import Odometry #odometry or /odom is used so the robot knows its coordinates
 
@@ -180,31 +181,9 @@ class movement:
         self.pub.publish(twistStamped)
 
 
-    def setHeading(self, degrees):
-        self.currentHeading = math.radians(degrees)
+    def setHeading(self, value):
+        self.currentHeading = value # / 10 
 
-    def addWaypoint(self, x, y):
-        if self.lastWayPoint == None:
-            self.lastWayPoint = (x, y)
-            return   
-        dx = x - self.lastWayPoint[0]
-        dy = y - self.lastWayPoint[1]
-        dist = math.hypot(dx, dy)
-        dist_meters = dist * self.grid_size
-
-        if dist == 0:
-            return
-
-        target = math.atan2(dy, dx)
-        turn = self.normalizeAngle(target - self.currentHeading)
-
-        if abs(turn) > 1e-9:
-            self.addCommand('turn', math.degrees(turn))
-
-        self.addCommand('forward', dist_meters * 100)
-    
-        self.currentHeading = target
-        self.lastWayPoint = (x, y)
 
 
 
@@ -221,10 +200,20 @@ class movement:
             elif kind == 'waypoint':
                 self.pathPoints.append(value)
             elif kind == "end":
-                self.lastWayPoint = None
-                for x,y in self.pathPoints:
-                    self.addWaypoint(x,y)
-                self.pathPoints.clear()
+                self.buildRoute()
+    
+    def buildRoute(self):
+        if len(self.pathPoints) >= 2:
+            translator = waypointTransImp(self.pathPoints, self.currentHeading, comCleanup=False, curve=False)
+
+            for cmdType, value in translator.getCommands():
+                if cmdType == 'turn':
+                    if abs(value) > 1e-6:
+                        self.addCommand('turn', value)
+                elif cmdType == 'move':
+                    if abs(value) > 1e-9:
+                        self.addCommand('forward', value * self.grid_cell_size * 100)
+        self.pathPoints.clear()
 
     def normalizeAngle(self, angle):
         angle_norm = ((angle + math.pi) % (2 * math.pi)) - math.pi
