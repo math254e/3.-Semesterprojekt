@@ -1,0 +1,217 @@
+[0.000000] (-) TimerEvent: {}
+[0.001147] (rb3_package) JobQueued: {'identifier': 'rb3_package', 'dependencies': OrderedDict()}
+[0.003488] (rb3_package) JobStarted: {'identifier': 'rb3_package'}
+[0.098903] (-) TimerEvent: {}
+[0.200007] (-) TimerEvent: {}
+[0.301195] (-) TimerEvent: {}
+[0.402661] (-) TimerEvent: {}
+[0.503767] (-) TimerEvent: {}
+[0.605257] (-) TimerEvent: {}
+[0.706443] (-) TimerEvent: {}
+[0.807667] (-) TimerEvent: {}
+[0.908670] (-) TimerEvent: {}
+[1.009658] (-) TimerEvent: {}
+[1.110609] (-) TimerEvent: {}
+[1.211668] (-) TimerEvent: {}
+[1.312899] (-) TimerEvent: {}
+[1.495287] (-) TimerEvent: {}
+[1.596372] (-) TimerEvent: {}
+[1.697472] (-) TimerEvent: {}
+[1.798481] (-) TimerEvent: {}
+[1.899422] (-) TimerEvent: {}
+[2.000402] (-) TimerEvent: {}
+[2.101397] (-) TimerEvent: {}
+[2.202341] (-) TimerEvent: {}
+[2.303345] (-) TimerEvent: {}
+[2.404487] (-) TimerEvent: {}
+[2.505722] (-) TimerEvent: {}
+[2.606691] (-) TimerEvent: {}
+[2.707715] (-) TimerEvent: {}
+[2.808650] (-) TimerEvent: {}
+[2.909655] (-) TimerEvent: {}
+[3.010631] (-) TimerEvent: {}
+[3.111663] (-) TimerEvent: {}
+[3.212644] (-) TimerEvent: {}
+[3.313647] (-) TimerEvent: {}
+[3.414637] (-) TimerEvent: {}
+[3.515701] (-) TimerEvent: {}
+[3.616708] (-) TimerEvent: {}
+[3.717651] (-) TimerEvent: {}
+[3.818581] (-) TimerEvent: {}
+[3.919466] (-) TimerEvent: {}
+[4.020441] (-) TimerEvent: {}
+[4.121423] (-) TimerEvent: {}
+[4.222430] (-) TimerEvent: {}
+[4.323510] (-) TimerEvent: {}
+[4.424496] (-) TimerEvent: {}
+[4.525498] (-) TimerEvent: {}
+[4.626749] (-) TimerEvent: {}
+[4.727775] (-) TimerEvent: {}
+[4.828868] (-) TimerEvent: {}
+[4.930014] (-) TimerEvent: {}
+[5.031191] (-) TimerEvent: {}
+[5.132266] (-) TimerEvent: {}
+[5.233743] (-) TimerEvent: {}
+[5.334710] (-) TimerEvent: {}
+[5.435686] (-) TimerEvent: {}
+[5.536745] (-) TimerEvent: {}
+[5.637740] (-) TimerEvent: {}
+[5.738855] (-) TimerEvent: {}
+[5.840012] (-) TimerEvent: {}
+[5.941082] (-) TimerEvent: {}
+[6.042181] (-) TimerEvent: {}
+[6.143307] (-) TimerEvent: {}
+[6.244389] (-) TimerEvent: {}
+[6.352453] (-) TimerEvent: {}
+[6.453490] (-) TimerEvent: {}
+[6.554763] (-) TimerEvent: {}
+[6.655800] (-) TimerEvent: {}
+[6.757035] (-) TimerEvent: {}
+[6.858120] (-) TimerEvent: {}
+[6.959202] (-) TimerEvent: {}
+[7.060220] (-) TimerEvent: {}
+[7.161181] (-) TimerEvent: {}
+[7.262142] (-) TimerEvent: {}
+[7.363152] (-) TimerEvent: {}
+[7.464319] (-) TimerEvent: {}
+[7.565369] (-) TimerEvent: {}
+[7.666346] (-) TimerEvent: {}
+[7.767304] (-) TimerEvent: {}
+[7.868324] (-) TimerEvent: {}
+[7.969283] (-) TimerEvent: {}
+[8.070280] (-) TimerEvent: {}
+[8.171255] (-) TimerEvent: {}
+[8.272268] (-) TimerEvent: {}
+[8.373281] (-) TimerEvent: {}
+[8.474298] (-) TimerEvent: {}
+[8.575273] (-) TimerEvent: {}
+[8.676283] (-) TimerEvent: {}
+[8.777284] (-) TimerEvent: {}
+[8.878285] (-) TimerEvent: {}
+[8.979250] (-) TimerEvent: {}
+[9.080670] (-) TimerEvent: {}
+[9.181944] (-) TimerEvent: {}
+[9.282969] (-) TimerEvent: {}
+[9.383996] (-) TimerEvent: {}
+[9.485056] (-) TimerEvent: {}
+[9.586207] (-) TimerEvent: {}
+[9.687345] (-) TimerEvent: {}
+[9.788435] (-) TimerEvent: {}
+[9.889735] (-) TimerEvent: {}
+[9.990962] (-) TimerEvent: {}
+[10.092065] (-) TimerEvent: {}
+[10.193153] (-) TimerEvent: {}
+[10.294177] (-) TimerEvent: {}
+[10.395168] (-) TimerEvent: {}
+[10.496339] (-) TimerEvent: {}
+[10.597400] (-) TimerEvent: {}
+[10.698337] (-) TimerEvent: {}
+[10.799289] (-) TimerEvent: {}
+[10.900413] (-) TimerEvent: {}
+[11.001429] (-) TimerEvent: {}
+[11.102430] (-) TimerEvent: {}
+[11.203388] (-) TimerEvent: {}
+[11.304388] (-) TimerEvent: {}
+[11.405346] (-) TimerEvent: {}
+[11.506339] (-) TimerEvent: {}
+[11.607347] (-) TimerEvent: {}
+[11.708361] (-) TimerEvent: {}
+[11.809285] (-) TimerEvent: {}
+[11.910286] (-) TimerEvent: {}
+[12.011293] (-) TimerEvent: {}
+[12.112349] (-) TimerEvent: {}
+[12.213309] (-) TimerEvent: {}
+[12.314388] (-) TimerEvent: {}
+[12.415326] (-) TimerEvent: {}
+[12.516330] (-) TimerEvent: {}
+[12.617326] (-) TimerEvent: {}
+[12.718494] (-) TimerEvent: {}
+[12.819707] (-) TimerEvent: {}
+[12.920856] (-) TimerEvent: {}
+[13.022182] (-) TimerEvent: {}
+[13.064233] (rb3_package) Command: {'cmd': ['/usr/bin/python3', '-W', 'ignore:setup.py install is deprecated', '-W', 'ignore:easy_install command is deprecated', 'setup.py', 'develop', '--editable', '--build-directory', '/home/pi/project/robotmovement/build/rb3_package/build', '--no-deps', 'symlink_data'], 'cwd': '/home/pi/project/robotmovement/build/rb3_package', 'env': OrderedDict({'LESSOPEN': '| /usr/bin/lesspipe %s', 'USER': 'pi', 'SSH_CLIENT': '10.126.26.84 59132 22', 'XDG_SESSION_TYPE': 'tty', 'SHLVL': '1', 'LD_LIBRARY_PATH': '/home/pi/turtlebot3_ws/install/coin_d4_driver/lib:/opt/ros/jazzy/lib/aarch64-linux-gnu:/opt/ros/jazzy/lib', 'HOME': '/home/pi', 'OLDPWD': '/home/pi/project/robotmovement/robot/src/rb3_package/rb3_package', 'SSH_TTY': '/dev/pts/1', 'ROS_PYTHON_VERSION': '3', 'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/1000/bus', 'COLCON_PREFIX_PATH': '/home/pi/project/robotmovement/install:/home/pi/turtlebot3_ws/install', 'ROS_DISTRO': 'jazzy', 'LOGNAME': 'pi', '_': '/usr/bin/colcon', 'ROS_VERSION': '2', 'XDG_SESSION_CLASS': 'user', 'TERM': 'xterm-256color', 'XDG_SESSION_ID': '5', 'PATH': '/home/pi/.local/bin:/opt/ros/jazzy/bin:/home/pi/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin', 'XDG_RUNTIME_DIR': '/run/user/1000', 'LANG': 'C.UTF-8', 'RMW_IMPLEMENTATION': 'rmw_fastrtps_cpp', 'LS_COLORS': 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=00:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.avif=01;35:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:*~=00;90:*#=00;90:*.bak=00;90:*.crdownload=00;90:*.dpkg-dist=00;90:*.dpkg-new=00;90:*.dpkg-old=00;90:*.dpkg-tmp=00;90:*.old=00;90:*.orig=00;90:*.part=00;90:*.rej=00;90:*.rpmnew=00;90:*.rpmorig=00;90:*.rpmsave=00;90:*.swp=00;90:*.tmp=00;90:*.ucf-dist=00;90:*.ucf-new=00;90:*.ucf-old=00;90:', 'ROS_DOMAIN_ID': '30', 'AMENT_PREFIX_PATH': '/home/pi/project/robotmovement/install/rb3_package:/home/pi/turtlebot3_ws/install/turtlebot3:/home/pi/turtlebot3_ws/install/turtlebot3_teleop:/home/pi/turtlebot3_ws/install/turtlebot3_bringup:/home/pi/turtlebot3_ws/install/turtlebot3_node:/home/pi/turtlebot3_ws/install/turtlebot3_example:/home/pi/turtlebot3_ws/install/turtlebot3_description:/home/pi/turtlebot3_ws/install/ld08_driver:/home/pi/turtlebot3_ws/install/coin_d4_driver:/opt/ros/jazzy', 'SHELL': '/bin/bash', 'LESSCLOSE': '/usr/bin/lesspipe %s %s', 'ROS_AUTOMATIC_DISCOVERY_RANGE': 'SUBNET', 'PWD': '/home/pi/project/robotmovement/build/rb3_package', 'TURTLEBOT3_MODEL': 'burger', 'SSH_CONNECTION': '10.126.26.84 59132 10.126.128.10 22', 'XDG_DATA_DIRS': '/usr/local/share:/usr/share:/var/lib/snapd/desktop', 'LDS_MODEL': 'LDS-02', 'PYTHONPATH': '/home/pi/project/robotmovement/build/rb3_package/prefix_override:/usr/lib/python3/dist-packages/colcon_core/task/python/colcon_distutils_commands:/home/pi/project/robotmovement/install/rb3_package/lib/python3.12/site-packages:/home/pi/project/robotmovement/build/rb3_package:/home/pi/project/robotmovement/install/rb3_package/lib/python3.12/site-packages:/home/pi/turtlebot3_ws/build/turtlebot3_teleop:/home/pi/turtlebot3_ws/install/turtlebot3_teleop/lib/python3.12/site-packages:/home/pi/turtlebot3_ws/build/turtlebot3_example:/home/pi/turtlebot3_ws/install/turtlebot3_example/lib/python3.12/site-packages:/opt/ros/jazzy/lib/python3.12/site-packages', 'COLCON': '1', 'CMAKE_PREFIX_PATH': '/home/pi/turtlebot3_ws/install/turtlebot3:/home/pi/turtlebot3_ws/install/turtlebot3_bringup:/home/pi/turtlebot3_ws/install/turtlebot3_node:/home/pi/turtlebot3_ws/install/turtlebot3_description:/home/pi/turtlebot3_ws/install/ld08_driver:/home/pi/turtlebot3_ws/install/coin_d4_driver'}), 'shell': False}
+[13.122458] (-) TimerEvent: {}
+[13.223579] (-) TimerEvent: {}
+[13.324424] (-) TimerEvent: {}
+[13.425396] (-) TimerEvent: {}
+[13.526419] (-) TimerEvent: {}
+[13.627363] (-) TimerEvent: {}
+[13.728297] (-) TimerEvent: {}
+[13.829238] (-) TimerEvent: {}
+[13.930248] (-) TimerEvent: {}
+[14.031240] (-) TimerEvent: {}
+[14.132249] (-) TimerEvent: {}
+[14.233257] (-) TimerEvent: {}
+[14.334246] (-) TimerEvent: {}
+[14.435219] (-) TimerEvent: {}
+[14.536204] (-) TimerEvent: {}
+[14.637208] (-) TimerEvent: {}
+[14.738212] (-) TimerEvent: {}
+[14.839218] (-) TimerEvent: {}
+[14.940271] (-) TimerEvent: {}
+[15.041357] (-) TimerEvent: {}
+[15.142296] (-) TimerEvent: {}
+[15.243297] (-) TimerEvent: {}
+[15.344296] (-) TimerEvent: {}
+[15.445228] (-) TimerEvent: {}
+[15.546222] (-) TimerEvent: {}
+[15.647236] (-) TimerEvent: {}
+[15.748334] (-) TimerEvent: {}
+[15.849340] (-) TimerEvent: {}
+[15.950331] (-) TimerEvent: {}
+[15.970923] (rb3_package) StdoutLine: {'line': b'running develop\n'}
+[16.050618] (-) TimerEvent: {}
+[16.151513] (-) TimerEvent: {}
+[16.252577] (-) TimerEvent: {}
+[16.358701] (-) TimerEvent: {}
+[16.459674] (-) TimerEvent: {}
+[16.560640] (-) TimerEvent: {}
+[16.661587] (-) TimerEvent: {}
+[16.762471] (-) TimerEvent: {}
+[16.863434] (-) TimerEvent: {}
+[16.964392] (-) TimerEvent: {}
+[17.065416] (-) TimerEvent: {}
+[17.166431] (-) TimerEvent: {}
+[17.267445] (-) TimerEvent: {}
+[17.368436] (-) TimerEvent: {}
+[17.469448] (-) TimerEvent: {}
+[17.570462] (-) TimerEvent: {}
+[17.671484] (-) TimerEvent: {}
+[17.772427] (-) TimerEvent: {}
+[17.856668] (rb3_package) StdoutLine: {'line': b'running egg_info\n'}
+[17.858035] (rb3_package) StdoutLine: {'line': b'creating rb3_package.egg-info\n'}
+[17.872702] (-) TimerEvent: {}
+[17.973719] (-) TimerEvent: {}
+[18.023167] (rb3_package) StdoutLine: {'line': b'writing rb3_package.egg-info/PKG-INFO\n'}
+[18.025479] (rb3_package) StdoutLine: {'line': b'writing dependency_links to rb3_package.egg-info/dependency_links.txt\n'}
+[18.027108] (rb3_package) StdoutLine: {'line': b'writing entry points to rb3_package.egg-info/entry_points.txt\n'}
+[18.028453] (rb3_package) StdoutLine: {'line': b'writing requirements to rb3_package.egg-info/requires.txt\n'}
+[18.029679] (rb3_package) StdoutLine: {'line': b'writing top-level names to rb3_package.egg-info/top_level.txt\n'}
+[18.030924] (rb3_package) StdoutLine: {'line': b"writing manifest file 'rb3_package.egg-info/SOURCES.txt'\n"}
+[18.073965] (-) TimerEvent: {}
+[18.174987] (-) TimerEvent: {}
+[18.275966] (-) TimerEvent: {}
+[18.376900] (-) TimerEvent: {}
+[18.384892] (rb3_package) StdoutLine: {'line': b"reading manifest file 'rb3_package.egg-info/SOURCES.txt'\n"}
+[18.390129] (rb3_package) StdoutLine: {'line': b"writing manifest file 'rb3_package.egg-info/SOURCES.txt'\n"}
+[18.477159] (-) TimerEvent: {}
+[18.571586] (rb3_package) StdoutLine: {'line': b'running build_ext\n'}
+[18.577363] (-) TimerEvent: {}
+[18.582661] (rb3_package) StdoutLine: {'line': b'Creating /home/pi/project/robotmovement/install/rb3_package/lib/python3.12/site-packages/rb3-package.egg-link (link to .)\n'}
+[18.590824] (rb3_package) StdoutLine: {'line': b'Installing movement script to /home/pi/project/robotmovement/install/rb3_package/lib/rb3_package\n'}
+[18.593714] (rb3_package) StdoutLine: {'line': b'Installing rb3_node script to /home/pi/project/robotmovement/install/rb3_package/lib/rb3_package\n'}
+[18.596124] (rb3_package) StdoutLine: {'line': b'\n'}
+[18.597380] (rb3_package) StdoutLine: {'line': b'Installed /home/pi/project/robotmovement/build/rb3_package\n'}
+[18.598569] (rb3_package) StdoutLine: {'line': b'running symlink_data\n'}
+[18.599601] (rb3_package) StdoutLine: {'line': b'creating /home/pi/project/robotmovement/install/rb3_package/share/ament_index\n'}
+[18.600905] (rb3_package) StdoutLine: {'line': b'creating /home/pi/project/robotmovement/install/rb3_package/share/ament_index/resource_index\n'}
+[18.602056] (rb3_package) StdoutLine: {'line': b'creating /home/pi/project/robotmovement/install/rb3_package/share/ament_index/resource_index/packages\n'}
+[18.603108] (rb3_package) StdoutLine: {'line': b'symbolically linking /home/pi/project/robotmovement/build/rb3_package/resource/rb3_package -> /home/pi/project/robotmovement/install/rb3_package/share/ament_index/resource_index/packages\n'}
+[18.604634] (rb3_package) StdoutLine: {'line': b'symbolically linking /home/pi/project/robotmovement/build/rb3_package/package.xml -> /home/pi/project/robotmovement/install/rb3_package/share/rb3_package\n'}
+[18.677812] (-) TimerEvent: {}
+[18.779007] (-) TimerEvent: {}
+[18.880145] (-) TimerEvent: {}
+[18.924387] (rb3_package) CommandEnded: {'returncode': 0}
+[18.980354] (-) TimerEvent: {}
+[19.070368] (rb3_package) JobEnded: {'identifier': 'rb3_package', 'rc': 0}
+[19.075849] (-) EventReactorShutdown: {}
