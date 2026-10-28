@@ -17,11 +17,13 @@ class GridPath:
             for i in range(len(self.obstacles)):
                 for j in range(len(self.obstacles[i])):
                     self.obstacles[i][j] = self.obstacles[i][j]//self.factor
-        
+
+        # Setup grid
         self.moves = [[1,0],[-1,0],[0,1],[0,-1]]
         self.found = False
         self.grid = self.setupGrid()
-        
+
+        # Setup path
         self.parent = self.aStarSearch()
         self.path = [None]
         if self.found != True:
@@ -30,8 +32,8 @@ class GridPath:
             self.path = self.reconstructPath()
             self.path = self.shortenPath(self.path)
             print("Path found")
+        
         self.printMat(self.path)
-        #self.printMat(path)
 
     def getPath(self):
         return self.path
@@ -51,24 +53,25 @@ class GridPath:
                     newPath.append(pathPoint)
                     case = 2
                 pathPoint = path[i+1]
-        newPath.append(pathPoint)
+        newPath.append(pathPoint) # Add end point
         return newPath
 
     def makeGrid(self,val=0):
         xLine = []
-        for i in range(self.nx): # create x line
+        for i in range(self.nx): # Create x line
             xLine.append(val)
         yLine = []
-        for i in range(self.ny): # add an x line to each y line
+        for i in range(self.ny): # Add an x line to each y line
             yLine.append(xLine.copy())
         return yLine
 
     def setupGrid(self):
         grid = self.makeGrid(0)
         if self.obstacles != None:
-            for i in range(len(self.obstacles)): # insert obstacles
+            for i in range(len(self.obstacles)): # Insert obstacles
                 grid[self.obstacles[i][1]][self.obstacles[i][0]] = 1
-        
+
+        # Check for start/end collision
         if grid[self.startPoint[1]][self.startPoint[0]] == 1:
             raise ValueError("Start point on obstacle")
         if grid[self.endPoint[1]][self.endPoint[0]] == 1:
@@ -114,7 +117,7 @@ class GridPath:
 
         g[self.startPoint[1]][self.startPoint[0]] = 0 # Set cost from start to start
         f[self.startPoint[1]][self.startPoint[0]] = self.manHeu(self.startPoint[0],self.startPoint[1]) # Set estimated total path length
-        openSpot[self.startPoint[1]][self.startPoint[0]] = 1 # Set cost from start to start
+        openSpot[self.startPoint[1]][self.startPoint[0]] = 1 # Define start node as open
 
         while (self.isAny(openSpot,0,True)): #any(any(row) for row in openSpot):
             fMasked = f.copy()
@@ -183,11 +186,11 @@ class GridPath:
 # 0 0 0
 # 0 1 1
 # 0 0 s
-GridPath(2,4, [2,0], [0,4],[[1,1],[2,1],[0,3],[1,3]])
+#GridPath(2,4, [2,0], [0,4],[[1,1],[2,1],[0,3],[1,3]])
 
 # g 1 s
 # 0 1 0
 # 0 1 0
 # 0 1 0
 # 0 0 0
-GridPath(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]])
+#GridPath(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]])
