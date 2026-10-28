@@ -15,3 +15,4 @@ export PYTHONPATH="$PWD/shared${PYTHONPATH:+:$PYTHONPATH}"
 ros2 run rb3_package rb3_node
 
 
+http://localhost:5173/

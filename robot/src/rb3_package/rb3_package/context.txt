@@ -27,3 +27,9 @@ cd ~/project/3.-Semesterprojekt
 colcon build --base-paths robot/src --packages-select rb3_package \
   --build-base "$HOME/.local/share/rb3-colcon/build" \
   --install-base "$HOME/.local/share/rb3-colcon/install"
+REmember to fix:
+
+use heading payload to implement into movement.
+
+fix directional arrow in webside
+
