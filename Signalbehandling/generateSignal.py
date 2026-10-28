@@ -37,6 +37,13 @@ spectrum = np.fft.rfft(received_signal)
 # Determine frequency of each FFT bin
 frequencies = np.fft.rfftfreq(N, d=1/fs)
 
+#Frequencies should only consist
+# of two signals from the catalog, any other is noise...
+
+#if frequency j-20< frequencies[i] < j+20
+#for loop inside for loop one for frequencies we are looking for
+# others for the biggest 2 or more sources for frequencies
+
 # Calculate amplitudes
 amplitudes = 2 * np.abs(spectrum) / N
 
