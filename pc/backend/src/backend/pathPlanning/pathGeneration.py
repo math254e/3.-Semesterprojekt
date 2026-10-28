@@ -33,9 +33,6 @@ class GridPath:
 
     def getPath(self):
         return self.path
-    
-    def toIdx(self,p):
-        return round(p/self.factor)
 
     def makeGrid(self,val=0):
         xLine = []
