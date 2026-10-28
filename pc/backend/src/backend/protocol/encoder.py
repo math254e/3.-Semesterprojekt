@@ -1,7 +1,4 @@
-
-from .models import Packet, PacketType
-
-
+from protocol import Packet, PacketType
 
 class ProtocolEncoder:
     def __init__(self):
