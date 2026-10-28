@@ -33,7 +33,7 @@ class GridPath:
             self.path = self.shortenPath(self.path)
             print("Path found")
         
-        self.printMat(self.path)
+        #self.printMat(self.path)
 
     def getPath(self):
         return self.path
@@ -173,24 +173,32 @@ class GridPath:
                 
 
 
-
-#GridPath(4,5,[2,5],[2,0],[[3,0],[1,2],[2,2],[4,2],[0,3],[2,4],[3,4]],1) # Basic test
-#GridPath(100, 125, [50, 125], [50, 0],[[75, 0], [25, 50], [50, 50], [100, 50], [0, 75], [50, 100], [75, 100]], 25) # with factor=25
-#GridPath(4,5,[2,5],[2,0],[[3,0],[1,2],[2,2],[4,2],[0,3],[2,4],[3,4],[3,2]],1) # No path
-#GridPath(4,5,[2,5],[2,0]) # No obstacles
-#GridPath(5,6,[2,6],[2,0],[[3,0],[1,2],[2,2],[4,2],[0,3],[2,4],[3,4],[3,2]],1) # Expand grid area
-#GridPath(4,5,[2,5],[2,0],[[1,0],[2,1],[3,1],[3,2],[1,3],[2,4],[3,4],[4,4]],1) # Path requires going backwards
+# Test Cases
+#t1 = GridPath(4,5,[2,5],[2,0],[[3,0],[1,2],[2,2],[4,2],[0,3],[2,4],[3,4]],1) # Basic test
+#t1.printMat(t1.getPath())
+#t2 = GridPath(100, 125, [50, 125], [50, 0],[[75, 0], [25, 50], [50, 50], [100, 50], [0, 75], [50, 100], [75, 100]], 25) # with factor=25
+#t2.printMat(t2.getPath())
+#t3 = GridPath(4,5,[2,5],[2,0],[[3,0],[1,2],[2,2],[4,2],[0,3],[2,4],[3,4],[3,2]],1) # No path
+#t3.printMat(t3.getPath())
+#t4 = GridPath(4,5,[2,5],[2,0]) # No obstacles
+#t4.printMat(t4.getPath())
+#t5 = GridPath(5,6,[2,6],[2,0],[[3,0],[1,2],[2,2],[4,2],[0,3],[2,4],[3,4],[3,2]],1) # Expand grid area
+#t5.printMat(t5.getPath())
+#t6 = GridPath(4,5,[2,5],[2,0],[[1,0],[2,1],[3,1],[3,2],[1,3],[2,4],[3,4],[4,4]],1) # Path requires going backwards
+#t6.printMat(t6.getPath())
 
 # g 0 0
 # 1 1 0
 # 0 0 0
 # 0 1 1
 # 0 0 s
-#GridPath(2,4, [2,0], [0,4],[[1,1],[2,1],[0,3],[1,3]])
+#test1 = GridPath(2,4, [2,0], [0,4],[[1,1],[2,1],[0,3],[1,3]])
+#test1.printMat(test1.getPath())
 
 # g 1 s
 # 0 1 0
 # 0 1 0
 # 0 1 0
 # 0 0 0
-#GridPath(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]])
+#test2 = GridPath(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]])
+#test2.printMat(test2.getPath())
