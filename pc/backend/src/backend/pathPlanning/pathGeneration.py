@@ -1,6 +1,6 @@
 #import numpy as np
 class GridPath:
-    def __init__(self,x,y,start,end,obs,factr=1): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
+    def __init__(self,x,y,start,end,obs = None,factr=1): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
         self.factor = factr
         self.nx = x//self.factor +1
         self.ny = y//self.factor +1
@@ -13,9 +13,10 @@ class GridPath:
         for i in range(len(self.endPoint)):
             self.endPoint[i] = self.endPoint[i]//self.factor
         self.obstacles = obs
-        for i in range(len(self.obstacles)):
-            for j in range(len(self.obstacles[i])):
-                self.obstacles[i][j] = self.obstacles[i][j]//self.factor
+        if self.obstacles != None:
+            for i in range(len(self.obstacles)):
+                for j in range(len(self.obstacles[i])):
+                    self.obstacles[i][j] = self.obstacles[i][j]//self.factor
         
         self.moves = [[1,0],[-1,0],[0,1],[0,-1]]
         self.found = False
@@ -47,8 +48,9 @@ class GridPath:
 
     def setupGrid(self):
         grid = self.makeGrid(0)
-        for i in range(len(self.obstacles)): # insert obstacles
-            grid[self.obstacles[i][1]][self.obstacles[i][0]] = 1
+        if self.obstacles != None:
+            for i in range(len(self.obstacles)): # insert obstacles
+                grid[self.obstacles[i][1]][self.obstacles[i][0]] = 1
         
         if grid[self.startPoint[1]][self.startPoint[0]] == 1:
             raise ValueError("Start point on obstacle")
