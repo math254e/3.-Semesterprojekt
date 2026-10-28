@@ -88,14 +88,16 @@ class movement:
 
             elif commandType == 'turn':
                 if not self.commandActive:
-                    self.startYaw = self.currenYaw
-                    self.commandActive = True
+                        self.previousYaw = self.currenYaw
+                        self.turnedYaw = 0.0
+                        self.commandActive = True
+
+                self.turnedYaw += self.normalizeAngle(self.currenYaw - self.previousYaw)
+                self.previousYaw = self.currenYaw
 
                 targetTurn = math.radians(value)
-
-                turned = self.normalizeAngle(self.currenYaw - self.startYaw)
-
-                movementNotFinished = abs(turned) < abs(targetTurn)
+                progress = self.turnedYaw if targetTurn >= 0 else -self.turnedYaw
+                movementNotFinished = progress < abs(targetTurn)
 
             if movementNotFinished:
                 if commandType =='forward':
@@ -173,7 +175,7 @@ class movement:
 
 
     def setHeading(self, degrees):
-        self.currentHeading = math.radians(degrees)
+        self.currentHeading = math.radians(degrees) / 10
 
     def addWaypoint(self, x, y):
         if self.lastWayPoint == None:

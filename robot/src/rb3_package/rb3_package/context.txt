@@ -21,3 +21,9 @@ ros2 launch rb3_package robot.launch.py
 Launch with the install under ~/.local/share/rb3-colcon
 source ~/.local/share/rb3-colcon/install/setup.bash
 PYTHONUNBUFFERED=1 ros2 launch rb3_package robot.launch.py
+
+
+cd ~/project/3.-Semesterprojekt
+colcon build --base-paths robot/src --packages-select rb3_package \
+  --build-base "$HOME/.local/share/rb3-colcon/build" \
+  --install-base "$HOME/.local/share/rb3-colcon/install"
