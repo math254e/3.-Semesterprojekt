@@ -1,7 +1,7 @@
 #!/usr/bin/env python
 
 import rclpy
-import movement
+from rb3_package.movement import movement
 import time
 
 
