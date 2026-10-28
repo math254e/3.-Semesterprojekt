@@ -1,25 +1,19 @@
-import numpy as np
-import matplotlib.pyplot as plt
-from pathlib import Path
-
+from audioRecorder import startRecording
 from displayData import displayFunction
-from displayData import displayDataFile
-from displayData import readDataFile 
 
-from antiAliasingsFilter import antiAliasingsFilter
+import numpy as np
 
-print("Signal Processing Program")
+print("INITIATING VARIABLES")
 
-time_data, signal_data = readDataFile("data2.txt")
-print(f"Loaded {signal_data.size} samples")
+sampleTime = 2
 
-#displayDataFile("data2.txt")
+fs = 48000
 
-print("Before AntiAliazingsFilter: \n")
-displayFunction(time_data, signal_data, "Before AntiAliazingsFilter")
+print("PROGRAM STARTED")
 
+audioSample = startRecording(sampleTime, fs)
 
-time_data, signal_data = antiAliasingsFilter(time_data, signal_data)
+t = np.arange(0, sampleTime, 1/fs)
 
-print("After AntiAliazingsFilter: \n")
-displayFunction(time_data, signal_data, "After AntiAliazingsFilter", True)
+displayFunction(t, audioSample, "Audio Sample", True)
+

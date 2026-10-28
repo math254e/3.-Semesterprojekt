@@ -48,6 +48,36 @@ frequencies = np.fft.rfftfreq(N, d=1/fs)
 amplitudes = 2 * np.abs(spectrum) / N
 
 displayFunction(frequencies, amplitudes, "DTMF Frequency Spectrum", True)
+'''
+for i in range(len(frequencies)):
+    print(frequencies[:i])
+
+for i in amplitudes:
+    for j, amplitude in enumerate(amplitudes):
+        if amplitude > 200.1:
+            print(f"{frequencies[j]} Hz: amplitude {amplitude}")
+'''
+
+expectedFrequencies = [697, 770, 852, 941, 1209, 1336, 1447]
+
+strongestSignals = []
+for i in range(len(frequencies)):
+    if(amplitudes[i] > 0.1):
+        strongestSignals.append(frequencies[i])
+
+for strongestSignal in strongestSignals:
+    print(strongestSignal)
 
 
+print("Section 2:")
 
+amplitudeThreshold = 0.1
+approvedFrequencies = []
+
+for j in range(len(strongestSignals)):
+    for i in range(len(expectedFrequencies)):
+        if(expectedFrequencies[i]+amplitudeThreshold > strongestSignals[j] > expectedFrequencies[i]-amplitudeThreshold):
+            approvedFrequencies.append(strongestSignals[j])
+
+for approvedFrequency in approvedFrequencies:
+    print(approvedFrequency)
