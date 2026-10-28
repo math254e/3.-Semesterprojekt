@@ -1,6 +1,0 @@
-Metadata-Version: 2.1
-Name: rb3-package
-Version: 0.1.0
-Summary: ROS 2 package for the RB3 robot application and waypoint protocol decoder.
-Maintainer: AlexanderKamuk, Bosssebastian, JakobFMoeller, Math254e, spnrnav
-Maintainer-email: alkam25@student.sdu.dk, sejun25@student.sdu.dk, jakmo25@student.sdu.dk, mtoft24@student.sdu.dk, anmil25@student.sdu.dk

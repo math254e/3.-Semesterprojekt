@@ -1,3 +1,0 @@
-[console_scripts]
-movement = rb3_package.movement:main
-rb3_node = rb3_package.rb3_node:main
