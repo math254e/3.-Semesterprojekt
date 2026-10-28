@@ -42,13 +42,13 @@ class movement:
         self.lastWayPoint = None
         self.pathPoints = []
 
-        timerPeriod = 0.1 # 10 gange i sekundet
+        timerPeriod = 0.05 # 10 gange i sekundet
         self.time = self.node.create_timer(timerPeriod, self.callback)
 
         self.lastLogTime = self.node.get_clock().now() # adding loggin time so logging doesnt spam terminal
         self.logInterval = 1.0 #seconds between every log print
 
-        self.angularSpeed = 1.5 #max speed -> 2.84
+        self.angularSpeed = 2.5 #max speed -> 2.84
         self.linearSpeed = 0.1 #max speed -> 0.22
 
         self.commandQueue = [] 
@@ -98,9 +98,7 @@ class movement:
 
                 targetTurn = math.radians(value)
                 progress = self.turnedYaw if targetTurn >= 0 else -self.turnedYaw
-                movementNotFinished = progress < abs(targetTurn)
-
-                
+                movementNotFinished = progress < abs(targetTurn-0.01)
 
                 #turned = self.normalizeAngle(self.currenYaw - self.startYaw)
 
@@ -115,12 +113,11 @@ class movement:
                         self.linearVelocity = -self.linearSpeed
                         self.angularVelocity = 0.0
                 elif commandType == 'turn':
+                    self.linearVelocity = 0.0
                     if value > 0:
-                        self.linearVelocity = 0.0
-                        self.angularVelocity = self.angularSpeed
+                        self.angularVelocity = self.angularSpeed* max(1-(max(0,progress)/abs(targetTurn)),0.03)
                     elif value < 0:
-                        self.linearVelocity = 0.0
-                        self.angularVelocity = -self.angularSpeed
+                        self.angularVelocity = -self.angularSpeed* max(1-(max(0,progress)/abs(targetTurn)),0.03)
 
             else:
                 self.commandQueue.pop(0)

@@ -46,8 +46,10 @@ class RobotNode(Node):
         self.route_queue.put(("direction", 0))
         self.route_queue.put(("waypoint", (0, 0)))
         self.route_queue.put(("waypoint", (1, 0)))
-        self.route_queue.put(("waypoint", (1, 0)))
         self.route_queue.put(("waypoint", (1, 1)))
+        self.route_queue.put(("waypoint", (0, 1)))
+        self.route_queue.put(("waypoint", (0, 0)))
+        self.route_queue.put(("waypoint", (0.001, 0)))
         self.route_queue.put(("end", None))
         
         #self.signal_worker = Thread(target=self.signal_processor.signal_worker, args=(self.symbol_queue,))
