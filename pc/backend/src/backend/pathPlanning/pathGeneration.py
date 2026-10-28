@@ -1,4 +1,4 @@
-#import numpy as np
+#import math
 class GridPath:
     def __init__(self,x,y,start,end,obs = None,factr=1): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
         self.factor = factr
@@ -84,7 +84,7 @@ class GridPath:
             print(f"{x} ; {y}")
 
     def manHeu(self,a,b): # Manhattan heuristic (in units of path cost)
-        return (abs(a-self.endPoint[0]) + abs(b-self.endPoint[1]))*self.factor
+        return (abs(a-self.endPoint[0]) + abs(b-self.endPoint[1]))*self.factor # Estimated cost from position to end point
 
     def isAny(self,mat,val,inverse = False):
         for i in range(len(mat)): # create x line
@@ -109,7 +109,7 @@ class GridPath:
 
     def aStarSearch(self):
         inf = float('inf')
-        g = self.makeGrid(inf)
+        g = self.makeGrid(inf) # Cost from start to a given position
         f = self.makeGrid(inf)
         openSpot = self.makeGrid(0)
         closedSpot = self.makeGrid(0)
