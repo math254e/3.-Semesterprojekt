@@ -1,4 +1,5 @@
 .vscode/
-.vscode/settings.jsonbuild/
+.vscode/settings.json/
+build/
 install/
 log/
