@@ -1,0 +1,157 @@
+#import numpy as np
+class GridPath:
+    def __init__(self,x,y,start,end,obs,factr=1): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
+        self.factor = factr
+        self.nx = x//self.factor +1
+        self.ny = y//self.factor +1
+
+        # Normalize input coordinates
+        self.startPoint = start
+        for i in range(len(self.startPoint)):
+            self.startPoint[i] = self.startPoint[i]//self.factor
+        self.endPoint = end
+        for i in range(len(self.endPoint)):
+            self.endPoint[i] = self.endPoint[i]//self.factor
+        self.obstacles = obs
+        for i in range(len(self.obstacles)):
+            for j in range(len(self.obstacles[i])):
+                self.obstacles[i][j] = self.obstacles[i][j]//self.factor
+        
+        self.moves = [[1,0],[-1,0],[0,1],[0,-1]]
+        self.found = False
+        self.grid = self.setupGrid()
+        
+        self.parent = self.aStarSearch()
+        path = [None]
+        if self.found != True:
+            print("No path found")
+        else:
+            path = self.reconstructPath()
+            print("Path found")
+        self.printMat(path)
+
+    def getPath(self):
+        return self.path
+    
+    def toIdx(self,p):
+        return round(p/self.factor)
+
+    def makeGrid(self,val=0):
+        xLine = []
+        for i in range(self.nx): # create x line
+            xLine.append(val)
+        yLine = []
+        for i in range(self.ny): # add an x line to each y line
+            yLine.append(xLine.copy())
+        return yLine
+
+    def setupGrid(self):
+        grid = self.makeGrid(0)
+        for i in range(len(self.obstacles)): # insert obstacles
+            grid[self.obstacles[i][1]][self.obstacles[i][0]] = 1
+        
+        if grid[self.startPoint[1]][self.startPoint[0]] == 1:
+            raise ValueError("Start point on obstacle")
+        if grid[self.endPoint[1]][self.endPoint[0]] == 1:
+            raise ValueError("End point on obstacle")
+        
+        return grid
+
+    def printMat(self,mat):
+        for x,y in enumerate(mat):
+            print(f"{x} ; {y}")
+
+    def manHeu(self,a,b): # Manhattan heuristic (in units of path cost)
+        return (abs(a-self.endPoint[0]) + abs(b-self.endPoint[1]))*self.factor
+
+    def isAny(self,mat,val,inverse = False):
+        for i in range(len(mat)): # create x line
+            for j in range(len(mat[i])): # add an x line to each y line
+                if inverse == False:
+                    if mat[i][j] == val:
+                        return True
+                elif inverse == True:
+                    if mat[i][j] != val:
+                        return True
+        return False
+
+    def getLowIdx(self,mat):
+        lowCoord = [0,0]
+        lowVal = mat[0][0]
+        for i in range(len(mat)):
+            for j in range(len(mat[i])):
+                if mat[i][j] < lowVal:
+                    lowVal = mat[i][j]
+                    lowCoord = [i,j]
+        return lowCoord
+
+    def aStarSearch(self):
+        inf = float('inf')
+        g = self.makeGrid(inf)
+        f = self.makeGrid(inf)
+        openSpot = self.makeGrid(0)
+        closedSpot = self.makeGrid(0)
+        parent = self.makeGrid(None)
+
+        g[self.startPoint[1]][self.startPoint[0]] = 0 # Set cost from start to start
+        f[self.startPoint[1]][self.startPoint[0]] = self.manHeu(self.startPoint[0],self.startPoint[1]) # Set estimated total path length
+        openSpot[self.startPoint[1]][self.startPoint[0]] = 1 # Set cost from start to start
+
+        while (self.isAny(openSpot,0,True)): #any(any(row) for row in openSpot):
+            fMasked = f.copy()
+            for i in range(len(fMasked)): # Set all closed values to f=inf
+                for j in range(len(fMasked[i])):
+                    if openSpot[i][j] == 0:
+                        fMasked[i][j] = inf
+            
+            # Get idx for lowest masked f
+            lowestValCoord = self.getLowIdx(fMasked)
+            cx = lowestValCoord[1]
+            cy = lowestValCoord[0]
+
+            # Check for completion
+            if ((cx==self.endPoint[0]) and (cy==self.endPoint[1])):
+                self.found = True
+                break
+
+            # Close node
+            openSpot[cy][cx] = 0
+            closedSpot[cy][cx] = 1
+            
+            # Estimate neighbors
+            for i in range(len(self.moves)):
+                nxI = cx + self.moves[i][0]
+                nyI = cy + self.moves[i][1]
+
+                if ((nxI < 0) or (nxI >= self.nx) or (nyI < 0) or (nyI >= self.ny)): # Check for out of bounds
+                    continue
+                elif ((self.grid[nyI][nxI] == 1) or (closedSpot[nyI][nxI]) == 1): # Check for collision
+                    continue
+
+                # Calculate cheapest route
+                tentative = g[cy][cx] + self.factor
+                if tentative < g[nyI][nxI]:
+                    g[nyI][nxI] = tentative
+                    f[nyI][nxI] = tentative + self.manHeu(nxI,nyI)
+                    parent[nyI][nxI] = [cx,cy]
+                    openSpot[nyI][nxI] = 1
+        
+        return parent
+
+    def reconstructPath(self):
+        path = [self.endPoint.copy()]
+        while self.startPoint != path[-1]:
+            path.append(self.parent[path[-1][1]][path[-1][0]])
+        path.reverse()
+        for i in range(len(path)):
+            for j in range(len(path[i])):
+                path[i][j] = path[i][j]*self.factor
+        return path
+
+                
+
+
+
+#GridPath(4,5,[2,5],[2,0],[[3,0],[1,2],[2,2],[4,2],[0,3],[2,4],[3,4]],1)
+#GridPath(100, 125, [50, 125], [50, 0],[[75, 0], [25, 50], [50, 50], [100, 50], [0, 75], [50, 100], [75, 100]], 25)
+#print("code made it through")
