@@ -186,6 +186,8 @@ class GridPath:
 #t5.printMat(t5.getPath())
 #t6 = GridPath(4,5,[2,5],[2,0],[[1,0],[2,1],[3,1],[3,2],[1,3],[2,4],[3,4],[4,4]],1) # Path requires going backwards
 #t6.printMat(t6.getPath())
+#t7 = GridPath(3,3,[2,2],[2,2],[[1,0]],1) # Start = end
+#t7.printMat(t7.getPath())
 
 # g 0 0
 # 1 1 0
