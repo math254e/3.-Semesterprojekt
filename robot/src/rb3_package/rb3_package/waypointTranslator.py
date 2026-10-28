@@ -45,7 +45,7 @@ class waypointTrans:
             turn = self.normalize(target-heading)
 
             if abs(turn) > 1e-9:
-                commandList.append(["turn",math.degrees(turn-2*math.pi)]) # negative turn = clockwise, positive turn = counter clockwise
+                commandList.append(["turn",math.degrees(turn)]) # negative turn = clockwise, positive turn = counter clockwise
             
             commandList.append(["move",dist]) # Each turn must be followed by a move
             heading = target
@@ -89,7 +89,7 @@ class waypointTransImp: # Chooses shortest turn
             self.commandList.remove(["move",0.0])
     
     def normalize(self,angle):
-        if (angle > math.pi) or (angle < -math.pi):
+        if (abs(angle) > math.pi):
             return ((angle + math.pi) % (2 * math.pi)) - math.pi
         else:
             return angle
@@ -120,7 +120,7 @@ class waypointTransImp: # Chooses shortest turn
             turn = self.normalize(target-heading)
 
             if abs(turn) > 1e-9:
-                turn = math.degrees(turn-2*math.pi)
+                turn = math.degrees(turn)
                 if abs(turn) <= 90: # Basic turn
                     commandList.append(["turn",turn]) # negative turn = clockwise, positive turn = counter clockwise
                 else: # Reverse turn
@@ -164,7 +164,7 @@ class waypointTransImp: # Chooses shortest turn
 
 #path1 = [[0,0],[3,0],[1,-4],[-4,-3]]
 #path2 = [[0,0],[3,3],[-1,2],[0,5]]
-path3 = [[0,0],[4,0],[4,4],[8,4]]
+#path3 = [[0,0],[4,0],[4,4],[8,4]]
 
 #print("--------PATH_1--------")
 #test1 = waypointTransImp(path1,0.0)
