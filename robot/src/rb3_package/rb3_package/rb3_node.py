@@ -43,7 +43,7 @@ class RobotNode(Node):
         self.movement = movement(self, self.route_queue)
 
         #for testing
-        self.route_queue.put(("direction", 31.4)) #47.124
+        self.route_queue.put(("direction", 0)) #47.124 31.4
 
         self.route_queue.put(("waypoint", (2, 0)))
         self.route_queue.put(("waypoint", (2, 1)))
@@ -54,7 +54,7 @@ class RobotNode(Node):
         self.route_queue.put(("waypoint", (1, 1)))
         self.route_queue.put(("waypoint", (2, 1)))
         self.route_queue.put(("waypoint", (2, 0)))
-        self.route_queue.put(("waypoint", (0.0001, 0)))
+        self.route_queue.put(("waypoint", (2.0001, 0)))
         
         self.route_queue.put(("end", None))
         
