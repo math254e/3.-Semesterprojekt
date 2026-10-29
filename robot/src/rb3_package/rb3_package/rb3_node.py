@@ -51,20 +51,20 @@ class RobotNode(Node):
         self.tone_worker = Thread(target=self.tracker.run)
 
         #for testing
-        self.route_queue.put(("direction", 0)) #47.124 31.4
+#        self.route_queue.put(("direction", 0)) #47.124 31.4
 
-        self.route_queue.put(("waypoint", (2, 0)))
-        self.route_queue.put(("waypoint", (2, 1)))
-        self.route_queue.put(("waypoint", (1, 1)))
-        self.route_queue.put(("waypoint", (0, 1)))
-        self.route_queue.put(("waypoint", (0, 0)))
-        self.route_queue.put(("waypoint", (0, 1)))
-        self.route_queue.put(("waypoint", (1, 1)))
-        self.route_queue.put(("waypoint", (2, 1)))
-        self.route_queue.put(("waypoint", (2, 0)))
-        self.route_queue.put(("waypoint", (2.0001, 0)))
+#        self.route_queue.put(("waypoint", (2, 0)))
+#        self.route_queue.put(("waypoint", (2, 1)))
+#        self.route_queue.put(("waypoint", (1, 1)))
+#        self.route_queue.put(("waypoint", (0, 1)))
+#        self.route_queue.put(("waypoint", (0, 0)))
+#        self.route_queue.put(("waypoint", (0, 1)))
+#        self.route_queue.put(("waypoint", (1, 1)))
+#        self.route_queue.put(("waypoint", (2, 1)))
+#        self.route_queue.put(("waypoint", (2, 0)))
+#        self.route_queue.put(("waypoint", (2.0001, 0)))
 
-        self.route_queue.put(("end", None))
+#        self.route_queue.put(("end", None))
 
         self.decoder = ProtocolDecoder()
         self.movement = movement(self, self.route_queue)
