@@ -50,7 +50,7 @@ class waypointTrans:
             target = math.atan2(dy,dx)
             turn = self.normalize(target-heading)
 
-            if abs(turn) > 1e-9:
+            if abs(turn) > 0.1: # Hardcoded offset of 5,6 degrees
                 commandList.append(["turn",math.degrees(turn)]) # negative turn = clockwise, positive turn = counter clockwise
             
             commandList.append(["move",dist]) # Each turn must be followed by a move
@@ -61,6 +61,7 @@ class waypointTrans:
 
 class waypointTransImp: # Chooses shortest turn
     def __init__(self, path, heading = 0.0, comCleanup = False, curve = False, factor = 25): # path = waypoints received, heading = robot initial heading in rad, comCleanup = enable deletion of 0 degree turns and 0m movement, curve = enable curved turns, factor = size of cell in grid in cm (only used for curved turn)
+        self.path = path.copy()
         self.commandList = self.translate(path,heading)
 
         if comCleanup == True: # Cleanup procedure
@@ -76,6 +77,10 @@ class waypointTransImp: # Chooses shortest turn
             return math.degrees(self.finalHeading)
         else:
             return self.finalHeading
+    
+    def returnPath(self):
+        newPath = self.path[::-1]
+        return self.translate(newPath, self.finalHeading)
 
     def cleanup(self): # Remove 0 degree turn and 0m movement from command list
         turnVal = 0
@@ -122,7 +127,7 @@ class waypointTransImp: # Chooses shortest turn
             target = math.atan2(dy,dx)
             turn = self.normalize(target-heading)
 
-            if abs(turn) > 1e-9:
+            if abs(turn) > 0.1: # Hardcoded offset of 5,6 degrees
                 turn = math.degrees(turn)
                 if abs(turn) <= 90: # Basic turn
                     commandList.append(["turn",turn]) # negative turn = clockwise, positive turn = counter clockwise

@@ -206,6 +206,7 @@ class movement:
         if len(self.pathPoints) >= 2:
             translator = waypointTransImp(self.pathPoints, self.currentHeading, comCleanup=False, curve=False)
 
+            # Move to target cell
             for cmdType, value in translator.getCommands():
                 if cmdType == 'turn':
                     if abs(value) > 1e-6:
@@ -213,7 +214,17 @@ class movement:
                 elif cmdType == 'move':
                     if abs(value) > 1e-9:
                         self.addCommand('forward', value * self.grid_cell_size * 100)
+                
+            # Return home
+            for cmdType, value in translator.returnPath():
+                if cmdType == 'turn':
+                    if abs(value) > 1e-6:
+                        self.addCommand('turn', value)
+                elif cmdType == 'move':
+                    if abs(value) > 1e-9:
+                        self.addCommand('forward', value * self.grid_cell_size * 100)
         self.pathPoints.clear()
+        
 
     def normalizeAngle(self, angle):
         angle_norm = ((angle + math.pi) % (2 * math.pi)) - math.pi
