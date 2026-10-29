@@ -3,7 +3,7 @@ set -eo pipefail
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")"
 
-expected_branch=feature/dtmf-comparison
+expected_branch=main
 opencr_port=/dev/serial/by-id/usb-ROBOTIS_OpenCR_Virtual_ComPort_in_FS_Mode_FFFFFFFEFFFF-if00
 current_branch="$(git branch --show-current)"
 
