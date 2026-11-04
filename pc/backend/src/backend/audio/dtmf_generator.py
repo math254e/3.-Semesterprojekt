@@ -23,6 +23,15 @@ class DTMFGenerator:
             dtmf_signal *= 0.8 / np.max(np.abs(dtmf_signal))
             sd.play(dtmf_signal, samplerate=44_100, blocking=True)
 
+    def transmit_tone(self, symbol: str):
+        if len(symbol) != 1 or symbol not in "0123456789ABCD*#":
+            raise ValueError("Provide one DTMF symbol: 0–9, A–D, *, or #")
 
+        dtmf_signal = np.fromiter(
+            generate(parse(symbol), sample_rate=44_100),
+            dtype=np.float32,
+        )
+        dtmf_signal *= 0.8 / np.max(np.abs(dtmf_signal))
+        sd.play(dtmf_signal, samplerate=44_100, blocking=True)
 
 
