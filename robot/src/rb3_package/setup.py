@@ -1,6 +1,23 @@
+from pathlib import Path
+
 from setuptools import find_packages, setup
 
 package_name = 'rb3_package'
+shared_protocol_path = Path(__file__).resolve().parents[3] / 'shared' / 'protocol'
+
+if not (shared_protocol_path / '__init__.py').is_file():
+    raise FileNotFoundError(f'Shared protocol package not found at {shared_protocol_path}')
+
+packages = find_packages(exclude=['test'])
+# Install the shared source as part of rb3_package, without maintaining a copy.
+packages.extend(
+    package
+    for package in find_packages(
+        where=str(shared_protocol_path.parent),
+        include=['protocol', 'protocol.*'],
+    )
+    if package not in packages
+)
 
 packages = find_packages(exclude=['test'])
 
