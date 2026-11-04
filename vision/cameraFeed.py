@@ -8,6 +8,8 @@ detector = cv.QRCodeDetector()
 def find_obsticals(grid_size = [5,5]):
     print(f"grid size: {grid_size}.")
 
+    px_per_square = 120
+
     # load in the image
     img =  cv.imread('input.jpg')
 
@@ -78,21 +80,20 @@ def find_obsticals(grid_size = [5,5]):
 
         # find the correct gird
         src_pts = np.array([tl, tr, br, bl], dtype=np.float32)
-    
-        map_size = 800
+        cols, rows = grid_size
+
+        map_width = cols * px_per_square
+        map_height = rows * px_per_square
         dst_pts = np.array([
             [0,0],                   # Top-Left Frame Map
-            [map_size, 0],           # Top-Right Frame Map
-            [map_size, map_size],    # Bottom-Right Frame Map
-            [0, map_size]            # Bottom-Left Frame Map
+            [map_width, 0],           # Top-Right Frame Map
+            [map_width, map_height],    # Bottom-Right Frame Map
+            [0, map_height]            # Bottom-Left Frame Map
         ], dtype=np.float32)
 
         M = cv.getPerspectiveTransform(src_pts, dst_pts)
 
 
-        cols, rows = grid_size
-        cell_width = map_size / cols
-        cell_height = map_size / rows
 
         obstacles_in_grid = []
 
@@ -107,8 +108,8 @@ def find_obsticals(grid_size = [5,5]):
 
             for c in range(cols):
                 for r in range(rows):
-                    cell_center_x = (c + 0.5) * cell_width
-                    cell_center_y = (r + 0.5) * cell_height
+                    cell_center_x = (c + 0.5) * px_per_square
+                    cell_center_y = (r + 0.5) * px_per_square
                     
                     dist = np.hypot(trans_x - cell_center_x, trans_y - cell_center_y)
                     if dist < min_dist:
