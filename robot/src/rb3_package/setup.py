@@ -20,7 +20,8 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'rb3_node = rb3_package.rb3_node:main'
+            'rb3_node = rb3_package.rb3_node:main',
+            'movement = rb3_package.movement:main'
         ],
     },
 )
