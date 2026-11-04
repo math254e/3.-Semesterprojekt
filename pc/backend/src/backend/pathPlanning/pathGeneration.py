@@ -464,6 +464,7 @@ class DegTurnPath:
         for i in range(len(self.moves)):
             self.moveAngles.append(math.degrees(math.atan2(self.moves[i][1],self.moves[i][0]))%360)
             self.moveCells.append(self.segmentCells(self.moves[i][0],self.moves[i][1]))
+        #self.printMat(self.moveCells)
 
         # Setup grid
         self.found = False
