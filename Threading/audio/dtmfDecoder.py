@@ -3,7 +3,7 @@ from queue import Empty, Queue
 from threading import Event
 
 expectedFrequenciesLow = [697, 770, 852, 941]
-expectedFrequenciesHigh = [1209, 1336, 1447, 1633]
+expectedFrequenciesHigh = [1209, 1336, 1477]
 
 class dtmfDecoder:
     def __init__(
@@ -29,9 +29,10 @@ class dtmfDecoder:
                 samples = np.concatenate(blocks)
 
                 frequencies, amplitudes = self.processSignal(samples)
+                recognized_low, recognized_high = self.decodeSignal((frequencies, amplitudes))
 
-                #TEST
-                print("Processed window:", len(samples), "samples")
+                print("Detected low frequencies:", recognized_low)
+                print("Detected high frequencies:", recognized_high)
             self.preveous_block = current_block
 
 
@@ -43,13 +44,13 @@ class dtmfDecoder:
         amplitudes = 2 * np.abs(spectrum) / sample_count
         return frequencies, amplitudes
 
-    def getStrongestSignals(self, data, lowerCutoff = 0.01):
+    def getStrongestSignals(self, data, lowerCutoff = 0.2):
         frequencies, amplitudes = data
 
         #Perhaps it would be best to make it take the top 20% strongest signals instead
         # of removing values under a certain level
         #lowerCutoff = 0.01
-        threshold = max(amplitudes) * lowerCutoff
+        threshold = np.max(amplitudes) * lowerCutoff
 
         #Perhaps getting the strongest frequencies should have a method of its own
         strongestFrequencies = []
@@ -62,7 +63,7 @@ class dtmfDecoder:
         return strongestFrequencies   
       
 
-    def decodeSignal(self, data, signalMargin = 10):
+    def decodeSignal(self, data, signalMargin = 15):
         frequencies, amplitudes = data
 
         strongestFrequencies = self.getStrongestSignals(data)
@@ -76,13 +77,31 @@ class dtmfDecoder:
 
             for j in range(len(expectedFrequenciesLow)):
                 expectedFrequencyLow = expectedFrequenciesLow[j]
-                expectedFrequencyHigh = expectedFrequenciesHigh[j]
 
                 if expectedFrequencyLow-signalMargin < strongestFrequency < expectedFrequencyLow+signalMargin:
                     recognizedFrequenciesLow.append(expectedFrequencyLow)
 
-                #length of expectedfreq low and high have same length
+            for j in range(len(expectedFrequenciesHigh)):
+                expectedFrequencyHigh = expectedFrequenciesHigh[j]
+            
                 if expectedFrequencyHigh-signalMargin < strongestFrequency < expectedFrequencyHigh+signalMargin:
                     recognizedFrequenciesHigh.append(expectedFrequencyHigh)
 
+        
+
         return recognizedFrequenciesLow, recognizedFrequenciesHigh
+
+    #SOME OF THESE IMPLEMENTATIONS FITS IN THIS CLASS; OTHERS MAY BE IN TONETRACKER
+    #The next thing would be to add a method to combine 2 or
+    #  more signals and interpret that as a character - since a 
+    # lot of times several frequencies are present, but only one note
+    # is being played, this kind of logic only works when there is one solution
+    # if multiple solutions exist, well then we need to return false 
+
+    #We also need to only count a signal once, so 1336, 1336 is not a possible result
+
+    #Then we need to combine detections that occur in sequence without a significant break
+    # in the middle as the same tone, and different tones if a break exists and by break
+    # is meant a tone that has several possible solutions for x repatetions in a row
+
+ 
