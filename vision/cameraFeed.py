@@ -1,42 +1,122 @@
 import cv2 as cv
 import numpy as np
 
+#variable
+
 
 # Initialize the QR detector 
 detector = cv.QRCodeDetector()
 
-# load in the image
-img =  cv.imread('input.jpg')
+def find_obsticals(grid_size = [5,5]):
+    print(f"grid size: {grid_size}.")
 
-# find the qr codes in the image
-retval, decoded_info, points, straight_qrcode = detector.detectAndDecodeMulti(img)
+    # load in the image
+    img =  cv.imread('input.jpg')
 
-if retval:
+    # find the qr codes in the image
+    retval, decoded_info, points, straight_qrcode = detector.detectAndDecodeMulti(img)
+
+    if not retval:
+        print("No QR codes detected in the image.")
+        return
+
     # how many qr codes found
     qrCodes = len(points)
     print(f"Detected {qrCodes} QR codes.")
 
+    # lists for Cornors and obstacals
     Cornors = []
-    obsticals = []
+    obstacles = []
 
     for i, text in enumerate(decoded_info):
         if not text: 
             continue  # Skip unreadable QR scans
 
-        
-        
-        
-        
-        
-        
-        
-        
         qr_corners = points[i]
         center_x = int(np.mean(qr_corners[:, 0]))
         center_y = int(np.mean(qr_corners[:, 1]))
         center_pt = (center_x, center_y)
+        
+        
+        if text.lower().strip() == "cor":
+            Cornors.append(center_pt)
 
-else: 
-    print("No QR codes detected in the image.")
+        if text.lower().strip() == "obs":
+            obstacles.append(center_pt)
+
+        if text.lower().strip() == "rob":
+            continue # later to find robot
+
+
+        if len(Cornors) != 4:
+            print(f"Error: Expected exactly 4 corners, but found {len(Cornors)}.")
+            return
+
+        pts = np.array(Cornors)
+        grid_center_x = np.mean(pts[:,0])
+        grid_center_y = np.mean(pts[:,1])
+
+        # which corner is which
+        tl, tr, br, bl = None
+
+        for pt in Cornors:
+            x,y = pt
+            if x < grid_center_x and y < grid_center_y:
+                tl = pt
+            elif x > grid_center_x and y < grid_center_y:
+                tr = pt
+            elif x > grid_center_x and y > grid_center_y:
+                br = pt
+            elif x < grid_center_x and y > grid_center_y:
+                bl = pt 
+
+        if None in [tl, tr, br, bl]:
+            print("Error: Could not geometrically sort the corners around the grid center.")
+            return
+
+
+        # find the correct gird
+        src_pts = np.array([tl, tr, br, bl], dtype=np.float32)
+    
+        map_size = 800
+        dst_pts = np.array([
+            [0,0],                   # Top-Left Frame Map
+            [map_size, 0],           # Top-Right Frame Map
+            [map_size, map_size],    # Bottom-Right Frame Map
+            [0, map_size]            # Bottom-Left Frame Map
+        ], dtype=np.float32)
+
+        M = cv.getPerspectiveTransform(src_pts, dst_pts)
+
+
+        cols, rows = grid_size
+        cell_width = map_size / cols
+        cell_height = map_size / rows
+
+        print(f"\n--- Found {len(obstacles)} Obstacles ---")
+        for obs in obstacles:
+            pt = np.array([[[obs['img_pt'], obs['img_pt']]]], dtype=np.float32)
+            transformed_pt = cv.perspectiveTransform(pt, M)
+            trans_x, trans_y = transformed_pt, transformed_pt
+            
+            best_col, best_row = 0, 0
+            min_dist = float('inf')
+
+            for c in range(cols):
+                for r in range(rows):
+                    cell_center_x = (c + 0.5) * cell_width
+                    cell_center_y = (r + 0.5) * cell_height
+                    
+                    dist = np.hypot(trans_x - cell_center_x, trans_y - cell_center_y)
+                    if dist < min_dist:
+                        min_dist = dist
+                        best_col, best_row = c, r
+
+            
+find_obsticals()
+
+
+        
+        
 
 
