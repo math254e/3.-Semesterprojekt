@@ -1,0 +1,19 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Run PC backend",
+            "type": "process",
+            "command": "uv",
+            "args": ["run", "backend"],
+            "options": {
+                "cwd": "${workspaceFolder}/pc/backend"
+            },
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        }
+    ]
+}

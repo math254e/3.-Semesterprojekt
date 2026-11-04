@@ -32,3 +32,9 @@ Add package:
 ```sh
 uv add <package>
 ```
+
+Running the program:
+
+```sh
+uv run backend
+```
