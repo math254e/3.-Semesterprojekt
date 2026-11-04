@@ -10,10 +10,10 @@ class ProtocolDecoder:
         self.received_packets: list[Packet] = []
         self.received_packet_ids: list[int] = []
 
-    def decoder_worker(self, input_queue: Queue[str | None]) -> None:
+    def decoder_worker(self, symbol_queue: Queue[str | None], route_queue: Queue[Route]) -> None:
 
         while True:
-            chunk = input_queue.get()  # waits until a chunk arrives
+            chunk = symbol_queue.get()  # waits until a chunk arrives
             if chunk is None:          # shutdown signal
                 break
             self.feed(chunk)
@@ -23,6 +23,7 @@ class ProtocolDecoder:
                 # we place route later then we know where to pass it to
                 print("Full route received. start moving the robot.")
                 print(f"Route: {route}")
+                route_queue.put(route)
                 break
 
     def build_route(self):

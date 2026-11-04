@@ -1,29 +1,50 @@
-#!/usr/bin/env python
+from threading import Thread
+from queue import Queue
 
 import rclpy
-from rb3_package.movement import Movement
-import time
-from geometry_msgs.msg import TwistStamped
-from rclpy.clock import Clock
-from rclpy.qos import QoSProfile
+from rclpy.node import Node
 
+from .protocol.decoder import ProtocolDecoder
+
+
+class RobotNode(Node):
+    def __init__(self):
+        super().__init__("robot_controller")
+
+        self.symbol_queue = Queue()
+        self.route_queue = Queue()
+
+        #self.signal_processor = SignalProcessing()
+        self.decoder = ProtocolDecoder()
+        #self.movement = MovementController()
+
+        #self.signal_worker = Thread(target=self.signal_processor.signal_worker, args=(self.symbol_queue,))
+        #self.signal_worker.start()
+
+        self.decoder_worker = Thread(target=self.decoder.decoder_worker, args=(self.symbol_queue, self.route_queue))
+        self.decoder_worker.start()
+
+        #self.movement_worker = Thread(target=self.movement.movement_worker, args=(self.route_queue,))
+        #self.movement_worker.start()
+
+
+    def stop_workers(self):
+        #self.signal_worker.join()
+        self.symbol_queue.put(None)
+        self.decoder_worker.join()
+        self.route_queue.put(None)
+        #self.movement_worker.join()
 
 def main():
     rclpy.init()
-    qos = QoSProfile(depth=10)
-    node = rclpy.create_node('Robot_control')
-    node.create_publisher(TwistStamped, 'cmd_vel', qos)
+    node = RobotNode()
 
-    move = Movement()
-    move.move(0.22, 0.)
-    time.sleep(1)
-    move.move(0.,0.)
-
-
-
-
-
-
+    try:
+        rclpy.spin(node)
+    finally:
+        node.stop_workers()
+        node.destroy_node()
+        rclpy.shutdown()
 
 
 if __name__ == "__main__":

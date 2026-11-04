@@ -4,7 +4,7 @@ package_name = 'rb3_package'
 
 setup(
     name=package_name,
-    version='0.0.0',
+    version='0.1.0',
     packages=find_packages(exclude=['test']),
     data_files=[
         ('share/ament_index/resource_index/packages',
@@ -13,11 +13,9 @@ setup(
     ],
     install_requires=['setuptools'],
     zip_safe=True,
-    maintainer='ken',
-    maintainer_email='khgs@mmmi.sdu.dk',
-    description='TODO: Package description',
-    license='Apache-2.0',
-    tests_require=['pytest'],
+    maintainer='AlexanderKamuk, Bosssebastian, JakobFMoeller, Math254e, spnrnav',
+    maintainer_email='alkam25@student.sdu.dk, sejun25@student.sdu.dk, jakmo25@student.sdu.dk, mtoft24@student.sdu.dk, anmil25@student.sdu.dk',
+    description='ROS 2 package for the RB3 robot application and waypoint protocol decoder.',
     entry_points={
         'console_scripts': [
             'rb3_node = rb3_package.rb3_node:main',
