@@ -13,6 +13,8 @@ from backend.audio.dtmf_generator import DTMFGenerator
 from backend.protocol.encoder import ProtocolEncoder
 
 from audio.audioRecorder import AudioRecorder
+from audio.dtmfDecoder import dtmfDecoder
+
 
 r'''
 $env:VIRTUAL_ENV = (Resolve-Path '..\Signalbehandling\.venv312').Path
@@ -23,30 +25,32 @@ python main.py
 '''
 
 def main():
-    """Entry point for the threading system."""
     print("Program Started Successfully!")
 
-    audio_queue = Queue()
+    audio_queue = Queue(maxsize=10)
     stop_event = Event()
+
     recorder = AudioRecorder(audio_queue, stop_event)
+    decoder = dtmfDecoder(audio_queue, stop_event)
 
-    worker = Thread(target=recorder.run)
-    worker.start()
+    audio_thread = Thread(target=recorder.run)
+    decoder_thread = Thread(target=decoder.run)
 
-    sleep(2)
-    stop_event.set()
-    worker.join()
+    decoder_thread.start()
+    audio_thread.start()
+
+    try:
+        while not stop_event.wait(timeout=0.1):
+            pass
+    except KeyboardInterrupt:
+        print("Stopping...")
+    finally:
+        stop_event.set()
+        audio_thread.join()
+        decoder_thread.join()
 
     if recorder.error is not None:
         print("Recording failed:", recorder.error)
-        return
-
-    try:
-        samples = audio_queue.get(timeout = 1)
-        print("Captured block", samples.shape, samples.dtype)
-        print("Sample values:", samples[:10])
-    except Empty:
-        print("No audio block was captured")
 
 if __name__ == "__main__":
     main()

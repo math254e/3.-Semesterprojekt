@@ -18,8 +18,27 @@ class dtmfDecoder:
         self.preveous_block = None
 
     def run(self):
-        return
+        while not self.stop_event.is_set():
+            try:
+                current_block = self.audio_queue.get(timeout=0.1)
+            except Empty:
+                continue
+
+            if self.preveous_block is not None:
+                blocks = [self.preveous_block, current_block]
+                samples = np.concatenate(blocks)
+
+                frequencies, amplitudes = self.processSignal(samples)
+
+                #TEST
+                print("Processed window:", len(samples), "samples")
+            self.preveous_block = current_block
 
 
-    def processSignal(self):
-        return
+    def processSignal(self, samples):
+        sample_count = len(samples)
+
+        spectrum = np.fft.rfft(samples)
+        frequencies = np.fft.rfftfreq(sample_count, d = 1 / self.sample_rate)
+        amplitudes = 2 * np.abs(spectrum) / sample_count
+        return frequencies, amplitudes
