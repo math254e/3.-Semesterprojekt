@@ -715,6 +715,9 @@ class DegTurnPath2:
         else:
             self.path = self.reconstructPath()
             self.path = self.shortenPath(self.path)
+            #self.printMat(self.grid)
+            self.printMat(self.path)
+            self.path = self.eucPath(self.path)
             print("Path found")
         
         #self.printMat(self.path)
@@ -729,30 +732,77 @@ class DegTurnPath2:
         for i in range(len(path)-1):
             if (((abs(path[i][0] - path[i+1][0]) == 0) and (abs(path[i][1] - path[i+1][1]) != 0))): # Change in y
                 if case != 1:
-                    print(case)
+                    #print(case)
                     newPath.append(pathPoint)
                     case = 1
                 pathPoint = path[i+1]
             elif (((abs(path[i][1] - path[i+1][1]) == 0) and (abs(path[i][0] - path[i+1][0]) != 0))): # Change in x
                 if case != 2:
-                    print(case)
+                    #print(case)
                     newPath.append(pathPoint)
                     case = 2
                 pathPoint = path[i+1]
             elif (((path[i][1] - path[i+1][1] < 0) and (path[i][0] - path[i+1][0] < 0)) or ((path[i][1] - path[i+1][1] > 0) and (path[i][0] - path[i+1][0] > 0))): # / shaped change
                 if case != 3:
-                    print(case)
+                    #print(case)
                     newPath.append(pathPoint)
                     case = 3
                 pathPoint = path[i+1]
             elif (((path[i][1] - path[i+1][1] < 0) and (path[i][0] - path[i+1][0] > 0)) or ((path[i][1] - path[i+1][1] > 0) and (path[i][0] - path[i+1][0] < 0))): # \ shaped change
                 if case != 4:
-                    print(case)
+                    #print(case)
                     newPath.append(pathPoint)
                     case = 4
                 pathPoint = path[i+1]
         newPath.append(pathPoint) # Add end point
         return newPath
+
+    def eucPath(self,path): # Combines linear and diagonal movement  |  TODO: fix way point selection
+        newPath = []
+        for i in range(len(path)):
+            for j in reversed(range(len(path)-i)):# Compare to each subsequent point (starting with the last one)
+                # shorten if possible
+                if not (self.checkPathCollision(path[i],path[j])): # Check if semi diagonal movement is possible
+                    newPath.append(path[i])
+                    print(''.join(str(x) for x in path[i]))
+                    print(''.join(str(x) for x in path[-j]))
+                    break
+            print("for 1 clear")
+        print("for 2 clear")
+        newPath.append(path[-1]) # Add end point
+        return newPath
+
+    def sign(self,val):
+        if val < 0:
+            return -1
+        else:
+            return 1
+
+    def checkPathCollision(self,a,b): # TODO: Change to descretized path to avoid counting invalid distances
+        clearance = 0.5
+        if (a[0] == b[0]): # Avoid zero division
+            for gy in range(len(self.grid)): # Check all points in graph
+                for gx in range(len(self.grid[gy])):
+                    if self.grid[gy][gx] == 1: # Check only on obstacles
+                        curDist = min(abs(gx-a[0]),abs(gx-b[0])) # Current distance from robot to obstacle
+                        print(curDist)
+                        if (curDist <= clearance):
+                            print("collision detected")
+                            return True
+        else:
+            al = (b[1]-a[1])/(b[0]-a[0])
+            bl = a[1]-al*a[0]
+            for gy in range(len(self.grid)): # Check all points in graph
+                for gx in range(len(self.grid[gy])):
+                    if self.grid[gy][gx] == 1: # Check only on obstacles
+                        curDist = abs(al*gx+bl-gy)/math.sqrt(al**2 + 1) # Current distance from robot to obstacle
+                        print(curDist)
+                        if (curDist <= clearance):
+                            print("collision detected")
+                            return True
+        print("no collision detected")
+        return False
+
 
     def makeGrid(self,val=0):
         xLine = []
@@ -876,10 +926,10 @@ class DegTurnPath2:
                 path[i][j] = path[i][j]*self.factor
         return path
 
-# g 1 s
-# 0 1 0
-# 0 1 0
+# 0 1 s
 # 0 1 0
 # 0 0 0
-test41 = DegTurnPath2(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]],1,True)
+# 0 0 0
+# g 0 0
+test41 = DegTurnPath2(2,4, [2,4], [0,0],[[1,4],[1,3]],1,True)
 test41.printMat(test41.getPath())
