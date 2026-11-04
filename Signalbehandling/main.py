@@ -1,40 +1,29 @@
 from audioRecorder import startRecording
 from displayData import displayFunction
-from processing import processSignal
-from processing import interpretSignal
+from processing import processSignal, detectRecordedTones
 
 import numpy as np
+import sounddevice as sd
 
-from pathlib import Path
-import sys
-
-backend_src = Path(__file__).resolve().parents[1] / "pc" / "backend" / "src"
-sys.path.insert(0, str(backend_src))
-
-from backend.audio.dtmf_generator import DTMFGenerator  # type: ignore[reportMissingImports]
-
-print("INITIATING VARIABLES")
-
-sampleTime = 2
-
+sampleTime = 4
 fs = 48000
 
 print("PROGRAM STARTED")
-
-generator = DTMFGenerator()
-generator.transmit(["*123#"])
-
+#input(f"Press Enter when ready to record for {sampleTime} seconds...")
 audioSample = startRecording(sampleTime, fs)
-
-t = np.arange(0, sampleTime, 1/fs)
-
-displayFunction(t, audioSample, "Audio Sample", False)
+t = np.arange(len(audioSample)) / fs
 
 frequencies, amplitudes = processSignal(t, audioSample, fs)
+approvedFrequencies = detectRecordedTones(audioSample, fs)
 
-displayFunction(frequencies, amplitudes, "DTMF Frequency Spectrum", False)
-
-approvedFrequencies = interpretSignal(frequencies, amplitudes)
+if not approvedFrequencies:
+    print("No DTMF tone pairs detected.")
 
 for approvedFrequency in approvedFrequencies:
     print(approvedFrequency)
+
+#if input("Listen to the recording? [y/N] ").strip().lower() == "y":
+#    sd.play(audioSample, samplerate=fs, blocking=True)
+
+displayFunction(frequencies, amplitudes, "DTMF Frequency Spectrum", False)
+displayFunction(t, audioSample, "Audio Sample", True)
