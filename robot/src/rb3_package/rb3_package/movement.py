@@ -8,3 +8,20 @@ class movement(Node):
     def __init__(self):
         super().__init__('move')
         self.pub = self.create_publisher(TwistStamped, 'cmd_vel', 10)
+        self.startTime = self.get_clock().now()
+        timerPeriod = 0.1 # 10 gange i sekundet
+        self.time = self.create_timer(timerPeriod, self.callback)
+
+    def callback(self):
+        self.elapsedTime = (self.get_clock().now() - self.startTime).nanoseconds / 1e9
+        self.get_logger().info(f'{self.elapsedTime}')
+
+def main():
+    rclpy.init()
+    
+    node = movement()
+    rclpy.spin(node)
+    rclpy.shutdown()
+
+if __name__ == '__main__':
+    main()
