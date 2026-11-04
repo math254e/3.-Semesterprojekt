@@ -1,4 +1,5 @@
 import math
+from fractions import Fraction
 class GridPath:
     def __init__(self,x,y,start,end,obs = None,factr=1): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
         self.factor = factr
@@ -215,10 +216,12 @@ class GridPath:
 
 
 class Deg45Path:
-    def __init__(self,x,y,start,end,obs = None,factr=1): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
+    def __init__(self,x,y,start,end,obs = None,factr=1,cornerCut=False): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
         self.factor = factr
         self.nx = x//self.factor +1
         self.ny = y//self.factor +1
+
+        self.cornerCut = cornerCut
 
         # Normalize input coordinates
         self.startPoint = start
@@ -383,6 +386,11 @@ class Deg45Path:
                 elif ((self.grid[nyI][nxI] == 1) or (closedSpot[nyI][nxI]) == 1): # Check for collision
                     continue
 
+                # Avoid squeezing diagonally between obstacles
+                if ((self.moves[i][0] != 0) and (self.moves[i][1] != 0) and not (self.cornerCut)):
+                    if ((self.grid[cy][nxI] == 1) or (self.grid[nyI][cx] == 1)):
+                        continue
+
                 # Calculate cheapest route
                 tentative = g[cy][cx] + self.factor
                 if tentative < g[nyI][nxI]:
@@ -408,18 +416,24 @@ class Deg45Path:
 # 0 1 0
 # 0 1 0
 # 0 0 0
-#test21 = Deg45Path(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]])
+#test21 = Deg45Path(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]],1,True)
 #test21.printMat(test21.getPath())
 
 
 class DegTurnPath:
-    def __init__(self,x,y,start,end,obs = None,turnDeg=90,factr=1,clc=0.5): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
+    def __init__(self,x,y,start,end,obs = None,turnDeg=90,factr=1,clc=0.5,cornerCut = False, maxStep=6,angTol=None): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
         self.factor = factr
         self.nx = x//self.factor +1
         self.ny = y//self.factor +1
         self.dDeg = turnDeg
-        self.dRad = turnDeg*180/math.pi
+        #self.dRad = turnDeg*math.pi/180
         self.clearance = clc
+        self.cornerCut = cornerCut
+        self.maxStep = maxStep
+        if angTol != None:
+            self.angTol = angTol
+        else:
+            self.angTol = turnDeg/10
 
         # Normalize input coordinates
         self.startPoint = start
@@ -434,16 +448,26 @@ class DegTurnPath:
                 for j in range(len(self.obstacles[i])):
                     self.obstacles[i][j] = self.obstacles[i][j]//self.factor
 
-        # Setup grid
+        # Setup moves
         self.moves = []
-        for i in range(round((2*math.pi)//self.dRad)): # Generate movement options
-            x = math.cos(i*self.dRad)
-            y = math.sin(i*self.dRad)
-            x = round(abs(x)+self.clearance) * self.sign(x)
-            y = round(abs(y)+self.clearance) * self.sign(y)
-            self.moves.append([x,y])
-        
+        for i in range(round((360)/self.dDeg)): # Generate movement options
+            dRad = self.degToRad(i*self.dDeg)
+            x = math.cos(dRad)
+            y = math.sin(dRad)
+            m = max(abs(x),abs(y))
+            mv = [self.roundCustom(x/m),self.roundCustom(y/m)]
+            if mv not in self.moves:
+                self.moves.append(mv)
+
+        self.moveAngles = []
+        self.moveCells = []
+        for i in range(len(self.moves)):
+            self.moveAngles.append(math.degrees(math.atan2(self.moves[i][1],self.moves[i][0]))%360)
+            self.moveCells.append(self.segmentCells(self.moves[i][0],self.moves[i][1]))
+
+        # Setup grid
         self.found = False
+        self.cost = None
         self.grid = self.setupGrid()
 
         # Setup path
@@ -462,44 +486,66 @@ class DegTurnPath:
         if val<0:
             return -1
         else:
-            return 0
+            return 1
+
+    def roundCustom(self, val):
+        return int(math.copysign(math.floor(abs(val)+0.5),val))
 
     def degToRad(self, deg):
-        return deg*180/math.pi
+        return deg*math.pi/180
+
+    def angDiff(self,a,b):
+        return abs((a-b+180)%360+180)
 
     def getPath(self):
         return self.path
 
+    def segmentCells(self,dx,dy):
+        crossed =[]
+        touched = []
+        D = (2*dx,2*dy)
+        for i in range(min(0,dx),max(0,dx)+1):
+            for j in range(min(0,dy),max(0,dx)+1):
+                if (i,j) in ((0,0),(dx,dy)):
+                    continue
+                c = (2*i,2*j)
+                lo = []
+                hi = []
+                okClosed = True
+                okOpen = True
+                for a in range(2):
+                    if D[a] == 0:
+                        if abs(c[a]) > 1:
+                            okClosed = False
+                        if abs(c[a]) >= 1:
+                            okOpen = False
+                    else:
+                        t1 = Fraction(c[a]-1,D[a])
+                        t2 = Fraction(c[a]+1,D[a])
+                        lo.append(min(t1,t2))
+                        hi.append(max(t1,t2))
+                tmin = max([Fraction(0)]+lo)
+                tmax = min([Fraction(1)]+hi)
+                closedHit = ((okClosed) and (tmin <= tmax))
+                a = max(lo)
+                b = min(hi)
+                openHit = ((okOpen) and (a<b) and (a<1) and (b>0))
+                if openHit:
+                    crossed.append((i,j))
+                elif closedHit:
+                    touched.append((i,j))
+            return crossed,touched
+
     def shortenPath(self,path): # Removes intermediate nodes
-        pathPoint = path[0]
-        newPath = []
-        case = 0
-        for i in range(len(path)-1):
-            if (((abs(path[i][0] - path[i+1][0]) == 0) and (abs(path[i][1] - path[i+1][1]) != 0))): # Change in y
-                if case != 1:
-                    print(case)
-                    newPath.append(pathPoint)
-                    case = 1
-                pathPoint = path[i+1]
-            elif (((abs(path[i][1] - path[i+1][1]) == 0) and (abs(path[i][0] - path[i+1][0]) != 0))): # Change in x
-                if case != 2:
-                    print(case)
-                    newPath.append(pathPoint)
-                    case = 2
-                pathPoint = path[i+1]
-            elif (((path[i][1] - path[i+1][1] < 0) and (path[i][0] - path[i+1][0] < 0)) or ((path[i][1] - path[i+1][1] > 0) and (path[i][0] - path[i+1][0] > 0))): # / shaped change
-                if case != 3:
-                    print(case)
-                    newPath.append(pathPoint)
-                    case = 3
-                pathPoint = path[i+1]
-            elif (((path[i][1] - path[i+1][1] < 0) and (path[i][0] - path[i+1][0] > 0)) or ((path[i][1] - path[i+1][1] > 0) and (path[i][0] - path[i+1][0] < 0))): # \ shaped change
-                if case != 4:
-                    print(case)
-                    newPath.append(pathPoint)
-                    case = 4
-                pathPoint = path[i+1]
-        newPath.append(pathPoint) # Add end point
+        if len(path) < 3:
+            return path[:]
+        newPath = [path[0]]
+        for i in range(1,len(path)-1):
+            d1 =(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1])
+            d2 =(path[i+1][0]-path[i][0],path[i+1][1]-path[i][1])
+            if d1[0] * d2[1] - d1[1] * d2[0] != 0:
+                newPath.append(path[i])
+        newPath.append(path[-1]) # Add end point
         return newPath
 
     def makeGrid(self,val=0):
@@ -590,11 +636,18 @@ class DegTurnPath:
             for i in range(len(self.moves)):
                 nxI = cx + self.moves[i][0]
                 nyI = cy + self.moves[i][1]
+                #nxI = round(abs(nxIu)+self.clearance) * self.sign(nxIu)
+                #nyI = round(abs(nyIu)+self.clearance) * self.sign(nyIu)
 
                 if ((nxI < 0) or (nxI >= self.nx) or (nyI < 0) or (nyI >= self.ny)): # Check for out of bounds
                     continue
                 elif ((self.grid[nyI][nxI] == 1) or (closedSpot[nyI][nxI]) == 1): # Check for collision
                     continue
+
+                # Avoid squeezing diagonally between obstacles
+                if ((self.moves[i][0] != 0) and (self.moves[i][1] != 0) and not (self.cornerCut)):
+                    if ((self.grid[cy][nxI] == 1) or (self.grid[nyI][cx] == 1)):
+                        continue
 
                 # Calculate cheapest route
                 tentative = g[cy][cx] + self.factor
@@ -616,10 +669,10 @@ class DegTurnPath:
                 path[i][j] = path[i][j]*self.factor
         return path
 
-# g 1 s
-# 0 1 0
-# 0 1 0
-# 0 1 0
+# 0 1 s
 # 0 0 0
-test31 = DegTurnPath(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]],90,1,0.5)
+# 0 0 0
+# 0 0 0
+# g 0 0
+test31 = DegTurnPath(2,4, [2,4], [0,0],[[1,4]],1,1,0,True,6,None)
 test31.printMat(test31.getPath())
