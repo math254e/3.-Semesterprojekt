@@ -2,8 +2,8 @@ import numpy as np
 from queue import Empty, Queue
 from threading import Event
 
-expectedSignalsLow = [697, 770, 852, 941]
-expectedSignalsHigh = [1209, 1336, 1447, 1633]
+expectedFrequenciesLow = [697, 770, 852, 941]
+expectedFrequenciesHigh = [1209, 1336, 1447, 1633]
 
 class dtmfDecoder:
     def __init__(
@@ -42,3 +42,47 @@ class dtmfDecoder:
         frequencies = np.fft.rfftfreq(sample_count, d = 1 / self.sample_rate)
         amplitudes = 2 * np.abs(spectrum) / sample_count
         return frequencies, amplitudes
+
+    def getStrongestSignals(self, data, lowerCutoff = 0.01):
+        frequencies, amplitudes = data
+
+        #Perhaps it would be best to make it take the top 20% strongest signals instead
+        # of removing values under a certain level
+        #lowerCutoff = 0.01
+        threshold = max(amplitudes) * lowerCutoff
+
+        #Perhaps getting the strongest frequencies should have a method of its own
+        strongestFrequencies = []
+
+        for i in range(len(frequencies)):
+            frequency = frequencies[i]
+            if amplitudes[i] > threshold:
+                strongestFrequencies.append(frequency)   
+
+        return strongestFrequencies   
+      
+
+    def decodeSignal(self, data, signalMargin = 10):
+        frequencies, amplitudes = data
+
+        strongestFrequencies = self.getStrongestSignals(data)
+
+        #signalMargin = 10
+        recognizedFrequenciesLow = []
+        recognizedFrequenciesHigh = []
+
+        for i in range(len(strongestFrequencies)):
+            strongestFrequency = strongestFrequencies[i]
+
+            for j in range(len(expectedFrequenciesLow)):
+                expectedFrequencyLow = expectedFrequenciesLow[j]
+                expectedFrequencyHigh = expectedFrequenciesHigh[j]
+
+                if expectedFrequencyLow-signalMargin < strongestFrequency < expectedFrequencyLow+signalMargin:
+                    recognizedFrequenciesLow.append(expectedFrequencyLow)
+
+                #length of expectedfreq low and high have same length
+                if expectedFrequencyHigh-signalMargin < strongestFrequency < expectedFrequencyHigh+signalMargin:
+                    recognizedFrequenciesHigh.append(expectedFrequencyHigh)
+
+        return recognizedFrequenciesLow, recognizedFrequenciesHigh
