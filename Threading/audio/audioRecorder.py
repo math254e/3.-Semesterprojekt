@@ -37,3 +37,8 @@ class AudioRecorder:
         except Exception as exc:
             self.error = exc
             self.stop_event.set()
+
+
+
+
+
