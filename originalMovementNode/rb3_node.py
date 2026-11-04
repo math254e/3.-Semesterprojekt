@@ -1,4 +1,3 @@
- cat rb3_node.py 
 #!/usr/bin/env python
 #
 # Copyright (c) 2011, Willow Garage, Inc.
@@ -67,7 +66,7 @@ Control Your TurtleBot3!
 ---------------------------
 Moving around:
         w
-   a    s    d
+a    s    d
         x
 
 w/x : increase/decrease linear velocity (Burger : ~ 0.22, Waffle and Waffle Pi : ~ 0.26)
