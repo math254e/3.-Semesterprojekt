@@ -205,6 +205,14 @@ class GridPath:
 #test2 = GridPath(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]])
 #test2.printMat(test2.getPath())
 
+# 0 0 0
+# 0 1 g
+# 0 1 0
+# 0 1 0
+# 0 s 0
+#test3 = GridPath(2,4, [1,0], [2,3],[[1,3],[1,2],[1,1]])
+#test3.printMat(test3.getPath())
+
 
 class Deg45Path:
     def __init__(self,x,y,start,end,obs = None,factr=1): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
