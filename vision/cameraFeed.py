@@ -1,8 +1,6 @@
 import cv2 as cv
 import numpy as np
 
-#variable
-
 
 # Initialize the QR detector 
 detector = cv.QRCodeDetector()
@@ -16,28 +14,30 @@ def find_obsticals(grid_size = [5,5]):
     # find the qr codes in the image
     retval, decoded_info, points, straight_qrcode = detector.detectAndDecodeMulti(img)
 
+    # checks if there were found any qr codes if not then stop
     if not retval:
         print("No QR codes detected in the image.")
         return
 
     # how many qr codes found
-    qrCodes = len(points)
-    print(f"Detected {qrCodes} QR codes.")
+    print(f"Detected {len(points)} QR codes.")
 
     # lists for Cornors and obstacals
     Cornors = []
     obstacles = []
 
+    # checks all found qr codes and sorts after which type it is
     for i, text in enumerate(decoded_info):
         if not text: 
             continue  # Skip unreadable QR scans
 
+        # finds the center of the qr code
         qr_corners = points[i]
         center_x = int(np.mean(qr_corners[:, 0]))
         center_y = int(np.mean(qr_corners[:, 1]))
         center_pt = (center_x, center_y)
         
-        
+        # sorts the qr code after if it is a corner, obstacale or the robot
         if text.lower().strip() == "cor":
             Cornors.append(center_pt)
 
@@ -48,7 +48,7 @@ def find_obsticals(grid_size = [5,5]):
             continue # later to find robot
 
 
-        if len(Cornors) != 4:
+        if len(Cornors) != 4: 
             print(f"Error: Expected exactly 4 corners, but found {len(Cornors)}.")
             return
 
@@ -70,6 +70,7 @@ def find_obsticals(grid_size = [5,5]):
             elif x < grid_center_x and y > grid_center_y:
                 bl = pt 
 
+        # checks if the corners found are 4 different corners
         if None in [tl, tr, br, bl]:
             print("Error: Could not geometrically sort the corners around the grid center.")
             return
