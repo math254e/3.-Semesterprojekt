@@ -9,16 +9,22 @@ class movement(Node):
         super().__init__('move')
         self.pub = self.create_publisher(TwistStamped, 'cmd_vel', 10)
         self.startTime = self.get_clock().now()
-        timerPeriod = 2 # 10 gange i sekundet
+        timerPeriod = 0.1 # 10 gange i sekundet
         self.time = self.create_timer(timerPeriod, self.callback)
 
+        self.linearVelocity = 0.0
+        self.angularVelocity = 0.0
 
     def callback(self):
         self.elapsedTime = (self.get_clock().now() - self.startTime).nanoseconds / 1e9
         self.get_logger().info(f'{self.elapsedTime}')
 
-        self.linearVelocity = 0.05
-        self.angularVelocity = 0.0
+
+        if  self.elapsedTime > 5:
+            self.linearVelocity = 0.0
+            self.angularVelocity = 0.0
+        else:
+            self.linearVelocity += 0.01
 
         twistStamped = TwistStamped()
         twistStamped.header.stamp = self.get_clock().now().to_msg()
@@ -33,7 +39,11 @@ class movement(Node):
 
         self.pub.publish(twistStamped)
 
+
+
 def main():
+
+
     rclpy.init()
     
     node = movement()
