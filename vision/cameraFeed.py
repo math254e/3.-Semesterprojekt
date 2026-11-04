@@ -93,6 +93,8 @@ def find_obsticals(grid_size = [5,5]):
         cell_width = map_size / cols
         cell_height = map_size / rows
 
+        obstacles_in_grid = []
+
         print(f"\n--- Found {len(obstacles)} Obstacles ---")
         for obs in obstacles:
             pt = np.array([[[obs['img_pt'], obs['img_pt']]]], dtype=np.float32)
@@ -111,6 +113,10 @@ def find_obsticals(grid_size = [5,5]):
                     if dist < min_dist:
                         min_dist = dist
                         best_col, best_row = c, r
+
+            obstacles_in_grid.append(best_col,best_row)
+        print(f"\n found obstacles at {obstacles_in_grid}.")
+        return obstacles_in_grid
 
             
 find_obsticals()
