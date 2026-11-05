@@ -31,8 +31,8 @@ class dtmfDecoder:
                 frequencies, amplitudes = self.processSignal(samples)
                 recognized_low, recognized_high = self.decodeSignal((frequencies, amplitudes))
 
-                print("Detected low frequencies:", recognized_low)
-                print("Detected high frequencies:", recognized_high)
+                print("Detected low frequencies:", self.removeDuplicateFrequencies(recognized_low))
+                print("Detected high frequencies:", self.removeDuplicateFrequencies(recognized_high))
             self.preveous_block = current_block
 
 
@@ -61,7 +61,11 @@ class dtmfDecoder:
                 strongestFrequencies.append(frequency)   
 
         return strongestFrequencies   
-      
+
+    def removeDuplicateFrequencies(self, frequencies):
+        singleFrequencies = list(dict.fromkeys(frequencies))
+
+        return singleFrequencies
 
     def decodeSignal(self, data, signalMargin = 15):
         frequencies, amplitudes = data
