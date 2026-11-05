@@ -31,8 +31,10 @@ class dtmfDecoder:
                 frequencies, amplitudes = self.processSignal(samples)
                 recognized_low, recognized_high = self.decodeSignal((frequencies, amplitudes))
 
-                print("Detected low frequencies:", self.removeDuplicateFrequencies(recognized_low))
-                print("Detected high frequencies:", self.removeDuplicateFrequencies(recognized_high))
+                #print("Detected low frequencies:", self.removeDuplicateFrequencies(recognized_low))
+                #print("Detected high frequencies:", self.removeDuplicateFrequencies(recognized_high))
+
+                print("Detected low frequencies:", self.getPossibleCharacters(recognized_high, recognized_low))
             self.preveous_block = current_block
 
 
@@ -66,6 +68,58 @@ class dtmfDecoder:
         singleFrequencies = list(dict.fromkeys(frequencies))
 
         return singleFrequencies
+
+    def getPossibleCharacters(self, frequenciesHigh, frequenciesLow):
+
+        freqHigh = self.removeDuplicateFrequencies(frequenciesHigh)
+        freqLow = self.removeDuplicateFrequencies(frequenciesLow)
+
+        numberOfSolutions = (len(freqHigh) * len(freqLow))
+
+        if numberOfSolutions == 0:
+            return
+        #Should raise error saying no solutions possible
+
+        DTMFDecipherTable = [
+            ["1", "2", "3"],
+            ["4", "5", "6"],
+            ["7", "8", "9"],
+            ["*", "0", "#"],
+        ]
+
+        possibleCharacters = []
+
+        for i in range(len(freqHigh)):
+            freqHigh_i = freqHigh[i]
+            n_dtmf = None
+
+            for n in range(len(expectedFrequenciesHigh)):
+                expectedFrequencyHigh = expectedFrequenciesHigh[n]
+                if freqHigh_i == expectedFrequencyHigh:
+                    n_dtmf = n #value of n must be saved  
+                    break
+                     
+            if n_dtmf is None: # [0000] and [770] should not give a result!
+                continue
+            
+            for k in range(len(freqLow)):
+                freqLow_i = freqLow[k]
+
+                for m in range(len(expectedFrequenciesLow)):
+                    expectedFrequencyLow = expectedFrequenciesLow[m]
+                    if freqLow_i == expectedFrequencyLow:
+                        m_dtmf = m #value of m must be saved
+
+                        possibleCharacters.append(DTMFDecipherTable[m_dtmf][n_dtmf])
+
+                        break
+                                    
+        return possibleCharacters
+                
+
+        
+        
+        return
 
     def decodeSignal(self, data, signalMargin = 15):
         frequencies, amplitudes = data
@@ -102,7 +156,7 @@ class dtmfDecoder:
     # is being played, this kind of logic only works when there is one solution
     # if multiple solutions exist, well then we need to return false 
 
-    #We also need to only count a signal once, so 1336, 1336 is not a possible result
+    #We also need to only count a signal once, so 1336, 1336 is not a possible result (DONE!)
 
     #Then we need to combine detections that occur in sequence without a significant break
     # in the middle as the same tone, and different tones if a break exists and by break
