@@ -117,10 +117,6 @@ class dtmfDecoder:
         return possibleCharacters
                 
 
-        
-        
-        return
-
     def decodeSignal(self, data, signalMargin = 15):
         frequencies, amplitudes = data
 
@@ -149,14 +145,8 @@ class dtmfDecoder:
 
         return recognizedFrequenciesLow, recognizedFrequenciesHigh
 
-    #SOME OF THESE IMPLEMENTATIONS FITS IN THIS CLASS; OTHERS MAY BE IN TONETRACKER
-    #The next thing would be to add a method to combine 2 or
-    #  more signals and interpret that as a character - since a 
-    # lot of times several frequencies are present, but only one note
-    # is being played, this kind of logic only works when there is one solution
-    # if multiple solutions exist, well then we need to return false 
-
-    #We also need to only count a signal once, so 1336, 1336 is not a possible result (DONE!)
+    #We need to mark outputs with possible characters over a certain level,
+    #  so if 1,2,3 are possabilities, well perhaps it is just noise...
 
     #Then we need to combine detections that occur in sequence without a significant break
     # in the middle as the same tone, and different tones if a break exists and by break
