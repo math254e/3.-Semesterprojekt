@@ -23,7 +23,7 @@ class toneTracker:
     def run(self):
         while not self.stop_event.is_set():
             try:
-                current_block = self.audio_queue.get(timeout=0.1)
+                current_block = self.tone_queue.get(timeout=0.1)
             except Empty:
                 continue
         return

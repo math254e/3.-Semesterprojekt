@@ -42,7 +42,7 @@ class dtmfDecoder:
 
                 print("Detected Characters:", character_data)
 
-                self.tone_queue.put_nowait(character_data[:, 0].copy())
+                self.tone_queue.put_nowait(character_data or [])
             self.preveous_block = current_block
 
 
