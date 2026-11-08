@@ -22,7 +22,7 @@ class dtmfDecoder:
     def run(self):
         while not self.stop_event.is_set():
             try:
-                current_block = self.audio_queue.get(timeout=0.1)
+                current_block = self.audio_queue.get(timeout=0.1) #Get only retrieves 1 block from queue
             except Empty:
                 continue
 
