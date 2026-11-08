@@ -1,0 +1,18 @@
+calibration sequence, it changes parameters when a single note is played and chooses the right parameters based on most clear output
+______________________________________________________________________________________________
+
+each character should perhaps show the percentage or amplitude as a certainty that it is 
+
+low general amplitudes means a probable pause, this could be implemented where few values 8,9 are actual pause
+
+we need to add a viewing of raw data (frequencies) and corrospondant amplitudes for that sample of fft
+
+we also need the fun of making the toneTracking methods to dinstinguish and interpret character stream
+
+pauses seem to be the general main problem here along with 2 detection and *# mistake
+
+too many tones != silence (we need to view amplitude)
+
+instead of filtering below 20% filter everywhere other than the frequencies we are looking at
+
+"Your 40 ms FFT has 25 Hz bin spacing. Simply halving both recorder blocks and the two-block window would give a 20 ms FFT with 50 Hz spacing, which can conflict with your ±15 Hz matching margin. Frequency spacing depends on sample rate and window length."
