@@ -6,22 +6,26 @@ from threading import Event
 class toneTracker:
     def __init__(
         self,
-        audio_queue: Queue,
+        tone_queue: Queue,
         stop_event: Event,
-        sample_rate: int = 48000
+        pause_threshold: int = 3,
+        
     ):
-        self.audio_queue = audio_queue
+        self.tone_queue = tone_queue
         self.stop_event = stop_event
-        self.sample_rate = sample_rate
+        self.pause_threshold = pause_threshold
+
+        self.pause_count = 0
+        self.character_count: dict[str, int] = {}
 
 
     #check interval
-    def checkInteval(self):
+    def run(self):
         
         return
 
 
-
+#We need to be able to determine an error rate for the signal so different algorithms can be tested
 
 #Is there actually a point in creating a whole new class for this functionality...
 

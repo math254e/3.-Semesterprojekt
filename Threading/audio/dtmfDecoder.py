@@ -9,10 +9,12 @@ class dtmfDecoder:
     def __init__(
         self,
         audio_queue: Queue,
+        tone_queue: Queue,
         stop_event: Event,  
         sample_rate: int = 48000,
     ):
         self.audio_queue = audio_queue
+        self.tone_queue = tone_queue
         self.stop_event = stop_event
         self.sample_rate = sample_rate
         self.preveous_block = None
@@ -34,7 +36,13 @@ class dtmfDecoder:
                 #print("Detected low frequencies:", self.removeDuplicateFrequencies(recognized_low))
                 #print("Detected high frequencies:", self.removeDuplicateFrequencies(recognized_high))
 
-                print("Detected low frequencies:", self.getPossibleCharacters(recognized_high, recognized_low))
+                
+                #THIS here will be where tone_queue gets appended, look at audioRecorder and take code
+                character_data = self.getPossibleCharacters(recognized_high, recognized_low)
+
+                print("Detected Characters:", character_data)
+
+                self.tone_queue.put_nowait(character_data[:, 0].copy())
             self.preveous_block = current_block
 
 
@@ -77,7 +85,10 @@ class dtmfDecoder:
         numberOfSolutions = (len(freqHigh) * len(freqLow))
 
         if numberOfSolutions == 0:
-            return
+            return None
+
+        if numberOfSolutions > 3: #If more than 3 characters can be decoded, well then it must be noise
+            return None
         #Should raise error saying no solutions possible
 
         DTMFDecipherTable = [

@@ -14,6 +14,7 @@ from backend.protocol.encoder import ProtocolEncoder
 
 from audio.audioRecorder import AudioRecorder
 from audio.dtmfDecoder import dtmfDecoder
+from audio.toneTracker import toneTracker
 
 
 r'''
@@ -27,17 +28,23 @@ python main.py
 def main():
     print("Program Started Successfully!")
 
-    audio_queue = Queue(maxsize=10)
+    audio_queue = Queue(maxsize=10) #Creates the basic shared Queue object audio_queue between
+                                    #audioRecorder and dtmfDecoder of frequencies
+    tone_queue = Queue(maxsize=20) #Creates the basic shared Queue object audio_queue between
+                                    #dtmfDecoder and toneTracker of characters
     stop_event = Event()
 
-    recorder = AudioRecorder(audio_queue, stop_event)
-    decoder = dtmfDecoder(audio_queue, stop_event)
+    recorder = AudioRecorder(audio_queue, stop_event) #Makes objects for both classes initialized
+    decoder = dtmfDecoder(audio_queue, tone_queue, stop_event) #With both objects, audio_queue and stop_event
+    tracker = toneTracker(tone_queue, stop_event)
 
-    audio_thread = Thread(target=recorder.run)
-    decoder_thread = Thread(target=decoder.run)
+    audio_thread = Thread(target=recorder.run) #Creates thread objects and specifies which
+    decoder_thread = Thread(target=decoder.run) #objects and what methods these threds should run
+    tone_thread = Thread(target=tracker.run)
 
     decoder_thread.start()
     audio_thread.start()
+    tone_thread.start()
 
     try:
         while not stop_event.wait(timeout=0.1):
