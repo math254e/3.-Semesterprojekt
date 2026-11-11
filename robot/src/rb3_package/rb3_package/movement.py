@@ -92,9 +92,7 @@ def main():
         twistStamped.twist.angular.z = 0.0
 
         node.pub.publish(twistStamped)
-
-
-    rclpy.shutdown()
+        rclpy.shutdown()
 
 if __name__ == '__main__':
     main()
