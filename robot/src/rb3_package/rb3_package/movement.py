@@ -3,6 +3,7 @@
 import rclpy 
 from geometry_msgs.msg import TwistStamped
 from rclpy.node import Node 
+import math #for the degree conversion
 
 class movement(Node):
     def __init__(self):
@@ -11,19 +12,34 @@ class movement(Node):
         self.startTime = self.get_clock().now()
         timerPeriod = 0.1 # 10 gange i sekundet
         self.time = self.create_timer(timerPeriod, self.callback)
-
-        self.linearVelocity = 0.0
-        self.angularVelocity = 0.0
+    
 
         self.commandQueue = [] 
-        self.addCommand('forward',0.05)
-        self.addCommand('turn', 0.01)
+        self.commandStartTime = self.get_clock().now()
+        self.addCommand('forward', 5)
+        self.addCommand('turn', 90)
+
+
 
     def callback(self):
+        self.commandElapsed = (self.get_clock().now() - self.commandStartTime).nanoseconds / 1e9
+         
         self.elapsedTime = (self.get_clock().now() - self.startTime).nanoseconds / 1e9
         self.get_logger().info(f'{self.elapsedTime}')
 
-        
+        if len(self.commandQueue) == 0:
+            self.get_logger().info("queue empty")
+        else:
+            commandType, value = self.commandQueue[0]
+            self.get_logger().info(f'{commandType}, {value}')
+            if commandType == 'forward':
+                duration = value / 100 / 0.05
+            elif commandType == 'turn':
+                duration = math.radians(value) / self.angularVelocity
+                
+
+        self.linearVelocity = 0.05
+        self.angularVelocity = 0.3
 
         twistStamped = TwistStamped()
         twistStamped.header.stamp = self.get_clock().now().to_msg()
@@ -38,8 +54,8 @@ class movement(Node):
 
         self.pub.publish(twistStamped)
 
-    def addCommand(self, commandType, value):
-        self.commandQueue.append((commandType,value))
+    def addCommand(self, commandType, value): #this is using driving by passed time and not by distance, and for turning it is degrees,  
+        self.commandQueue.append((commandType, value))
 
 
 
