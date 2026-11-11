@@ -1,6 +1,8 @@
 calibration sequence, it changes parameters when a single note is played and chooses the right parameters based on most clear output
 ______________________________________________________________________________________________
 
+in general if 88888886666666 exist well then you should presume that the pause was missed and that they should be seperated, and if we get a signal with a certain number of repetitions of the same character well then after a certain number we can presume that they should be considered two different characters this however requires that we know what tone length and delay we are transmitting at, this is a later additions once core functionality is high enough
+
 each character should perhaps show the percentage or amplitude as a certainty that it is 
 
 low general amplitudes means a probable pause, this could be implemented where few values 8,9 are actual pause
@@ -16,3 +18,7 @@ too many tones != silence (we need to view amplitude)
 instead of filtering below 20% filter everywhere other than the frequencies we are looking at
 
 "Your 40 ms FFT has 25 Hz bin spacing. Simply halving both recorder blocks and the two-block window would give a 20 ms FFT with 50 Hz spacing, which can conflict with your ±15 Hz matching margin. Frequency spacing depends on sample rate and window length."
+
+
+
+python -u main.py 2>&1 | Tee-Object -FilePath debugging_next_test3.txt

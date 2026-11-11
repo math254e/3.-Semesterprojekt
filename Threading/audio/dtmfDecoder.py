@@ -31,11 +31,26 @@ class dtmfDecoder:
                 samples = np.concatenate(blocks)
 
                 frequencies, amplitudes = self.processSignal(samples)
+
+                strongest_indices = np.argsort(amplitudes)[-5:][::-1]
+
+                print("Top FFT frequencies and amplitudes:")
+                for i in strongest_indices:
+                    print(f"  {frequencies[i]:.0f} Hz: {amplitudes[i]:.8f}")
+
+                print("Strongest amplitude:", np.max(amplitudes))
+                print("Current cutoff:", np.max(amplitudes) * 0.2)
+
                 recognized_low, recognized_high = self.decodeSignal((frequencies, amplitudes))
 
-                #print("Detected low frequencies:", self.removeDuplicateFrequencies(recognized_low))
-                #print("Detected high frequencies:", self.removeDuplicateFrequencies(recognized_high))
+                print("Detected low frequencies:", self.removeDuplicateFrequencies(recognized_low))
+                print("Detected high frequencies:", self.removeDuplicateFrequencies(recognized_high))
 
+                for target in (697, 1209):
+                    i = np.argmin(np.abs(frequencies - target))
+                    print(f"Near {target} Hz: {amplitudes[i]:.8f}")
+
+                print("Current cutoff:", np.max(amplitudes) * 0.2)
                 
                 #THIS here will be where tone_queue gets appended, look at audioRecorder and take code
                 character_data = self.getPossibleCharacters(recognized_high, recognized_low)
@@ -57,10 +72,15 @@ class dtmfDecoder:
     def getStrongestSignals(self, data, lowerCutoff = 0.2):
         frequencies, amplitudes = data
 
+        #if np.max(amplitudes) < 0.00004: #Should be made into threshold variable
+        #    return []
+
         #Perhaps it would be best to make it take the top 20% strongest signals instead
         # of removing values under a certain level
         #lowerCutoff = 0.01
-        threshold = np.max(amplitudes) * lowerCutoff
+        dtmf_region = (frequencies >= 650) & (frequencies <= 1550)
+        threshold = np.max(amplitudes[dtmf_region]) * lowerCutoff
+        #threshold = np.max(amplitudes) * lowerCutoff
 
         #Perhaps getting the strongest frequencies should have a method of its own
         strongestFrequencies = []
