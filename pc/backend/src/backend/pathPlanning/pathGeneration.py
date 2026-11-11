@@ -681,7 +681,7 @@ class DegTurnPath:
 
 
 class DegTurnPath2:
-    def __init__(self,x,y,start,end,obs = None,factr=1,cornerCut=False): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
+    def __init__(self,x,y,start,end,obs = None,factr=1,cornerCut=False,inter = 0,clc = 0.5): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
         self.factor = factr
         self.nx = x//self.factor +1
         self.ny = y//self.factor +1
@@ -716,8 +716,8 @@ class DegTurnPath2:
             self.path = self.reconstructPath()
             self.path = self.shortenPath(self.path)
             #self.printMat(self.grid)
-            self.printMat(self.path)
-            self.path = self.eucPath(self.path)
+            #self.printMat(self.path)
+            self.path = self.eucPath(self.path,inter,clc)
             print("Path found")
         
         #self.printMat(self.path)
@@ -757,11 +757,11 @@ class DegTurnPath2:
         newPath.append(pathPoint) # Add end point
         return newPath
 
-    def eucPath(self,path): # Combines linear and diagonal movement  |  TODO: fix way point selection
+    def eucPath(self,path,inter=0,clc=0.5): # Combines linear and diagonal movement
         newPath = []
         for i in range(len(path)):
             for j in reversed(range(len(path)-i-1)):# Compare to each subsequent point (starting with the last one)
-                if not (self.checkPathCollision(path[i],path[j])): # Check if semi diagonal movement is possible
+                if not (self.checkPathCollision(path[i],path[j],inter,clc)): # Check if semi diagonal movement is possible
                     newPath.append(path[i])
                     break
         newPath.append(path[-1]) # Add end point
@@ -773,29 +773,29 @@ class DegTurnPath2:
         else:
             return 1
 
-    def checkPathCollision(self,a,b): # TODO: Change to descretized path to avoid counting invalid distances
-        clearance = 0.5
-        if (a[0] == b[0]): # Avoid zero division
-            for gy in range(len(self.grid)): # Check all points in graph
-                for gx in range(len(self.grid[gy])):
-                    if self.grid[gy][gx] == 1: # Check only on obstacles
-                        curDist = min(abs(gx-a[0]),abs(gx-b[0])) # Current distance from robot to obstacle
-                        print(curDist)
-                        if (curDist <= clearance):
-                            print("collision detected")
-                            return True
-        else:
-            al = (b[1]-a[1])/(b[0]-a[0])
-            bl = a[1]-al*a[0]
-            for gy in range(len(self.grid)): # Check all points in graph
-                for gx in range(len(self.grid[gy])):
-                    if self.grid[gy][gx] == 1: # Check only on obstacles
-                        curDist = abs(al*gx+bl-gy)/math.sqrt(al**2 + 1) # Current distance from robot to obstacle
-                        print(curDist)
-                        if (curDist <= clearance):
-                            print("collision detected")
-                            return True
-        print("no collision detected")
+    def checkPathCollision(self,a,b,interval=0,clearance=0.5): # Check for collision in discretized path from a to b
+        if a==b: # Avoid calculating same point distance
+            #print("a=b detected")
+            return False
+
+        if interval <= 0: # Ensure valid interval
+            interval = math.hypot(b[0]-a[0],b[1]-a[1])/20
+        steps = math.hypot(b[0]-a[0],b[1]-a[1])/interval # Determine steps needed to complete a-b
+        dx = (b[0]-a[0])/steps
+        dy = (b[1]-a[1])/steps
+
+        stepList = []
+        for i in range(round(steps)): # Build discretized path
+            stepList.append([a[0]+i*dx,a[1]+i*dy])
+
+        for cx,cy in stepList:
+            for gx,gy in self.obstacles: # Compare each point to each obstacle
+                curDist = math.hypot(gx-cx,gy-cy)
+                if curDist <= clearance:
+                    #print("collision detected")
+                    return True
+
+        #print("no collision detected")
         return False
 
 
@@ -926,13 +926,13 @@ class DegTurnPath2:
 # 0 0 0
 # 0 0 0
 # g 0 0
-test41 = DegTurnPath2(2,4, [2,4], [0,0],[[1,4],[1,3]],1,True)
-test41.printMat(test41.getPath())
+#test41 = DegTurnPath2(2,4, [2,4], [0,0],[[1,4],[1,3]],1,True)
+#test41.printMat(test41.getPath())
 
 # g 0 1 s
 # 0 0 1 0
 # 0 0 1 0
 # 0 0 1 0
 # 0 0 0 0
-test42 = DegTurnPath2(3,4, [3,4], [0,4],[[2,4],[2,3],[2,2],[2,1]],1,True)
-test42.printMat(test42.getPath())
+#test42 = DegTurnPath2(3,4, [3,4], [0,4],[[2,4],[2,3],[2,2],[2,1]],1,True)
+#test42.printMat(test42.getPath())
