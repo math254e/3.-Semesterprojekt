@@ -2,82 +2,34 @@ from protocol import Packet, PacketType
 from queue import Queue
 from bisect import insort
 
-Route = list[tuple[int, int]]
 
 class ProtocolDecoder:
     def __init__(self) -> None:
         self.buffer = ""
         self.received_packets: list[Packet] = []
         self.received_packet_ids: list[int] = []
+        self.last_processed_packet_id: int = 0
 
-    def decoder_worker(self, symbol_queue: Queue[str | None], route_queue: Queue[Route]) -> None:
+    def decoder_worker(self, symbol_queue: Queue[str | None], route_queue: Queue[tuple[int, int]]) -> None:
 
         while True:
             chunk = symbol_queue.get()  # waits until a chunk arrives
             if chunk is None:          # shutdown signal
                 break
             self.feed(chunk)
+            self.build_route(route_queue)
+            
 
-            if self.check_end_condition():
-                route = self.build_route()
-                # we place route later then we know where to pass it to
-                print("Full route received. start moving the robot.")
-                print(f"Route: {route}")
-                route_queue.put(route)
-                break
-
-    def build_route(self):
-        packets: list[Packet] = []
-        route: Route = []
-
-        # sort out packets not of type SINGLE, START, CONTINUE, END
+    def build_route(self, route_queue: Queue[tuple[int, int]]) -> None:
         for packet in self.received_packets:
-            if packet.type == PacketType.SINGLE:
-                packets = [packet]
-                break
-            if packet.type in (PacketType.START, PacketType.CONTINUE, PacketType.END):
-                insort(packets, packet, key=lambda p: p.id)
-
-        # convert to route list
-        for packet in packets:
-            payload = packet.payload
-            for i in range(0, len(payload), 6):
-                x = int(payload[i:i + 3])
-                y = int(payload[i + 3:i + 6])
-                route.append((x, y))
-
-        return route
-
-    def check_end_condition(self) -> bool:
-        if not self.received_packets:
-            return False
-
-        end_packet_id = None
-
-        # Check if any packet is END type
-        for packet in self.received_packets:
-            if packet.type == PacketType.SINGLE:
-                return True
-            if packet.type == PacketType.END:
-                end_packet_id = packet.id
-                break
-
-        if end_packet_id is None:
-            return False
-
-        if end_packet_id < 1:
-            return False
-
-        packets_needed: list[bool] = [False] * end_packet_id
-        for packet in self.received_packets:
-            if not 1 <= packet.id <= end_packet_id:
-                continue
-            packets_needed[packet.id - 1] = True
-
-        if all(packets_needed):
-            return True
-        else:
-            return False
+            if packet.id == self.last_processed_packet_id + 1:
+                if packet.type in (PacketType.SINGLE, PacketType.START, PacketType.CONTINUE, PacketType.END):
+                    for i in range(0, len(packet.payload), 6):
+                        x = int(packet.payload[i:i + 3])
+                        y = int(packet.payload[i + 3:i + 6])
+                        route_queue.put((x, y))
+                            
+                self.last_processed_packet_id = packet.id
         
 
     def feed(self, chunk: str):
@@ -127,6 +79,10 @@ class ProtocolDecoder:
             if packet.type in (PacketType.SINGLE, PacketType.START, PacketType.CONTINUE, PacketType.END):
                 if len(packet.payload) % 6 != 0:
                     print(f"Dropping invalid waypoint packet {packet_str!r}: Payload length is not a multiple of 6.")
+                    continue
+
+                if not all(c.isdigit() for c in packet.payload):
+                    print(f"Dropping invalid waypoint packet {packet_str!r}: Payload contains non-digit characters.")
                     continue
 
             self.received_packet_ids.append(packet.id)
