@@ -760,15 +760,10 @@ class DegTurnPath2:
     def eucPath(self,path): # Combines linear and diagonal movement  |  TODO: fix way point selection
         newPath = []
         for i in range(len(path)):
-            for j in reversed(range(len(path)-i)):# Compare to each subsequent point (starting with the last one)
-                # shorten if possible
+            for j in reversed(range(len(path)-i-1)):# Compare to each subsequent point (starting with the last one)
                 if not (self.checkPathCollision(path[i],path[j])): # Check if semi diagonal movement is possible
                     newPath.append(path[i])
-                    print(''.join(str(x) for x in path[i]))
-                    print(''.join(str(x) for x in path[-j]))
                     break
-            print("for 1 clear")
-        print("for 2 clear")
         newPath.append(path[-1]) # Add end point
         return newPath
 
@@ -933,3 +928,11 @@ class DegTurnPath2:
 # g 0 0
 test41 = DegTurnPath2(2,4, [2,4], [0,0],[[1,4],[1,3]],1,True)
 test41.printMat(test41.getPath())
+
+# g 0 1 s
+# 0 0 1 0
+# 0 0 1 0
+# 0 0 1 0
+# 0 0 0 0
+test42 = DegTurnPath2(3,4, [3,4], [0,4],[[2,4],[2,3],[2,2],[2,1]],1,True)
+test42.printMat(test42.getPath())
