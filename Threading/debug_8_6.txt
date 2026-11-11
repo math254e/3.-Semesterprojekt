@@ -1,0 +1,144 @@
+Program Started Successfully!
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: ['4', '5', '6']
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: ['8', '9']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: ['8']
+Detected Characters: None
+Detected Characters: None
+Detected Characters: ['8']
+Detected Characters: None
+Detected Characters: ['5', '8', '0']
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: ['2', '8', '0']
+Detected Characters: None
+Detected Characters: None
+Detected Characters: ['2']
+Detected Characters: ['1']
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: ['3']
+Detected Characters: ['8', '9']
+Detected Characters: ['6', '9']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: ['6']
+Detected Characters: None
+Detected Characters: None
+Detected Characters: ['6']
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: ['0', '#']
+Detected Characters: ['7', '8', '9']
+Detected Characters: None
+Detected Characters: ['2', '5', '8']
+Detected Characters: None
+Detected Characters: None
+Detected Characters: ['3', '9']
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Detected Characters: None
+Stopping...
+Detected Characters: None
+Exception in thread Thread-3 (run):
+Traceback (most recent call last):
+  File "C:\Users\jakob\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1075, in _bootstrap_inner
+    self.run()
+  File "C:\Users\jakob\AppData\Local\Programs\Python\Python312\Lib\threading.py", line 1012, in run
+    self._target(*self._args, **self._kwargs)
+  File "C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\Threading\audio\toneTracker.py", line 54, in run
+    most_probable_character, _ = Counter(collected_characters).most_common(1)[0]
+                                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+IndexError: list index out of range
+FINALE MESSAGE:  
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\Threading> 

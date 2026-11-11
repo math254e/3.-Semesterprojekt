@@ -55,9 +55,13 @@ def main():
         stop_event.set()
         audio_thread.join()
         decoder_thread.join()
+        tone_thread.join()
 
     if recorder.error is not None:
         print("Recording failed:", recorder.error)
+
+
+    print("FINALE MESSAGE: ", tracker.getFinalMessage())
 
 if __name__ == "__main__":
     main()
