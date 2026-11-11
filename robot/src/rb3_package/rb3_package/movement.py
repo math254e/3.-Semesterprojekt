@@ -24,6 +24,9 @@ class movement(Node):
 
 
     def callback(self):
+        self.linearVelocity = 0.0
+        self.angularVelocity = 0.0
+
         self.commandElapsed = (self.get_clock().now() - self.commandStartTime).nanoseconds / 1e9
          
         self.elapsedTime = (self.get_clock().now() - self.startTime).nanoseconds / 1e9
@@ -35,17 +38,26 @@ class movement(Node):
             commandType, value = self.commandQueue[0]
             self.get_logger().info(f'{commandType}, {value}')
             if commandType == 'forward':
-                duration = value / 100 / 0.05
+                duration = value / 100 / self.linearSpeed
             elif commandType == 'turn':
-                duration = math.radians(value) / self.angularVelocity
-                
+                duration = math.radians(value) / self.angularSpeed
 
-        self.linearVelocity = 0.0
-        self.angularVelocity = 0.0
+            if self.commandElapsed < duration:
+                if commandType =='forward':
+                    self.linearVelocity = self.linearSpeed
+                    self.angularVelocity = 0.0
+                elif commandType == 'turn':
+                    self.linearVelocity = 0.0
+                    self.angularVelocity = self.angularSpeed
 
+            else:
+                self.commandQueue.pop(0)
+                self.commandStartTime = self.get_clock().now()
+            
         twistStamped = TwistStamped()
         twistStamped.header.stamp = self.get_clock().now().to_msg()
         twistStamped.header.frame_id = ''
+       
         twistStamped.twist.linear.x = self.linearVelocity
         twistStamped.twist.linear.y = 0.0
         twistStamped.twist.linear.z = 0.0
@@ -67,7 +79,21 @@ def main():
     rclpy.init()
     
     node = movement()
-    rclpy.spin(node)
+    try:
+        rclpy.spin(node)
+    finally:
+        twistStamped = TwistStamped()
+        twistStamped.twist.linear.x = 0.0
+        twistStamped.twist.linear.y = 0.0
+        twistStamped.twist.linear.z = 0.0
+
+        twistStamped.twist.angular.x = 0.0
+        twistStamped.twist.angular.y = 0.0
+        twistStamped.twist.angular.z = 0.0
+
+        node.pub.publish(twistStamped)
+
+
     rclpy.shutdown()
 
 if __name__ == '__main__':
