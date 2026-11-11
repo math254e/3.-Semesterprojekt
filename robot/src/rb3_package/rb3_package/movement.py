@@ -12,7 +12,9 @@ class movement(Node):
         self.startTime = self.get_clock().now()
         timerPeriod = 0.1 # 10 gange i sekundet
         self.time = self.create_timer(timerPeriod, self.callback)
-    
+
+        self.angularSpeed = 0.3
+        self.linearSpeed = 0.05
 
         self.commandQueue = [] 
         self.commandStartTime = self.get_clock().now()
@@ -38,8 +40,8 @@ class movement(Node):
                 duration = math.radians(value) / self.angularVelocity
                 
 
-        self.linearVelocity = 0.05
-        self.angularVelocity = 0.3
+        self.linearVelocity = 0.0
+        self.angularVelocity = 0.0
 
         twistStamped = TwistStamped()
         twistStamped.header.stamp = self.get_clock().now().to_msg()
