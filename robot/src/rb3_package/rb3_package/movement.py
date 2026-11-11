@@ -15,16 +15,15 @@ class movement(Node):
         self.linearVelocity = 0.0
         self.angularVelocity = 0.0
 
+        self.commandQueue = [] 
+        self.addCommand('forward',0.05)
+        self.addCommand('turn', 0.01)
+
     def callback(self):
         self.elapsedTime = (self.get_clock().now() - self.startTime).nanoseconds / 1e9
         self.get_logger().info(f'{self.elapsedTime}')
 
-
-        if  self.elapsedTime > 5:
-            self.linearVelocity = 0.0
-            self.angularVelocity = 0.0
-        else:
-            self.linearVelocity += 0.01
+        
 
         twistStamped = TwistStamped()
         twistStamped.header.stamp = self.get_clock().now().to_msg()
@@ -38,6 +37,9 @@ class movement(Node):
         twistStamped.twist.angular.z = self.angularVelocity
 
         self.pub.publish(twistStamped)
+
+    def addCommand(self, commandType, value):
+        self.commandQueue.append((commandType,value))
 
 
 
