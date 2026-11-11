@@ -5,13 +5,13 @@ import numpy as np
 # Initialize the QR detector 
 detector = cv.QRCodeDetector()
 
-def find_obsticals(grid_size = [5,5]):
+def find_obsticals(grid_size = [3,5]):
     print(f"grid size: {grid_size}.")
 
     px_per_square = 120
 
     # load in the image
-    img =  cv.imread('input.jpg')
+    img =  cv.imread("vision/input3.jpg")
 
     # find the qr codes in the image
     retval, decoded_info, points, straight_qrcode = detector.detectAndDecodeMulti(img)
@@ -28,6 +28,8 @@ def find_obsticals(grid_size = [5,5]):
     Cornors = []
     obstacles = []
 
+    #print(decoded_info) # just for testing
+
     # checks all found qr codes and sorts after which type it is
     for i, text in enumerate(decoded_info):
         if not text: 
@@ -38,8 +40,11 @@ def find_obsticals(grid_size = [5,5]):
         center_x = int(np.mean(qr_corners[:, 0]))
         center_y = int(np.mean(qr_corners[:, 1]))
         center_pt = (center_x, center_y)
-        
+
+        #print(text, center_pt) # just for testing
+
         # sorts the qr code after if it is a corner, obstacale or the robot
+        
         if text.lower().strip() == "cor":
             Cornors.append(center_pt)
 
@@ -50,75 +55,79 @@ def find_obsticals(grid_size = [5,5]):
             continue # later to find robot
 
 
-        if len(Cornors) != 4: 
-            print(f"Error: Expected exactly 4 corners, but found {len(Cornors)}.")
-            return
+    if len(Cornors) != 4: 
+        print(f"Error: Expected exactly 4 corners, but found {len(Cornors)}.")
+        return
 
-        pts = np.array(Cornors)
-        grid_center_x = np.mean(pts[:,0])
-        grid_center_y = np.mean(pts[:,1])
+    pts = np.array(Cornors)
+    grid_center_x = np.mean(pts[:,0])
+    grid_center_y = np.mean(pts[:,1])
 
-        # which corner is which
-        tl, tr, br, bl = None
+    # which corner is which
+    tl, tr, br, bl = None, None, None, None
 
-        for pt in Cornors:
-            x,y = pt
-            if x < grid_center_x and y < grid_center_y:
-                tl = pt
-            elif x > grid_center_x and y < grid_center_y:
-                tr = pt
-            elif x > grid_center_x and y > grid_center_y:
-                br = pt
-            elif x < grid_center_x and y > grid_center_y:
-                bl = pt 
+    for pt in Cornors:
+        x,y = pt
+        if x < grid_center_x and y < grid_center_y:
+            tl = pt
+        elif x > grid_center_x and y < grid_center_y:
+            tr = pt
+        elif x > grid_center_x and y > grid_center_y:
+            br = pt
+        elif x < grid_center_x and y > grid_center_y:
+            bl = pt 
 
-        # checks if the corners found are 4 different corners
-        if None in [tl, tr, br, bl]:
-            print("Error: Could not geometrically sort the corners around the grid center.")
-            return
-
-
-        # find the correct gird
-        src_pts = np.array([tl, tr, br, bl], dtype=np.float32)
-        cols, rows = grid_size
-
-        map_width = cols * px_per_square
-        map_height = rows * px_per_square
-        dst_pts = np.array([
-            [0,0],                   # Top-Left Frame Map
-            [map_width, 0],           # Top-Right Frame Map
-            [map_width, map_height],    # Bottom-Right Frame Map
-            [0, map_height]            # Bottom-Left Frame Map
-        ], dtype=np.float32)
-
-        M = cv.getPerspectiveTransform(src_pts, dst_pts)
+    # checks if the corners found are 4 different corners
+    if None in [tl, tr, br, bl]:
+        print("Error: Could not geometrically sort the corners around the grid center.")
+        return
 
 
+    # find the correct gird
+    src_pts = np.array([tl, tr, br, bl], dtype=np.float32)
+    cols, rows = grid_size
 
-        obstacles_in_grid = []
+    map_width = cols * px_per_square
+    map_height = rows * px_per_square
+    dst_pts = np.array([
+        [0,0],                   # Top-Left Frame Map
+        [map_width, 0],           # Top-Right Frame Map
+        [map_width, map_height],    # Bottom-Right Frame Map
+        [0, map_height]            # Bottom-Left Frame Map
+    ], dtype=np.float32)
 
-        print(f"\n--- Found {len(obstacles)} Obstacles ---")
-        for obs in obstacles:
-            pt = np.array([[[obs['img_pt'], obs['img_pt']]]], dtype=np.float32)
-            transformed_pt = cv.perspectiveTransform(pt, M)
-            trans_x, trans_y = transformed_pt, transformed_pt
-            
-            best_col, best_row = 0, 0
-            min_dist = float('inf')
+    M = cv.getPerspectiveTransform(src_pts, dst_pts)
 
-            for c in range(cols):
-                for r in range(rows):
-                    cell_center_x = (c + 0.5) * px_per_square
-                    cell_center_y = (r + 0.5) * px_per_square
-                    
-                    dist = np.hypot(trans_x - cell_center_x, trans_y - cell_center_y)
-                    if dist < min_dist:
-                        min_dist = dist
-                        best_col, best_row = c, r
 
-            obstacles_in_grid.append(best_col,best_row)
-        print(f"\n found obstacles at {obstacles_in_grid}.")
-        return obstacles_in_grid
+
+    obstacles_in_grid = []
+
+    print(f"\n--- Found {len(obstacles)} Obstacles ---")
+
+    print(obstacles) # just for testing
+
+    for obs in obstacles:
+        pt = np.array([[[obs[0], obs[1]]]], dtype=np.float32)
+        transformed_pt = cv.perspectiveTransform(pt, M)
+
+        trans_x, trans_y = transformed_pt.ravel()
+        
+        best_col, best_row = 0, 0
+        min_dist = float('inf')
+
+        for c in range(cols):
+            for r in range(rows):
+                cell_center_x = (c + 0.5) * px_per_square
+                cell_center_y = (r + 0.5) * px_per_square
+                
+                dist = np.hypot(trans_x - cell_center_x, trans_y - cell_center_y)
+                if dist < min_dist:
+                    min_dist = dist
+                    best_col, best_row = c, r
+
+        obstacles_in_grid.append((best_col,best_row))
+    print(f"\n found obstacles at {obstacles_in_grid}.")
+    return obstacles_in_grid
 
             
 find_obsticals()
