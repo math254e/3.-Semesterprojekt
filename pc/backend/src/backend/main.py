@@ -74,3 +74,9 @@ def start(route: Route):
 def status():
     with lock:
         return state.copy()
+
+
+def main():
+    import uvicorn
+
+    uvicorn.run(app, host="127.0.0.1", port=8000)

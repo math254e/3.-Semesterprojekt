@@ -33,8 +33,11 @@ Add package:
 uv add <package>
 ```
 
-Running the program:
+Start the backend from the repository root:
 
 ```sh
+cd pc/backend
 uv run backend
 ```
+
+The API runs at `http://127.0.0.1:8000`. To use the web interface, start the frontend in a second terminal as described in [the frontend README](../frontend/README.md).
