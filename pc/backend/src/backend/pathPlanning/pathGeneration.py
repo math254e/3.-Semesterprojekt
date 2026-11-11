@@ -787,10 +787,10 @@ class DegTurnPath2:
         stepList = []
         for i in range(round(steps)): # Build discretized path
             stepList.append([a[0]+i*dx,a[1]+i*dy])
-
         for cx,cy in stepList:
             for gx,gy in self.obstacles: # Compare each point to each obstacle
                 curDist = math.hypot(gx-cx,gy-cy)
+                print(curDist<=clearance)
                 if curDist <= clearance:
                     #print("collision detected")
                     return True
