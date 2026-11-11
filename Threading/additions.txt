@@ -23,4 +23,6 @@ instead of filtering below 20% filter everywhere other than the frequencies we a
 
 python -u main.py 2>&1 | Tee-Object -FilePath debugging_next_test7.txt
 
+python -u main.py
+
 when integrating into rest of project add into robot side under audio

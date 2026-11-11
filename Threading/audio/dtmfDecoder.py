@@ -32,30 +32,30 @@ class dtmfDecoder:
 
                 frequencies, amplitudes = self.processSignal(samples)
 
-                strongest_indices = np.argsort(amplitudes)[-5:][::-1]
+                #strongest_indices = np.argsort(amplitudes)[-5:][::-1]
 
-                print("Top FFT frequencies and amplitudes:")
-                for i in strongest_indices:
-                    print(f"  {frequencies[i]:.0f} Hz: {amplitudes[i]:.8f}")
+                #print("Top FFT frequencies and amplitudes:")
+                #for i in strongest_indices:
+                #    print(f"  {frequencies[i]:.0f} Hz: {amplitudes[i]:.8f}")
 
-                print("Strongest amplitude:", np.max(amplitudes))
-                print("Current cutoff:", np.max(amplitudes) * 0.2)
+                #print("Strongest amplitude:", np.max(amplitudes))
+                #print("Current cutoff:", np.max(amplitudes) * 0.2)
 
                 recognized_low, recognized_high = self.decodeSignal((frequencies, amplitudes))
 
-                print("Detected low frequencies:", self.removeDuplicateFrequencies(recognized_low))
-                print("Detected high frequencies:", self.removeDuplicateFrequencies(recognized_high))
+                #print("Detected low frequencies:", self.removeDuplicateFrequencies(recognized_low))
+                #print("Detected high frequencies:", self.removeDuplicateFrequencies(recognized_high))
 
-                for target in (697, 1209):
-                    i = np.argmin(np.abs(frequencies - target))
-                    print(f"Near {target} Hz: {amplitudes[i]:.8f}")
+                #for target in (697, 1209):
+                #    i = np.argmin(np.abs(frequencies - target))
+                #    print(f"Near {target} Hz: {amplitudes[i]:.8f}")
 
-                print("Current cutoff:", np.max(amplitudes) * 0.2)
+                #print("Current cutoff:", np.max(amplitudes) * 0.2)
                 
                 #THIS here will be where tone_queue gets appended, look at audioRecorder and take code
                 character_data = self.getPossibleCharacters(recognized_high, recognized_low)
 
-                print("Detected Characters:", character_data)
+                #print("Detected Characters:", character_data)
 
                 self.tone_queue.put_nowait(character_data or [])
             self.preveous_block = current_block
