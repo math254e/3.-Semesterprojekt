@@ -88,7 +88,7 @@ class dtmfDecoder:
         for i in range(len(frequencies)):
             frequency = frequencies[i]
             if amplitudes[i] > threshold:
-                strongestFrequencies.append(frequency)   
+                strongestFrequencies.append((frequency, amplitudes[i]))   
 
         return strongestFrequencies   
 
@@ -97,10 +97,60 @@ class dtmfDecoder:
 
         return singleFrequencies
 
+    def filterByAmplitude(self, frequencies):
+        #Why tf did you not do this is getStrongestFrequencies...
+        selectedFrequencies = []
+        strongest_amplitude = 0.0
+        amplitude_ratio = 0.6
+
+        #Getting strongest frequency
+        for i in range(len(frequencies)):
+            freq, amplitude = frequencies[i]
+
+            if amplitude > strongest_amplitude:
+                strongest_amplitude = amplitude
+
+        #Appending all frequencies that are near strongest
+        for i in range(len(frequencies)):
+            freq, amplitude = frequencies[i]
+
+            if amplitude > 0 and amplitude >= strongest_amplitude * amplitude_ratio:
+                selectedFrequencies.append(freq)
+
+
+        return selectedFrequencies
+
     def getPossibleCharacters(self, frequenciesHigh, frequenciesLow):
 
-        freqHigh = self.removeDuplicateFrequencies(frequenciesHigh)
-        freqLow = self.removeDuplicateFrequencies(frequenciesLow)
+        freqHigh = self.filterByAmplitude(frequenciesHigh)
+        freqLow = self.filterByAmplitude(frequenciesLow)
+
+        freqHigh = self.removeDuplicateFrequencies(freqHigh)
+        freqLow = self.removeDuplicateFrequencies(freqLow)
+
+
+        '''
+        amplitudesHigh = []
+        freqHigh = []
+        for i in range(len(frequenciesHigh)):
+            frequency, amplitude = frequenciesHigh[i]
+            freqHigh.append(frequency)
+            amplitudesHigh.append(amplitude)
+
+        #Here we sort out the frequencies that are much lower than the others
+        location, value = max(enumerate(amplitudesHigh), key=lambda item: item[1])
+
+
+        
+
+        freqLow = []
+        for i in range(len(frequenciesLow)):
+            frequency, amplitude = frequenciesLow[i]
+            freqLow.append(frequency)
+
+        
+        '''
+        #Removes duplicate frequencies and extracts frequencies and leaves amplitudes
 
         numberOfSolutions = (len(freqHigh) * len(freqLow))
 
@@ -158,19 +208,19 @@ class dtmfDecoder:
         recognizedFrequenciesHigh = []
 
         for i in range(len(strongestFrequencies)):
-            strongestFrequency = strongestFrequencies[i]
+            strongestFrequency, amplitude = strongestFrequencies[i]
 
             for j in range(len(expectedFrequenciesLow)):
                 expectedFrequencyLow = expectedFrequenciesLow[j]
 
                 if expectedFrequencyLow-signalMargin < strongestFrequency < expectedFrequencyLow+signalMargin:
-                    recognizedFrequenciesLow.append(expectedFrequencyLow)
+                    recognizedFrequenciesLow.append((expectedFrequencyLow, amplitude))
 
             for j in range(len(expectedFrequenciesHigh)):
                 expectedFrequencyHigh = expectedFrequenciesHigh[j]
             
                 if expectedFrequencyHigh-signalMargin < strongestFrequency < expectedFrequencyHigh+signalMargin:
-                    recognizedFrequenciesHigh.append(expectedFrequencyHigh)
+                    recognizedFrequenciesHigh.append((expectedFrequencyHigh, amplitude))
 
         
 
