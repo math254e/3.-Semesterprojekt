@@ -1,28 +1,38 @@
-calibration sequence, it changes parameters when a single note is played and chooses the right parameters based on most clear output
-______________________________________________________________________________________________
-
-in general if 88888886666666 exist well then you should presume that the pause was missed and that they should be seperated, and if we get a signal with a certain number of repetitions of the same character well then after a certain number we can presume that they should be considered two different characters this however requires that we know what tone length and delay we are transmitting at, this is a later additions once core functionality is high enough
-
-each character should perhaps show the percentage or amplitude as a certainty that it is 
-
-low general amplitudes means a probable pause, this could be implemented where few values 8,9 are actual pause
-
-we need to add a viewing of raw data (frequencies) and corrospondant amplitudes for that sample of fft
-
-we also need the fun of making the toneTracking methods to dinstinguish and interpret character stream
-
-pauses seem to be the general main problem here along with 2 detection and *# mistake
-
-too many tones != silence (we need to view amplitude)
-
-instead of filtering below 20% filter everywhere other than the frequencies we are looking at
-
-"Your 40 ms FFT has 25 Hz bin spacing. Simply halving both recorder blocks and the two-block window would give a 20 ms FFT with 50 Hz spacing, which can conflict with your ±15 Hz matching margin. Frequency spacing depends on sample rate and window length."
-
-
+_________________________HANDY COMMANDS____________________________________________
 
 python -u main.py 2>&1 | Tee-Object -FilePath debugging_next_test7.txt
 
 python -u main.py
 
+
+_______________________IDEAS_______________________________________________________________________
+
+we need to be able to get data and compare random messages sent from generator to decoder or something else to test it and collect data
+
+der skal også testes støj og hvordan vi kan forbedre filtermekanismerne
+
+vi skal også teste på selve robotten
+
+vi skal også implementere mathieses error restoration algoritme
+
+calibration sequence, it changes parameters when a single note is played and chooses the right parameters based on most clear output
+
+We need to make a file that contains all standart parameters and parametize hardcoded values
+
+"Your 40 ms FFT has 25 Hz bin spacing. Simply halving both recorder blocks and the two-block window would give a 20 ms FFT with 50 Hz spacing, which can conflict with your ±15 Hz matching margin. Frequency spacing depends on sample rate and window length."
+
 when integrating into rest of project add into robot side under audio
+
+
+
+$python = 'C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\Signalbehandling\.venv312\Scripts\python.exe'
+$viewer = 'C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\Threading\audio\audioSampleViewer.py'
+
+# View a known 770 + 1477 Hz signal using 40 ms of samples:
+& $python $viewer
+
+# View the same tones using only 20 ms:
+& $python $viewer --milliseconds 20
+
+# View one 40 ms recording from your default microphone:
+& $python $viewer
