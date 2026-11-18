@@ -18,8 +18,15 @@ class movement(Node):
 
         self.commandQueue = [] 
         self.commandStartTime = self.get_clock().now()
-        self.addCommand('forward', 5)
+        self.addCommand('forward', 10)
         self.addCommand('turn', 90)
+        self.addCommand('forward', 10)
+        self.addCommand('turn', 90)
+        self.addCommand('forward', 10)
+        self.addCommand('turn', 90)
+        self.addCommand('turn', -360)
+        self.addCommand('forward', -15)
+        
 
 
 
@@ -38,17 +45,25 @@ class movement(Node):
             commandType, value = self.commandQueue[0]
             self.get_logger().info(f'{commandType}, {value}')
             if commandType == 'forward':
-                duration = value / 100 / self.linearSpeed
+                duration = abs(value) / 100 / self.linearSpeed #forward can only go forward, even with a negative number is still goes forward, which is the reason for abs(...)
             elif commandType == 'turn':
-                duration = math.radians(value) / self.angularSpeed
+                duration = math.radians(abs(value)) / self.angularSpeed
 
             if self.commandElapsed < duration:
                 if commandType =='forward':
-                    self.linearVelocity = self.linearSpeed
-                    self.angularVelocity = 0.0
+                    if value > 0:
+                        self.linearVelocity = self.linearSpeed
+                        self.angularVelocity = 0.0
+                    elif value < 0:
+                        self.linearVelocity = -self.linearSpeed
+                        self.angularVelocity = 0.0
                 elif commandType == 'turn':
-                    self.linearVelocity = 0.0
-                    self.angularVelocity = self.angularSpeed
+                    if value > 0:
+                        self.linearVelocity = 0.0
+                        self.angularVelocity = self.angularSpeed
+                    elif value < 0:
+                        self.linearVelocity = 0.0
+                        self.angularVelocity = -self.angularSpeed
 
             else:
                 self.commandQueue.pop(0)
