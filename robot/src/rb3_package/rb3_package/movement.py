@@ -13,8 +13,8 @@ class movement(Node):
         timerPeriod = 0.1 # 10 gange i sekundet
         self.time = self.create_timer(timerPeriod, self.callback)
 
-        self.angularSpeed = 0.3
-        self.linearSpeed = 0.05
+        self.angularSpeed = 1.5 #max speed -> 2.84
+        self.linearSpeed = 0.1 #max speed -> 0.22
 
         self.commandQueue = [] 
         self.commandStartTime = self.get_clock().now()
