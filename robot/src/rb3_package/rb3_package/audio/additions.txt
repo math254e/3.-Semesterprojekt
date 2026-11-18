@@ -1,5 +1,8 @@
 MISSING:
 
+TOP PRIORITY: Last 2 characters still cause trouble!
+
+
 silence calibration, we already have parameter all we need is the calibration
 
 stopping when # is heard or detected possibly more than once since if an error occurs, then it stops listening mid sentance and perhaps make it such that it knows when to expect to stop, such that if it detects a stop in the middle well then it knows to ignore it

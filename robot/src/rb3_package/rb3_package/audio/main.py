@@ -85,7 +85,8 @@ def main():
 
     received = tracker.getFinalMessage()
     print("FINALE MESSAGE: ", received)
-    expected = "*112233445566778899***000###111222333456789*0#1234555556789*0#111111111"
+    expected = "123456789*0#123456789*0#123456789*0#"
+    #*112233445566778899***000###111222333456789*0#1234555556789*0#111111111
 
     result = compare_details(expected, received)
     print(f"Character error rate {result.error_rate:.2f}% ({result.errors} errors / {result.sent_count} sent)")

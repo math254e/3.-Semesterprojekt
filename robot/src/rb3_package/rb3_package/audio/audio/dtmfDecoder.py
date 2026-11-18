@@ -49,7 +49,7 @@ class dtmfDecoder:
 
                 #print("Top FFT frequencies and amplitudes:")
                 #for i in strongest_indices:
-                #    print(f"  {frequencies[i]:.0f} Hz: {amplitudes[i]:.8f}")
+                    #print(f"  {frequencies[i]:.0f} Hz: {amplitudes[i]:.8f}")
 
                 #print("Strongest amplitude:", np.max(amplitudes))
                 #print("Current cutoff:", np.max(amplitudes) * 0.2)
