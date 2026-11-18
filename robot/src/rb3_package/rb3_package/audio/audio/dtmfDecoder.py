@@ -92,10 +92,10 @@ class dtmfDecoder:
         #Converts the array into a 7x1 matrix
         freqMatrix = frequencies[:, None]
 
-        #Matrix multiplication of 7x1 * 1x960 row/matrix resulting in 7x960 matrix
+        #Matrix multiplication of 7x1 * 1x960 matrix resulting in 7x960 matrix
         # containing decimal number of how far each sample is relative to frequency
         # SEE VISUAL in frequency table phases for phases .xlx
-        phases = frequencies[:, None] @ times
+        phases = freqMatrix @ times[None, :]
 
         #Multiplies 2Pi to each value to get into radians instead of %
         phases = 2 * np.pi * phases
