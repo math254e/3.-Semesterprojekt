@@ -4,6 +4,7 @@ import rclpy
 from geometry_msgs.msg import TwistStamped
 from rclpy.node import Node 
 import math #for the degree conversion
+import time
 
 class movement(Node):
     def __init__(self):
@@ -107,6 +108,7 @@ def main():
         twistStamped.twist.angular.z = 0.0
 
         node.pub.publish(twistStamped)
+        time.sleep(0.2) #emergency stopped never got sat to 0.0 so delay added 
         rclpy.shutdown()
 
 if __name__ == '__main__':
