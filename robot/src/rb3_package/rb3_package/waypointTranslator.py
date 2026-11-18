@@ -1,18 +1,28 @@
 import math
-path1 = [[0,0],
-        [3,0],
-        [1,-4],
-        [-4,-3]]
-path2 = [[0,0],[3,0],[4,3],[-1,1]]
 
 class waypointTrans:
-    def __init__(self, path, heading = 0.0, del0Turn = False):
+    def __init__(self, path, heading = 0.0, comCleanup = False): # path = waypoints received, heading = robot initial heading in rad, comCleanup = enable deletion of 0 degree turns and 0m movement
         self.commandList = self.test(path,heading)
-        if del0Turn == True:
-            self.commandList.remove(["turn",0.0])
+
+        if comCleanup == True: # Cleanup procedure
+            self.cleanup()
 
     def getCommands(self):
         return self.commandList
+
+    def cleanup(self): # Remove 0 degree turn and 0m movement from command list
+        turnVal = 0
+        moveVal = 0
+        for i in range(len(self.commandList)):
+            if self.commandList[i] == ["turn",0.0]:
+                turnVal += 1
+        for i in range(len(self.commandList)):
+            if self.commandList[i] == ["move",0.0]:
+                moveVal += 1
+        for i in range(turnVal):
+            self.commandList.remove(["turn",0.0])
+        for i in range(moveVal):
+                    self.commandList.remove(["move",0.0])
     
     def normalize(self,angle):
         while angle > math.pi:
@@ -24,8 +34,6 @@ class waypointTrans:
     def test(self,path,heading=0):
         commandList = []
         for i in range(1,len(path)):
-            comType = None
-            comSpec = None
             dx = path[i][0]-path[i-1][0]
             dy = path[i][1]-path[i-1][1]
 
@@ -36,19 +44,21 @@ class waypointTrans:
 
             target = math.atan2(dy,dx)
             turn = self.normalize(target-heading)
-            #print(turn)
 
             if abs(turn) > 1e-9:
                 commandList.append(["turn",math.degrees(turn-2*math.pi)]) # negative turn = clockwise, positive turn = counter clockwise
             
-            commandList.append(["move",dist])
+            commandList.append(["move",dist]) # Each turn must be followed by a move
             heading = target
-        #print(commandList)
         return commandList
 
+
+path1 = [[0,0],[3,0],[1,-4],[-4,-3]]
+path2 = [[0,0],[3,0],[4,3],[-1,1]]
+
 print("--------PATH_1--------")
-test1 = waypointTrans(path1)
+test1 = waypointTrans(path1,0.0)
 print(test1.getCommands())
 print("--------PATH_2--------")
-test2 = waypointTrans(path2)
+test2 = waypointTrans(path2,0.0)
 print(test2.getCommands())
