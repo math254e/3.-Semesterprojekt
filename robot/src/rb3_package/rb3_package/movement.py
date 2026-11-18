@@ -99,18 +99,20 @@ def main():
         rclpy.spin(node)
     finally:
         node.time.cancel()
-        
+
         twistStamped = TwistStamped()
         twistStamped.twist.linear.x = 0.0
         twistStamped.twist.linear.y = 0.0
         twistStamped.twist.linear.z = 0.0
-
         twistStamped.twist.angular.x = 0.0
         twistStamped.twist.angular.y = 0.0
         twistStamped.twist.angular.z = 0.0
 
-        node.pub.publish(twistStamped)
-        time.sleep(0.2) #emergency stopped never got sat to 0.0 so delay added 
+        for _ in range(10):
+            node.pub.publish(twistStamped)
+            rclpy.spin_once(node, timeout_sec=0.05)
+
+        node.destroy_node()
         rclpy.shutdown()
 
 if __name__ == '__main__':
