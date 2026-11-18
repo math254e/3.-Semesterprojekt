@@ -2,7 +2,7 @@ import math
 
 class waypointTrans:
     def __init__(self, path, heading = 0.0, comCleanup = False): # path = waypoints received, heading = robot initial heading in rad, comCleanup = enable deletion of 0 degree turns and 0m movement
-        self.commandList = self.test(path,heading)
+        self.commandList = self.translate(path,heading)
 
         if comCleanup == True: # Cleanup procedure
             self.cleanup()
@@ -31,7 +31,7 @@ class waypointTrans:
             angle += 2*math.pi
         return angle
 
-    def test(self,path,heading=0):
+    def translate(self,path,heading=0):
         commandList = []
         for i in range(1,len(path)):
             dx = path[i][0]-path[i-1][0]
