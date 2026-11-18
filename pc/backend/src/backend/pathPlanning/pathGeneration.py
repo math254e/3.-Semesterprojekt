@@ -215,8 +215,9 @@ class GridPath:
 #test3.printMat(test3.getPath())
 
 
+# USE THIS CLASS IDEALLY
 class Deg45Path:
-    def __init__(self,x,y,start,end,obs = None,factr=1,cornerCut=False): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
+    def __init__(self,x,y,start,end,obs = None,factr=1,cornerCut=False): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size, corcnerCut = enable diagonal movement
         self.factor = factr
         self.nx = x//self.factor +1
         self.ny = y//self.factor +1
@@ -420,8 +421,9 @@ class Deg45Path:
 #test21.printMat(test21.getPath())
 
 
+# DO NOT USE THIS CLASS; USE DegTurnPath2 INSTEAD
 class DegTurnPath:
-    def __init__(self,x,y,start,end,obs = None,turnDeg=90,factr=1,clc=0.5,cornerCut = False, maxStep=6,angTol=None): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
+    def __init__(self,x,y,start,end,obs = None,turnDeg=90,factr=1,clc=0.5,cornerCut = False, maxStep=6,angTol=None): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size, clc = clearance, cornerCut = enable diagonal movement, maxStep = max steps additionally shortened, angTol = turn tolerance
         self.factor = factr
         self.nx = x//self.factor +1
         self.ny = y//self.factor +1
@@ -681,7 +683,7 @@ class DegTurnPath:
 
 
 class DegTurnPath2:
-    def __init__(self,x,y,start,end,obs = None,factr=1,cornerCut=False,inter = 0,clc = 0.5): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
+    def __init__(self,x,y,start,end,obs = None,factr=1,cornerCut=False,inter = 0,clc = 0.5): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size, cornerCut = enable diagonal movement, inter = steps in collision detection, clc = clearance
         self.factor = factr
         self.nx = x//self.factor +1
         self.ny = y//self.factor +1
