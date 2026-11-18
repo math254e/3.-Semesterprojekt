@@ -5,6 +5,8 @@ from geometry_msgs.msg import TwistStamped
 from rclpy.node import Node 
 import math #for the degree conversion
 import time
+from rclpy.signals import SignalHandlerOptions 
+
 
 class movement(Node):
     def __init__(self):
@@ -85,7 +87,7 @@ class movement(Node):
 def main():
 
 
-    rclpy.init()
+    rclpy.init(Signal_handler_options = SignalHandlerOptions.NO) #so rclpy.init doesnt use its internalt ctrl c for interrupt 
     
     node = movement()
     try:
