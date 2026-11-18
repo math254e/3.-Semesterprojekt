@@ -33,7 +33,8 @@ class dtmfDecoder:
             #  audio mean which take negative values into account
 
             #This value is then compared to a threshold for silence
-            if rms < self.silence_rms:
+            # and also checks if a DTMF pair within sample is even strong enough
+            if rms < self.silence_rms or not self.containsDTMFPair(current_block):
                 self.tone_queue.put_nowait(None)
                 self.preveous_block = current_block
                 continue
@@ -72,6 +73,71 @@ class dtmfDecoder:
                 self.tone_queue.put_nowait(character_data or [])
             self.preveous_block = current_block
 
+
+    def containsDTMFPair(self, samples):
+        centered = samples - np.mean(samples) #Moves signal down around x-axis
+        energy = np.dot(centered, centered) 
+        # dot product gives the total sum of the square of each measurement (scalar)
+
+        if energy == 0:
+            return False
+
+        frequencies = np.array(expectedFrequenciesLow + expectedFrequenciesHigh)
+
+        #Just creates array time between each measurement accumulated
+        times = np.arange(len(centered)) / self.sample_rate
+
+        
+
+        #Converts the array into a 7x1 matrix
+        freqMatrix = frequencies[:, None]
+
+        #Matrix multiplication of 7x1 * 1x960 row/matrix resulting in 7x960 matrix
+        # containing decimal number of how far each sample is relative to frequency
+        # SEE VISUAL in frequency table phases for phases .xlx
+        phases = frequencies[:, None] @ times
+
+        #Multiplies 2Pi to each value to get into radians instead of %
+        phases = 2 * np.pi * phases
+
+        #Taking cos gives expected amplitude normalized to 1 being max and -1 being min
+        amplitudesCos = np.cos(phases)
+        amplitudesSin = np.sin(phases)
+
+        #Makes centered into 7x1 matrix for multiplication
+        centeredMatrix = centered[:, None]
+
+        #Doing matrix multiplication of a 7x960 * 960x1 = 7x1 matrix containing
+        # the result is a matrix containing signal ratio relative to audio sample
+        # for each frequency for both sin and cos version since they both matter
+        in_phase = amplitudesCos @ centeredMatrix
+        shift_By_90 = amplitudesSin @ centeredMatrix
+
+        #Squares both the matrices (multiplies every value by itself) 
+        # and adds them together times 2 and divides it all by a fixed number
+        # This fixed number is the square of the samples normalized around x-axis
+        # which means we get a ratio between signal and audio for each frequency
+        # so result is a 7x1 matrix
+        energy_fractions = (
+            2 * (in_phase**2 + shift_By_90**2) / (len(centered) * energy)
+        )
+
+        #The 7x1 matrix containing signal to audio ratios gets split into the 
+        # frequencies belonging to low and high and the largest values for each
+        #  is selected
+        split = len(expectedFrequenciesLow)
+        low = np.max(energy_fractions[:split])
+        high = np.max(energy_fractions[split:])
+
+        # We know have a way of evaluating signal to noise
+
+        # Random thresholds that signal has to be over
+        if low >= 0.10 and high > 0.10 and low + high > 0.35:
+            return True
+        else:
+            return False
+
+        
 
     def processSignal(self, samples):
         sample_count = len(samples)

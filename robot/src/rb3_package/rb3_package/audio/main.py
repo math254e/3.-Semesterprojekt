@@ -74,6 +74,14 @@ def main():
     if recorder.error is not None:
         print("Recording failed:", recorder.error)
 
+        return
+
+    if "--noise-only" in sys.argv[1:]:
+        status = "FAIL" if received else "PASS"
+        print(f"Noise-only test {status} | False detections {len(received)}")
+        
+        return
+
 
     received = tracker.getFinalMessage()
     print("FINALE MESSAGE: ", received)

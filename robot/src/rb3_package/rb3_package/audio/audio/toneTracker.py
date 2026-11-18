@@ -74,11 +74,11 @@ class toneTracker:
 
             #if we have an more than one possible character or repeat of same character as before
             if len(current_block) !=1 or current_block[0] == active_character:
+                
                 #This is here that we would have to implement timer method
-
-                if self.timeTracker():
-                    if active_character is not None:
-                        self.emitCharacter(active_character)
+                #if self.timeTracker():
+                #    if active_character is not None:
+                #        self.emitCharacter(active_character)
 
                 candidate_character = None
                 candidate_count = 0
