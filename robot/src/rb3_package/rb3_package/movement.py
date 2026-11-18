@@ -98,6 +98,8 @@ def main():
     try:
         rclpy.spin(node)
     finally:
+        node.time.cancel()
+        
         twistStamped = TwistStamped()
         twistStamped.twist.linear.x = 0.0
         twistStamped.twist.linear.y = 0.0
