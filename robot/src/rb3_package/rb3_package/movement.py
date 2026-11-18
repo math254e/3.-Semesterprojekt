@@ -87,7 +87,7 @@ class movement(Node):
 def main():
 
 
-    rclpy.init(Signal_handler_options = SignalHandlerOptions.NO) #so rclpy.init doesnt use its internalt ctrl c for interrupt 
+    rclpy.init(signal_handler_options = SignalHandlerOptions.NO) #so rclpy.init doesnt use its internalt ctrl c for interrupt 
     
     node = movement()
     try:
