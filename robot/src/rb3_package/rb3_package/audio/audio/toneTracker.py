@@ -8,18 +8,25 @@ class toneTracker:
     def __init__(
         self,
         tone_queue: Queue,
+        character_queue: Queue,
         stop_event: Event,
         pause_threshold: int = 3,
         
         
     ):
         self.tone_queue = tone_queue
+        self.character_queue = character_queue
         self.stop_event = stop_event
         self.pause_threshold = pause_threshold
         self.final_message = ""
 
         self.pause_count = 0
         self.character_count: dict[str, int] = {}
+
+    def emitCharacter(self, character: str) -> None:
+        self.final_message += character
+        self.character_queue.put(character)
+
 
     def run(self):
 
@@ -45,8 +52,11 @@ class toneTracker:
 
                 if self.pause_count > self.pause_threshold:
                     if active_character is not None:
-                        self.final_message += active_character
-                        print(active_character)
+                        
+
+                        self.emitCharacter(active_character)
+                        #print(active_character)
+
                         active_character = None
 
                 continue
@@ -79,16 +89,18 @@ class toneTracker:
             if candidate_count>= confirmation_threshold:
 
                 if active_character is not None:
-                    self.final_message += active_character
-                    print(active_character)
+
+                    self.emitCharacter(active_character)
+                    #print(active_character)
 
                 active_character = candidate_character
                 candidate_character = None
                 candidate_count = 0
 
         if active_character is not None:
-            self.final_message += active_character
-            print(active_character)
+
+            self.emitCharacter(active_character)
+            #print(active_character)
 
 
     def getFinalMessage(self):

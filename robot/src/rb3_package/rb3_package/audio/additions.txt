@@ -1,8 +1,25 @@
+MISSING:
+
+stopping when # is heard or detected possibly more than once since if an error occurs, then it stops listening mid sentance and perhaps make it such that it knows when to expect to stop, such that if it detects a stop in the middle well then it knows to ignore it
+
+we also need to fix how it cannot see the same thin extended! and test that
+add testing to the algorithm and data collection
+
+fixing bad character before message has started which means adding threshold or something since it sees mesages like 6 and 9 when no sound is played, this also need to be handled in that it should only look at the beginning character * perhaops that need to be handled when transmitting message onwards
+
+does a # mark the very beginning of message or only beginning for each package?
+same with *
+
+we need another layer or additional method in tonetracker that interprets finale message into packets and also uses checksum and error detection algorithm, rememebr to view industriel datakommunikation 16/11 lektion for at se hvordan det kan gøres, og snak med mathies hvilke metoder fra hans og min side der skal håndtere hvilke dele
+skal dekodningen virkelig være real time? hvis ja, så skal vi tage istedet for prints skal en anden klasse tage disse og mine klasser skal importeres til større struktur
+
 _________________________HANDY COMMANDS____________________________________________
 
 python -u main.py 2>&1 | Tee-Object -FilePath debugging_next_test7.txt
 
 python -u main.py
+
+C:\Users\jakob\.codex\worktrees\latest-main\3.-Semesterprojekt
 
 
 _______________________IDEAS_______________________________________________________________________

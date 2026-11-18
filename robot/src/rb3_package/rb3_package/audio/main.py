@@ -34,21 +34,33 @@ def main():
                                     #dtmfDecoder and toneTracker of characters
     stop_event = Event()
 
+    character_queue = Queue()
+
     recorder = AudioRecorder(audio_queue, stop_event) #Makes objects for both classes initialized
     decoder = dtmfDecoder(audio_queue, tone_queue, stop_event) #With both objects, audio_queue and stop_event
-    tracker = toneTracker(tone_queue, stop_event)
+    tracker = toneTracker(tone_queue, character_queue, stop_event)
 
     audio_thread = Thread(target=recorder.run) #Creates thread objects and specifies which
     decoder_thread = Thread(target=decoder.run) #objects and what methods these threds should run
     tone_thread = Thread(target=tracker.run)
+
+    
 
     decoder_thread.start()
     audio_thread.start()
     tone_thread.start()
 
     try:
-        while not stop_event.wait(timeout=0.1):
-            pass
+        #wait(timeout=0.1)
+        while not stop_event.is_set():
+            try:
+                newCharacter = character_queue.get(timeout=0.1)
+            except Empty:
+                continue
+        
+            print(newCharacter)
+
+
     except KeyboardInterrupt:
         print("Stopping...")
     finally:
@@ -65,6 +77,9 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+
 
 #Audio Test
 r"""
