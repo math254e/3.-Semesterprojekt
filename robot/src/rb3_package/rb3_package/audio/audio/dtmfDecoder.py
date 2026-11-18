@@ -12,11 +12,13 @@ class dtmfDecoder:
         tone_queue: Queue,
         stop_event: Event,  
         sample_rate: int = 48000,
+        silence_rms: float = 0.01
     ):
         self.audio_queue = audio_queue
         self.tone_queue = tone_queue
         self.stop_event = stop_event
         self.sample_rate = sample_rate
+        self.silence_rms = silence_rms
         self.preveous_block = None
 
     def run(self):
@@ -24,6 +26,16 @@ class dtmfDecoder:
             try:
                 current_block = self.audio_queue.get(timeout=0.1) #Get only retrieves 1 block from queue
             except Empty:
+                continue
+
+            rms = np.sqrt(np.mean(current_block ** 2)) 
+            #looks at current_block which is audio samples and takes an
+            #  audio mean which take negative values into account
+
+            #This value is then compared to a threshold for silence
+            if rms < self.silence_rms:
+                self.tone_queue.put_nowait(None)
+                self.preveous_block = current_block
                 continue
 
             if self.preveous_block is not None:
@@ -128,29 +140,6 @@ class dtmfDecoder:
         freqHigh = self.removeDuplicateFrequencies(freqHigh)
         freqLow = self.removeDuplicateFrequencies(freqLow)
 
-
-        '''
-        amplitudesHigh = []
-        freqHigh = []
-        for i in range(len(frequenciesHigh)):
-            frequency, amplitude = frequenciesHigh[i]
-            freqHigh.append(frequency)
-            amplitudesHigh.append(amplitude)
-
-        #Here we sort out the frequencies that are much lower than the others
-        location, value = max(enumerate(amplitudesHigh), key=lambda item: item[1])
-
-
-        
-
-        freqLow = []
-        for i in range(len(frequenciesLow)):
-            frequency, amplitude = frequenciesLow[i]
-            freqLow.append(frequency)
-
-        
-        '''
-        #Removes duplicate frequencies and extracts frequencies and leaves amplitudes
 
         numberOfSolutions = (len(freqHigh) * len(freqLow))
 

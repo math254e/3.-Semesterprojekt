@@ -4,6 +4,8 @@ from time import sleep
 from threading import Event, Thread
 import sys
 
+from errorDetector import compare_details
+
 # Locate the existing backend and shared protocol when running this file directly.
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "pc" / "backend" / "src"))
@@ -73,7 +75,13 @@ def main():
         print("Recording failed:", recorder.error)
 
 
-    print("FINALE MESSAGE: ", tracker.getFinalMessage())
+    received = tracker.getFinalMessage()
+    print("FINALE MESSAGE: ", received)
+    expected = "*112233445566778899***000###111222333456789*0#1234555556789*0#111111111"
+
+    result = compare_details(expected, received)
+    print(f"Character error rate {result.error_rate:.2f}% ({result.errors} errors / {result.sent_count} sent)")
+    print(f"Wrong {result.wrong} | Missing {result.missing} | Extra {result.extra}")
 
 if __name__ == "__main__":
     main()
