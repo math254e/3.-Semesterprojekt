@@ -53,12 +53,12 @@ class waypointTrans:
         return commandList
 
 
-path1 = [[0,0],[3,0],[1,-4],[-4,-3]]
-path2 = [[0,0],[3,0],[4,3],[-1,1]]
+#path1 = [[0,0],[3,0],[1,-4],[-4,-3]]
+#path2 = [[0,0],[3,0],[4,3],[-1,1]]
 
-print("--------PATH_1--------")
-test1 = waypointTrans(path1,0.0)
-print(test1.getCommands())
-print("--------PATH_2--------")
-test2 = waypointTrans(path2,0.0)
-print(test2.getCommands())
+#print("--------PATH_1--------")
+#test1 = waypointTrans(path1,0.0)
+#print(test1.getCommands())
+#print("--------PATH_2--------")
+#test2 = waypointTrans(path2,0.0)
+#print(test2.getCommands())
