@@ -23,6 +23,7 @@ class movement(Node):
         self.commandStartTime = self.get_clock().now()
         self.addCommand('forward', 50)
         self.addCommand('forward',-50)
+        self.addCommand('turn', 90)
         
 
 
