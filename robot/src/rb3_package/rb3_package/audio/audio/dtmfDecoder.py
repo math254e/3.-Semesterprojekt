@@ -20,8 +20,17 @@ class dtmfDecoder:
         self.sample_rate = sample_rate
         self.silence_rms = silence_rms
         self.preveous_block = None
+        self.system_calibrated = False
+        #is it completely idiotic to put this boolean here?
+        #  its not used for every method...
+        self.background_Noise_freq = []
+        self.background_Noise_amp = []
 
     def run(self):
+
+        if self.system_calibrated == False:
+            self.initiateNoiseCalibration()   
+
         while not self.stop_event.is_set():
             try:
                 current_block = self.audio_queue.get(timeout=0.1) #Get only retrieves 1 block from queue
@@ -43,7 +52,10 @@ class dtmfDecoder:
                 blocks = [self.preveous_block, current_block]
                 samples = np.concatenate(blocks)
 
-                frequencies, amplitudes = self.processSignal(samples)
+                
+
+                frequencies, amplitudes = self.removeBackgroundNoise(self.bandPass(self.processSignal(samples)))
+                #frequencies, amplitudes = self.processSignal(samples)
 
                 #strongest_indices = np.argsort(amplitudes)[-5:][::-1]
 
@@ -137,7 +149,85 @@ class dtmfDecoder:
         else:
             return False
 
+    def initiateNoiseCalibration(self) -> None:
+        block_list = []
+        selected_frequencies = []
+        selected_amplitudes = []
+        collected_freq = []
+        collected_amp = []
+        while len(block_list) < 10 and not self.stop_event.is_set():
+            try:
+                block_list.append(self.audio_queue.get(timeout=0.1))
+            except Empty:
+                continue
+
+        if not block_list:
+            return
+
+        for i in range(len(block_list)-1):
+            current_block = block_list[i+1]
+            preveous_block = block_list[i]
+
+            blocks = [preveous_block, current_block]
+
+            samples = np.concatenate(blocks)
+            
+            frequencies, amplitudes = self.bandPass(self.processSignal(samples))
+
+            collected_freq = np.concatenate((collected_freq, frequencies))
+            collected_amp = np.concatenate((collected_amp, amplitudes))
+
+
+        # Applying the same indices to both arrays so each frequency keeps its amplitude.
+        _, unique_indices = np.unique(frequencies, return_index=True)
+        unique_indices.sort()  # Preserve the original frequency order.
+        frequencies = frequencies[unique_indices]
+        amplitudes = amplitudes[unique_indices]
+
+        if len(frequencies) < 1:
+            raise ValueError("Too silent mate")
+
+
+        for i in range(min(10, len(frequencies))):
+            max_index = np.argmax(amplitudes)
+            max_value = amplitudes[max_index]
+            selected_amplitudes.append(max_value)
+            selected_frequencies.append(frequencies[max_index])
+
+            amplitudes = np.delete(amplitudes, max_index)
+            frequencies = np.delete(frequencies, max_index)
         
+        self.background_Noise_freq = selected_frequencies
+        self.background_Noise_amp = selected_amplitudes
+
+        self.system_calibrated = True
+
+
+    def removeBackgroundNoise(self, processedSamples):
+
+        if not self.system_calibrated:
+            raise ValueError("Background noise has not been calibrated.")
+
+        frequencies, amplitudes = processedSamples
+
+        for i in range(len(frequencies)):
+            for j in range(len(self.background_Noise_freq)):
+                if self.background_Noise_freq[j] == frequencies[i]:
+                    amplitudes[i] -= self.background_Noise_amp[j]
+
+        return frequencies, amplitudes
+
+    def bandPass(self, processedSamples):
+        bandpass_low = 300
+        bandpass_high = 1800
+
+        frequencies, amplitudes = processedSamples
+        
+        for i in range(len(frequencies)):
+            if frequencies[i] < bandpass_low or frequencies[i] > bandpass_high:
+                amplitudes[i] = 0
+        
+        return frequencies, amplitudes
 
     def processSignal(self, samples):
         sample_count = len(samples)
