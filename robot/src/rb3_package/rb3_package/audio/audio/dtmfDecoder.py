@@ -150,18 +150,18 @@ class dtmfDecoder:
             return False
 
     def initiateNoiseCalibration(self) -> None:
+        print("CALIBRATING")
         block_list = []
+        collected_amp = []
         selected_frequencies = []
         selected_amplitudes = []
-        collected_freq = []
-        collected_amp = []
-        while len(block_list) < 10 and not self.stop_event.is_set():
+        while len(block_list) < 100 and not self.stop_event.is_set():
             try:
                 block_list.append(self.audio_queue.get(timeout=0.1))
             except Empty:
                 continue
 
-        if not block_list:
+        if self.stop_event.is_set() or len(block_list) < 2:
             return
 
         for i in range(len(block_list)-1):
@@ -174,32 +174,28 @@ class dtmfDecoder:
             
             frequencies, amplitudes = self.bandPass(self.processSignal(samples))
 
-            collected_freq = np.concatenate((collected_freq, frequencies))
-            collected_amp = np.concatenate((collected_amp, amplitudes))
+            collected_amp.append(amplitudes)
 
+        collected_amp = np.mean(collected_amp, axis=0) 
+        #Axis determines the interpretation of taking mean of an array
+        #axis 0 = takes average of n'th element in each array, axis 1 = average of arrays
+        #axis 0 of [[3, 2], [5, 4]] = 4,3 
+        # axis 1 of same would be 2.5,4.5 
+        # no axis would be a total average of 3.5
 
-        # Applying the same indices to both arrays so each frequency keeps its amplitude.
-        _, unique_indices = np.unique(frequencies, return_index=True)
-        unique_indices.sort()  # Preserve the original frequency order.
-        frequencies = frequencies[unique_indices]
-        amplitudes = amplitudes[unique_indices]
-
-        if len(frequencies) < 1:
-            raise ValueError("Too silent mate")
-
-
-        for i in range(min(10, len(frequencies))):
-            max_index = np.argmax(amplitudes)
-            max_value = amplitudes[max_index]
+        for i in range(min(10, len(collected_amp))):
+            max_index = np.argmax(collected_amp)
+            max_value = collected_amp[max_index]
             selected_amplitudes.append(max_value)
             selected_frequencies.append(frequencies[max_index])
 
-            amplitudes = np.delete(amplitudes, max_index)
+            collected_amp = np.delete(collected_amp, max_index)
             frequencies = np.delete(frequencies, max_index)
         
         self.background_Noise_freq = selected_frequencies
         self.background_Noise_amp = selected_amplitudes
-
+        print("DONE CALIBRATING")
+        print("READY TO RECIEVE!")
         self.system_calibrated = True
 
 
