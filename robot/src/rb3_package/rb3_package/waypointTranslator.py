@@ -22,7 +22,7 @@ class waypointTrans:
         for i in range(turnVal):
             self.commandList.remove(["turn",0.0])
         for i in range(moveVal):
-                    self.commandList.remove(["move",0.0])
+            self.commandList.remove(["move",0.0])
     
     def normalize(self,angle):
         while angle > math.pi:
@@ -57,7 +57,7 @@ class waypointTrans:
 #path2 = [[0,0],[3,0],[4,3],[-1,1]]
 
 #print("--------PATH_1--------")
-#test1 = waypointTrans(path1,0.0)
+#test1 = waypointTrans(path1,0.0,True)
 #print(test1.getCommands())
 #print("--------PATH_2--------")
 #test2 = waypointTrans(path2,0.0)
@@ -85,7 +85,7 @@ class waypointTransImp: # Chooses shortest turn
         for i in range(turnVal):
             self.commandList.remove(["turn",0.0])
         for i in range(moveVal):
-                    self.commandList.remove(["move",0.0])
+            self.commandList.remove(["move",0.0])
     
     def normalize(self,angle):
         while angle > math.pi:
