@@ -19,6 +19,9 @@ class movement(Node):
         timerPeriod = 0.1 # 10 gange i sekundet
         self.time = self.create_timer(timerPeriod, self.callback)
 
+        self.lastLogTime = self.get_clock().now() # adding loggin time so logging doesnt spam terminal
+        self.logInterval = 2.0 #seconds between every log print
+
         self.angularSpeed = 1.5 #max speed -> 2.84
         self.linearSpeed = 0.1 #max speed -> 0.22
 
@@ -37,13 +40,13 @@ class movement(Node):
         self.commandElapsed = (self.get_clock().now() - self.commandStartTime).nanoseconds / 1e9
          
         self.elapsedTime = (self.get_clock().now() - self.startTime).nanoseconds / 1e9
-        self.get_logger().info(f'{self.elapsedTime}')
+        self.throttledLog(f'{self.elapsedTime}')
 
         if len(self.commandQueue) == 0:
-            self.get_logger().info("queue empty")
+            self.throttledLog("queue empty")
         else:
             commandType, value = self.commandQueue[0]
-            self.get_logger().info(f'{commandType}, {value}')
+            self.throttledLog(f'{commandType}, {value}')
             if commandType == 'forward':
                 duration = abs(value) #forward can only go forward, even with a negative number is still goes forward, which is the reason for abs(...)
             elif commandType == 'turn':
@@ -89,8 +92,15 @@ class movement(Node):
     def odomCallBack(self, msg):
         self.currentX = msg.pose.pose.position.x
         self.currentY = msg.pose.pose.position.y
-        self.get_logger().info(f'current pos x: {self.currentX}')
-        self.get_logger().info(f'current ps y: {self.currentY}')
+        self.throttledLog(f'current pos x: {self.currentX}')
+        self.throttledLog(f'current ps y: {self.currentY}')
+
+    def throttledLog(self, message):
+        now = self.get_clock().now()
+        elapsed = (now - self.lastLogTime).nanoseconds / 1e9
+        if elapsed >= self.logInterval:
+            self.get_logger().info(message)
+            self.lastLogTime = now
 
 
 
