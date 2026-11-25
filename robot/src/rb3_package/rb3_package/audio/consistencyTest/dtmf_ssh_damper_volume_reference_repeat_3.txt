@@ -1,0 +1,39 @@
+Measured DTMF reference level with physical damper installed, repeat 3
+
+Collected on 2026-11-25 after the volume sweep using the same Windows Headphone (Realtek(R) Audio) output, Pi USB Audio Device input at 48 kHz, and DTMF tone generator.
+Each setting played the same reference waveform three times. Each repeat had all 12 DTMF symbols exactly four times. Tone and gap lengths were 40 ms each.
+The Windows endpoint setting was read back at the beginning and end of each group. Playback restored the starting 80% setting.
+
+Graph x-axis column received_dtmf_reference_dbfs_rms represents the background-corrected average acoustic signal at the Pi recorder, relative to digital full scale.
+For each repeat the background variance was measured during a 560 ms quiet window before playback. Total variance was measured across the 3.84-second reference waveform, including its tone gaps, plus a fixed 80 ms guard on each side. The reference signal power is total variance minus background variance.
+The summary pools the three repeats in linear power before conversion to dBFS. Repeat minimum and maximum show observed variation. SNR uses the reference signal power divided by background power.
+The levels describe this measured microphone and gain configuration in dBFS. Absolute sound-pressure level would require an acoustic reference calibration.
+
+Reference symbols 123456789*0#123456789*0#123456789*0#123456789*0#
+
+windows_volume_percent	received_dtmf_reference_dbfs_rms	background_dbfs_rms	combined_window_dbfs_rms	reference_snr_db	repeat_min_dbfs_rms	repeat_max_dbfs_rms	clipped_input_samples
+20	-34.667	-40.236	-33.604	5.569	-34.683	-34.651	0
+40	-23.833	-40.206	-23.734	16.373	-23.848	-23.824	0
+60	-20.011	-40.282	-19.970	20.271	-20.024	-19.987	0
+80	-19.085	-40.363	-19.053	21.278	-19.107	-19.073	0
+100	-18.701	-40.435	-18.672	21.734	-18.710	-18.686	0
+
+windows_volume_percent	repeat	background_mean_square	combined_mean_square	received_dtmf_reference_dbfs_rms	clipped_input_samples
+20	1	0.000095721016863	0.00043714357477	-34.667	0
+20	2	0.000091689918267	0.00043438318423	-34.651	0
+20	3	0.000096742158370	0.00043691693268	-34.683	0
+40	1	0.000097988183976	0.0042409683614	-23.827	0
+40	2	0.000094487511283	0.0042398818218	-23.824	0
+40	3	0.000093605253599	0.0042166292330	-23.848	0
+60	1	0.000087352452408	0.010035835593	-20.022	0
+60	2	0.000095639747203	0.010125552597	-19.987	0
+60	3	0.000098163997461	0.010043881961	-20.024	0
+80	1	0.000093185349807	0.012467952283	-19.075	0
+80	2	0.000093266995308	0.012471341620	-19.073	0
+80	3	0.000089517679263	0.012372649191	-19.107	0
+100	1	0.000094247444057	0.013628277620	-18.686	0
+100	2	0.000087502463319	0.013556787263	-18.707	0
+100	3	0.000089653144214	0.013549159936	-18.710	0
+
+Input overflows	0
+Output underflows	0

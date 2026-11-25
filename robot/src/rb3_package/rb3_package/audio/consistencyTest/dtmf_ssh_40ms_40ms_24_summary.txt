@@ -1,0 +1,33 @@
+DTMF speaker-to-microphone trials at 40 ms per tone and 40 ms per gap
+
+Collected on 2026-11-25. The Windows PC transmitted 24 randomized routes over audio, and the Pi captured them using USB Audio Device (hw:2,0) at 48 kHz in 20 ms blocks.
+Each route carried direction packet ID 1 and waypoint packet ID 2 with 300 ms of additional silence between them. The random generator seed was 412793.
+
+The Pi calibrated once on 100 new background blocks (2 seconds). The same calibrated DTMF decoder and noise profile were reused for every trial. The tone tracker and packet history were reset for each trial. The calibration profile fingerprint (ac841c358d8e6d8f6096) matched before and after processing each capture window.
+
+Measure	Result
+Trials with both packets valid	4/24
+Valid direction packets	11/24
+Valid waypoint packets	12/24
+Total valid packets	23/48
+Exact symbol streams	3/24
+Minimum symbol edits	40
+Transmitted symbols	864
+Recovered symbols	830
+Input overflows	0
+Output underflow reported	no
+Clipped input samples	0
+Calibration peak RMS over 20 ms	0.011555
+
+Shared calibration noise bins in selection order
+Bin	Frequency (Hz)	Amplitude
+1	400.0000	8.4514688e-05
+2	325.0000	7.93307439e-05
+3	300.0000	7.71045206e-05
+4	375.0000	7.62245531e-05
+5	425.0000	7.57313632e-05
+6	350.0000	7.11436783e-05
+7	450.0000	5.58110563e-05
+8	475.0000	4.69373505e-05
+9	500.0000	4.55098689e-05
+10	600.0000	4.54914224e-05

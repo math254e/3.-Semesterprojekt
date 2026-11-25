@@ -1,0 +1,18 @@
+DTMF speaker-to-microphone trials
+
+Collected on 2026-11-25. The Windows PC played the generated tones through its default Headphone (Realtek(R) Audio) output. The Raspberry Pi captured them through USB Audio Device (hw:2,0) at 48 kHz in 20 ms blocks.
+
+Six randomized routes were sent at both timings, for 12 trials and 24 transmitted packets. Each trial contained a direction packet (ID 1) followed by a waypoint packet (ID 2). Timing order alternated across pairs. The random generator seed was 56241.
+
+The Pi processed the captured audio using the installed DTMF decoder, tone tracker, and protocol decoder. Each trial used the same recorded two-second background for calibration and a fresh packet history. A fixed 300 ms pause was added between the two packets in each trial.
+
+The table reports packet validation, exact recovery of the full symbol stream, and minimum symbol edits (insertions, deletions, or substitutions). Counts describe this set of hardware trials.
+
+Tone (ms)	Gap (ms)	Routes with both IDs	Direction packets valid	Waypoint packets valid	Exact symbol streams	Symbol edits	Symbols sent
+40	40	2/6	5/6	2/6	2/6	7	216
+80	100	0/6	0/6	0/6	0/6	99	216
+
+The microphone reported 0 input overflows. The quiet peak RMS over a 20 ms block was 0.013129. Across the trial windows there were 0 clipped samples.
+
+
+All six trials at 80 ms per tone and 100 ms per gap yielded more recovered symbols than the PC sent. Repeated digits and packet delimiters are visible in the trial data.

@@ -1,0 +1,47 @@
+DTMF hardware dataset with physical damper at 20% Windows speaker volume
+
+Collected on 2026-11-25. The PC played the same 24-route sequence at each setting using 40 ms tones and 40 ms gaps. The Pi recorded with its USB Audio Device at 48 kHz in 20 ms blocks.
+Windows endpoint Headphone (Realtek(R) Audio). The endpoint read 20% at playback start and 20% at playback end. Playback restored the starting 80% setting.
+The fixed synchronization tone preceded the trial windows. The 24-route sequence used the frontend presets, additional routes from the same path planner, and single-waypoint cases accepted by the API. Packet boundaries had 300 ms of extra silence.
+
+The Pi loaded the 10 frequency and amplitude pairs saved in the 24/24 with-damper calibration 2 summary. The source summary records amplitudes to nine significant digits. All trials used those stored values, with loaded profile fingerprint 17e3c5d5db0e5961fe2b.
+
+Background noise is AC RMS during a roughly half-second silent window before each transmission. Received level is the highest AC RMS of a 20 ms block during that transmission. dBFS is relative to digital full scale.
+The dataset noise level combines per-trial mean-square levels before conversion to dBFS. Received peak level is the median of the 24 peak measurements.
+
+Metric	Value
+Routes with every expected packet accepted	0/24
+Expected packets accepted	0/58
+Exact symbol streams	0/24
+Minimum symbol edits	491
+Background noise across trials (dBFS RMS)	-40.51
+Median received 20 ms peak (dBFS RMS)	-29.33
+Clipped input samples	0
+Input overflows	0
+Output underflows	0
+
+trial	route_source	grid_size	obstacles	heading	waypoints	sent_packets	recovered_symbols	accepted_packet_ids	expected_packets_matched	symbol_edits	noise_rms	noise_dbfs	received_peak_20ms_dbfs	clipped_samples
+1	Single waypoint on UI grid	null	null	23	[[2,4]]	*50010022300196# *100200600200440295#	*500002230096#*00200600200440295#	none	0	3	0.0093411659	-40.592	-29.440	0
+2	UI-sized route planner grid	[3,5]	[[2,4],[0,4],[2,0],[2,3],[2,2],[1,3],[1,4],[1,1]]	1	[[0,1],[0,3]]	*5001001105752# *100201200000100000361061#	*500100105752#*00202000000000036061#	none	0	5	0.0088441259	-41.067	-29.478	0
+3	UI-sized route planner grid	[3,5]	[[0,2],[2,1],[0,1],[0,4],[2,2],[1,2],[1,4],[1,3]]	35	[[1,1],[1,0]]	*50010023521299# *100201200100100100050967#	*5001002352299#*00202000010000050967#	none	0	5	0.0094264030	-40.513	-29.409	0
+4	Frontend preset	[3,5]	[[0,3],[1,3],[1,1],[2,1]]	16	[[2,0],[0,0],[0,2],[2,2],[2,4],[0,4]]	*50010021601330# *200201800200000000000000264707# *400301800200200200400000459854#	*50000260330#*2002080020000000000000026707#*0030800200200200000005985#	none	0	10	0.0085356538	-41.375	-29.346	0
+5	UI-sized route planner grid	[3,5]	[[1,1],[2,2],[2,3],[0,3],[0,4]]	16	[[2,4],[1,4],[1,2],[0,2],[0,0],[2,0],[2,1]]	*50010021601330# *200201800200400100400100208537# *300301800000200000000200054058# *400400600200165203#	*5000026033#*2002080020000000000208537#*3003080000020000000020005058#*000060020065203#	none	0	14	0.0093385563	-40.594	-29.387	0
+6	UI-sized route planner grid	[3,5]	[[2,1],[1,3],[0,3],[0,0],[0,2],[1,1],[2,2]]	62	[[2,0],[1,0]]	*50010026256353# *100201200200000100052921#	*5000026256353#*00202002000000005292#	none	0	5	0.0092469669	-40.680	-29.379	0
+7	UI-sized route planner grid	[3,5]	[[0,3],[0,0]]	16	[[2,4],[2,3]]	*50010021601330# *100201200200400200342176#	50000260330#0020200200002003276#	none	0	10	0.0090259747	-40.890	-29.323	0
+8	UI-sized route planner grid	[3,5]	[[1,4],[0,0],[2,4],[1,2],[2,1]]	47	[[2,2],[2,3],[0,3],[0,4]]	*50010024760134# *200201800200200200300000324620# *400300600000424452#	5000027603#*2002080020020020030000032620#*00300600000252#	none	0	11	0.0089410495	-40.972	-29.357	0
+9	UI-sized route planner grid	[3,5]	[[1,2],[0,3],[0,2]]	9	[[2,2],[2,3],[1,3],[1,4],[0,4]]	*5001001938768# *200201800200200200300100305784# *400301200100400000446756#	*50000938768#200208002002002003000030578#003020000000006756#	none	0	13	0.0085739072	-41.336	-29.229	0
+10	UI-sized route planner grid	[3,5]	[[1,3],[0,0],[1,2],[1,4]]	0	[[0,1],[2,1],[2,3]]	*5001001001625# *100201800000100200100200344215#	5000000625#*00208000000020000200325#	none	0	11	0.0099487332	-40.045	-29.418	0
+11	UI-sized route planner grid	[3,5]	[[2,4],[0,3],[2,3]]	28	[[1,0],[1,2]]	*50010022845487# *100201200100000100224372#	*50000228587#0020200000000022372#	none	0	9	0.0092898164	-40.640	-29.337	0
+12	Single waypoint on UI grid	null	null	47	[[2,0]]	*50010024760134# *100200600200056803#	50263#0206020056803#	none	0	16	0.0088917680	-41.020	-29.331	0
+13	UI-sized route planner grid	[3,5]	[[0,0],[2,4],[1,1]]	15	[[2,3],[2,2],[0,2],[0,1]]	*50010021513649# *200201800200300200200000236111# *400300600000103873#	50025369#202080020030020020236#03060383#	none	0	28	0.0085119497	-41.399	-29.328	0
+14	UI-sized route planner grid	[3,5]	[[0,1],[1,1],[2,3],[2,4],[0,0],[1,0],[0,3]]	0	[[0,4],[1,4],[1,2],[0,2]]	*5001001001625# *200201800000400100400100224880# *400300600000216194#	50000625#202800022880#03060000269#	none	0	33	0.0094537584	-40.488	-29.337	0
+15	Single waypoint on UI grid	null	null	54	[[1,1]]	*50010025459828# *100200600100122046#	50002559828#02060002206#	none	0	12	0.0096105188	-40.345	-29.331	0
+16	Frontend preset	[3,5]	[[1,1],[1,2],[1,3],[1,4]]	31	[[2,4],[2,0],[0,0],[0,4]]	*50010023105047# *200201800200400200000000001958# *400300600000424452#	500002305#22822958#360252#	none	0	42	0.0097916639	-40.183	-29.251	0
+17	UI-sized route planner grid	[3,5]	[[2,4]]	31	[[1,0],[0,0],[0,1]]	*50010023105047# *100201800100000000000000159953#	5235#2859953#	none	0	35	0.0094039040	-40.534	-29.275	0
+18	Single waypoint on UI grid	null	null	12	[[0,0]]	*50010021217846# *100200600000012427#	522862622#	none	0	26	0.0096626552	-40.298	-29.163	0
+19	UI-sized route planner grid	[3,5]	[[1,2],[2,0]]	0	[[0,0],[1,0],[1,1]]	*5001001001625# *100201800000000100000100123524#	5625#02800000002352#	none	0	27	0.0097627392	-40.209	-29.299	0
+20	Frontend preset	[3,5]	[[1,1],[1,2],[1,3]]	7	[[1,0],[2,0],[2,3]]	*5001001730398# *100201800100000200000200363889#	5000030398#00208000000202363889	none	0	16	0.0099917678	-40.007	-29.286	0
+21	UI-sized route planner grid	[3,5]	[]	42	[[1,1],[1,4]]	*50010024247683# *100201200100100100434707#	522683#22030#	none	0	29	0.0097543640	-40.216	-29.163	0
+22	UI-sized route planner grid	[3,5]	[]	31	[[0,1],[2,1],[2,4]]	*50010023105047# *100201800000100200100200456400#	5000023050#0282256#	none	0	29	0.010454069	-39.614	-29.217	0
+23	Extended route planner grid	[5,7]	[[1,2],[0,1],[4,3]]	59	[[0,0],[1,0],[1,1],[2,1],[2,3],[0,3],[0,4]]	*50010025914361# *200201800000000100000100138200# *300301800200100200300000334789# *400400600000417278#	5000025936#202800382#3382233389628#	none	0	65	0.010050177	-39.957	-29.192	0
+24	UI-sized route planner grid	[3,5]	[[2,0],[2,3],[1,4],[1,3]]	47	[[1,1],[0,1],[0,3]]	*50010024760134# *100201800100100000100000314193#	5263#28393#	none	0	37	0.010192964	-39.834	-29.307	0
