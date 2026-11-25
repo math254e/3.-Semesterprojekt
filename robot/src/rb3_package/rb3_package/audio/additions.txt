@@ -1,38 +1,47 @@
+
+
+MISSING:
+    Correct mathies code for DTMF generator
+
+Silence calibration:
+    we already have parameter all we need is the calibration
+
+    calibration sequence, it changes parameters when a single
+    note is played and chooses the right parameters based on 
+    most clear output
+
+Testing and data collection:
+    A program that communicates between generator and interpreter
+    to generate random messages to use for data collection, perhaps
+    we should have them generated in same format as instructions
+
+    støjtests med varierende typer af støj og koncentration
+    (signal to noise ratio)
+
+Coding Cleanup: 
+    We need to make a file that contains all
+    standart parameters and parametize hardcoded values
+
+Dokumenter:
+    Bin spacing, hvordan at vi med et givent vinduelænge
+    og sample rate har begrænsning på opløsningen
+
+    How signal looks, vizualize signal!
+
 _________________________HANDY COMMANDS____________________________________________
 
 python -u main.py 2>&1 | Tee-Object -FilePath debugging_next_test7.txt
 
+python -u main.py 2>&1 | Tee-Object -FilePath consistencyTest001.txt
+
 python -u main.py
 
-
-_______________________IDEAS_______________________________________________________________________
-
-we need to be able to get data and compare random messages sent from generator to decoder or something else to test it and collect data
-
-der skal også testes støj og hvordan vi kan forbedre filtermekanismerne
-
-vi skal også teste på selve robotten
-
-vi skal også implementere mathieses error restoration algoritme
-
-calibration sequence, it changes parameters when a single note is played and chooses the right parameters based on most clear output
-
-We need to make a file that contains all standart parameters and parametize hardcoded values
-
-"Your 40 ms FFT has 25 Hz bin spacing. Simply halving both recorder blocks and the two-block window would give a 20 ms FFT with 50 Hz spacing, which can conflict with your ±15 Hz matching margin. Frequency spacing depends on sample rate and window length."
-
-when integrating into rest of project add into robot side under audio
-
-
+C:\Users\jakob\.codex\worktrees\latest-main\3.-Semesterprojekt
+C:\Users\jakob\.codex\worktrees\latest-main\3.-Semesterprojekt\pc\backend\src\backend\audio
 
 $python = 'C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\Signalbehandling\.venv312\Scripts\python.exe'
 $viewer = 'C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\Threading\audio\audioSampleViewer.py'
 
-# View a known 770 + 1477 Hz signal using 40 ms of samples:
-& $python $viewer
+_______________________IDEAS_______________________________________________________________________
 
-# View the same tones using only 20 ms:
-& $python $viewer --milliseconds 20
 
-# View one 40 ms recording from your default microphone:
-& $python $viewer
