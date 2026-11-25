@@ -27,7 +27,7 @@ python main.py
 def main():
     print("Program Started Successfully!")
 
-    audio_queue = Queue(maxsize=10) #Creates the basic shared Queue object audio_queue between
+    audio_queue = Queue(maxsize=100) #Creates the basic shared Queue object audio_queue between
                                     #audioRecorder and dtmfDecoder of frequencies
     tone_queue = Queue(maxsize=20) #Creates the basic shared Queue object audio_queue between
                                     #dtmfDecoder and toneTracker of characters
@@ -69,7 +69,7 @@ def main():
         tone_thread.join()
 
     if recorder.error is not None:
-        print("Recording failed:", recorder.error)
+        print(f"Recording failed: {recorder.error!r}")
 
         return
 
