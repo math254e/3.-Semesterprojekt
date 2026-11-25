@@ -37,7 +37,7 @@ class movement(Node):
         self.addCommand('turn', 90)
         self.addCommand('forward', 2)
         self.addCommand('turn', 90)
-        
+
         
 
 
@@ -101,8 +101,7 @@ class movement(Node):
     def odomCallBack(self, msg):
         self.currentX = msg.pose.pose.position.x
         self.currentY = msg.pose.pose.position.y
-        self.throttledLog(f'current pos x: {self.currentX}')
-        self.throttledLog(f'current ps y: {self.currentY}')
+        self.throttledLog(f'current pos x: {self.currentX}, current pos y: {self.currentY}')
 
     def throttledLog(self, message):
         now = self.get_clock().now()
