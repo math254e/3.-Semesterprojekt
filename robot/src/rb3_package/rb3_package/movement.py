@@ -16,6 +16,12 @@ class movement(Node):
         self.pub = self.create_publisher(TwistStamped, 'cmd_vel', 10)
         self.odomSub = self.create_subscription(Odometry, 'odom', self.odomCallBack, 10) #odometry subscription 
         self.startTime = self.get_clock().now()
+
+        self.currentX = 0.0
+        self.currentY = 0.0
+        self.startXCoord = 0.0
+        self.startYCoord = 0.0
+        
         timerPeriod = 0.1 # 10 gange i sekundet
         self.time = self.create_timer(timerPeriod, self.callback)
 
@@ -57,11 +63,17 @@ class movement(Node):
             commandType, value = self.commandQueue[0]
             self.throttledLog(f'{commandType}, {value}')
             if commandType == 'forward':
-                duration = abs(value) #forward can only go forward, even with a negative number is still goes forward, which is the reason for abs(...)
+                distanceTravelled = math.sqrt((self.currentX - self.startXCoord)**2 + (self.currentY - self.startYCoord)**2)
+                targetDistance = abs(value) / 100 
+
+                movementNotFinished = distanceTravelled < targetDistance
+
             elif commandType == 'turn':
                 duration = math.radians(abs(value)) / self.angularSpeed
 
-            if self.commandElapsed < duration:
+                movementNotFinished = self.commandElapsed < duration
+
+            if movementNotFinished:
                 if commandType =='forward':
                     if value > 0:
                         self.linearVelocity = self.linearSpeed
@@ -80,6 +92,8 @@ class movement(Node):
             else:
                 self.commandQueue.pop(0)
                 self.commandStartTime = self.get_clock().now()
+                self.startXCoord = self.currentX
+                self.startYCoord = self.currentY
             
         twistStamped = TwistStamped()
         twistStamped.header.stamp = self.get_clock().now().to_msg()
