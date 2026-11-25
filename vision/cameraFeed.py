@@ -1,5 +1,6 @@
 import cv2 as cv
 import numpy as np
+from pyzbar.pyzbar import decode
 
 
 # Initialize the QR detector 
@@ -29,12 +30,39 @@ def find_in_grid(x, y, M, grid_size, px_per_square):
 
     return (best_col, best_row)
 
-def find_rotation_in_grid(qr_corners, M):
+def find_rotation_in_grid(qr_corners, orientation, M, decimalCount):
+    """Calculates full 0 to 2π rotation (in radians) of the QR code relative to the grid."""
     grid_corners = cv.perspectiveTransform(
         np.asarray(qr_corners, dtype=np.float32).reshape(1, 4, 2), M
     )[0]
+
+    # Fine tilt angle in radians (-π/4 to +π/4 around the nearest 90° snap)
     top_edge = grid_corners[1] - grid_corners[0]
-    return float(np.degrees(np.arctan2(top_edge[1], top_edge[0])) % 360)
+    fine_angle = float(np.arctan2(top_edge[1], top_edge[0]))
+
+    # Coarse 90° (π/2) rotation reported by pyzbar's QR finder patterns
+    orientation_offsets = {
+        "UP": 0.0,
+        "RIGHT": np.pi / 2,
+        "DOWN": np.pi,
+        "LEFT": 3 * np.pi / 2,
+    }
+    base_angle = orientation_offsets.get(orientation, 0.0)
+
+    return round((base_angle + fine_angle) % (2 * np.pi),decimalCount-1)
+
+def order_corners_clockwise(pts):
+    """Ensures corners are always ordered [top-left, top-right, bottom-right, bottom-left]."""
+    pts = np.array(pts, dtype=np.float32)
+    rect = np.zeros((4, 2), dtype=np.float32)
+    s = pts.sum(axis=1)
+    rect[0] = pts[np.argmin(s)]   # Top-left
+    rect[2] = pts[np.argmax(s)]   # Bottom-right
+    diff = np.diff(pts, axis=1)
+    rect[1] = pts[np.argmin(diff)]  # Top-right
+    rect[3] = pts[np.argmax(diff)]  # Bottom-left
+    return rect
+
 
 def find_obsticals(robotandend = False, grid_size = [3,5]):
     print(f"grid size: {grid_size}.")
@@ -43,19 +71,24 @@ def find_obsticals(robotandend = False, grid_size = [3,5]):
 
     px_per_square = 120
 
+    decimalCount = 2
+
     # load in the image
-    img =  cv.imread("vision/input3.jpg")
+    img =  cv.imread("vision/input.jpg")
+    gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)
+
 
     # find the qr codes in the image
-    retval, decoded_info, points, straight_qrcode = detector.detectAndDecodeMulti(img)
+    retval, decoded_info, points, straight_qrcode = detector.detectAndDecodeMulti(gray)
+    detected_qrs = decode(gray)
 
     # checks if there were found any qr codes if not then stop
-    if not retval:
+    if not detected_qrs:
         print("No QR codes detected in the image.")
         return
 
     # how many qr codes found
-    print(f"Detected {len(points)} QR codes.")
+    print(f"Detected {len(detected_qrs)} QR codes.")
 
     # lists for Cornors and obstacals
     Cornors = []
@@ -68,12 +101,18 @@ def find_obsticals(robotandend = False, grid_size = [3,5]):
     #print(decoded_info) # just for testing
 
     # checks all found qr codes and sorts after which type it is
-    for i, text in enumerate(decoded_info):
-        if not text: 
-            continue  # Skip unreadable QR scans
+    for obj in detected_qrs:
+        text = obj.data.decode("utf-8").lower().strip()
+        if not text:
+            continue
 
+        # Convert pyzbar polygon points into a (4, 2) numpy array like OpenCV's format
+        raw_pts = [(p.x, p.y) for p in obj.polygon]
+        if len(raw_pts) != 4:
+            continue  # Skip malformed polygons
         # finds the center of the qr code
-        qr_corners = points[i]
+        #qr_corners = points[i]
+        qr_corners = order_corners_clockwise(raw_pts)
         center_x = int(np.mean(qr_corners[:, 0]))
         center_y = int(np.mean(qr_corners[:, 1]))
         center_pt = (center_x, center_y)
@@ -91,6 +130,7 @@ def find_obsticals(robotandend = False, grid_size = [3,5]):
         if text.lower().strip() == "rob":
             robotCords = center_pt
             robotCorners = qr_corners
+            robotOrientation = obj.orientation
 
         if text.lower().strip() == "end":
             endCords = center_pt
@@ -163,12 +203,12 @@ def find_obsticals(robotandend = False, grid_size = [3,5]):
 
         if robotCords and robotCorners is not None:
             robot = find_in_grid(robotCords[0], robotCords[1], M, grid_size, px_per_square)
-            robotRot = find_rotation_in_grid(robotCorners, M)
-            print(f"robot at {robot}, rotation relative to grid: {robotRot:.1f} degrees")
+            robotRot = find_rotation_in_grid(robotCorners, robotOrientation, M, decimalCount)
+            print(f"robot at {robot}, rotation relative to grid: {robotRot} rad")
         else:
             print("Error: Robot/end mode requested, but no robot QR code was found.")
 
     return obstacles_in_grid
 
             
-find_obsticals() # have to add True if i want it to find the robot and end
+find_obsticals(True) # have to add True if i want it to find the robot and end
