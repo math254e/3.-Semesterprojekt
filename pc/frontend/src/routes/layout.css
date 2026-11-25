@@ -163,4 +163,12 @@ body { margin: 0; } button { cursor: pointer; } button:disabled { cursor: not-al
 .test-case-buttons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 15px; }
 .test-case-button { width: 100%; height: 37px !important; color: #50647c !important; font-size: 11px !important; font-weight: 650 !important; }
 .test-case-button.active { border-color: #b5cef7 !important; background: #edf4ff !important; color: #2c65ca !important; }
+.vision-button { margin-top: 9px; height: 39px !important; border-color: #e3eaf2 !important; color: #50647c !important; font-weight: 650 !important; }
+.vision-notice { margin: 10px 0 0; color: #6c7c90; font-size: 11px; line-height: 1.5; }
+.direction-control { padding: 12px 0; border-bottom: 1px solid #f1f3f6; }
+.direction-heading { display: flex; justify-content: space-between; align-items: center; font-size: 12px; font-weight: 700; }
+.direction-heading span:last-child { color: #50647c; font-variant-numeric: tabular-nums; }
+.direction-buttons { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.direction-button { width: 100%; color: #50647c !important; font-size: 11px !important; }
+.direction-button.active { border-color: #b5cef7 !important; background: #edf4ff !important; color: #2c65ca !important; }
 @media (min-width: 561px) and (max-width: 800px) { .test-cases-card { grid-column: 2; } }

@@ -1,7 +1,8 @@
 from threading import Lock, Thread
+from typing import Literal
 
-from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from fastapi import FastAPI, HTTPException, UploadFile
+from pydantic import BaseModel, Field
 
 from .pathPlanning.pathGeneration import GridPath
 from .protocol.encoder import ProtocolEncoder
@@ -24,7 +25,26 @@ class Course(BaseModel):
 
 class Route(BaseModel):
     waypoints: list[tuple[int, int]]
+    # Initial heading in tenths of a radian, counterclockwise from +x.
+    direction: int = Field(default=15, ge=0, le=62, strict=True)
 
+
+@app.post("/vision/analyze")
+async def analyze_image(image: UploadFile):
+    image_bytes = await image.read()
+
+    if not image_bytes:
+        raise HTTPException(status_code=400, detail="Image is empty")
+
+    # Replace this fixed example with the vision result when it is available.
+
+    return {
+        "status": "test_data",
+        "filename": image.filename,
+        "size_bytes": len(image_bytes),
+        "obstacles": [(1, 2), (2, 3)],
+        "direction": 15,
+    }
 
 @app.post("/plan")
 def plan(course: Course):
@@ -56,7 +76,7 @@ def transmit(packets: list[str]):
 @app.post("/start")
 def start(route: Route):
     try:
-        packets = ProtocolEncoder().encode(route.waypoints, direction=15)
+        packets = ProtocolEncoder().encode(route.waypoints, direction=route.direction)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 

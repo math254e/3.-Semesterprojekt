@@ -1,6 +1,6 @@
 ﻿<script lang="ts">
   import { onMount } from 'svelte';
-  import { ArrowRight, Grip, MapPin, Move, Navigation, Plus, RotateCcw, Route as RouteIcon } from '@lucide/svelte';
+  import { ArrowRight, ArrowUp, Grip, ImageUp, MapPin, Move, Navigation, Plus, RotateCcw, Route as RouteIcon } from '@lucide/svelte';
   import { Button } from '#lib/components/ui/button/index.js';
   type Point = [number, number];
   type Marker = { id: string; kind: 'start' | 'goal' | 'obstacle'; point: Point };
@@ -22,18 +22,24 @@
   let markers = $state<Marker[]>(markersFor(testCases[0]));
   let selectedCase = $state<number | null>(0);
   let route = $state<Point[] | null>(null);
+  let startDirection = $state(90);
+  let directionPacket = $state(16);
   let drag = $state<Drag | null>(null);
   let board: HTMLDivElement;
+  let imageInput: HTMLInputElement;
   let planning = $state(false);
   let sending = $state(false);
+  let analyzing = $state(false);
   let backend = $state<BackendStatus | null>(null);
   let message = $state('');
+  let visionMessage = $state('');
+  let visionNotice = $state('');
   let revision = 0;
   let nextId = 4;
   let start = $derived(markers.find((m) => m.kind === 'start')!);
   let goal = $derived(markers.find((m) => m.kind === 'goal')!);
   let obstacles = $derived(markers.filter((m) => m.kind === 'obstacle'));
-  let busy = $derived(planning || sending || backend?.status === 'sending');
+  let busy = $derived(planning || sending || analyzing || backend?.status === 'sending');
   let line = $derived(route?.map(([x, y]) => `${x * 100 + 50},${450 - y * 100}`).join(' ') ?? '');
   function invalidate() { revision++; route = null; message = ''; selectedCase = null; }
   function occupied(point: Point, except?: string) { return markers.some((m) => m.id !== except && m.point[0] === point[0] && m.point[1] === point[1]); }
@@ -70,8 +76,55 @@
       if (!occupied([x, y])) { markers = [...markers, { id: `obstacle-${nextId++}`, kind: 'obstacle', point: [x, y] }]; invalidate(); return; }
     }
   }
-  function loadCase(index: number) { markers = markersFor(testCases[index]); invalidate(); selectedCase = index; }
-  function reset() { loadCase(0); }
+  function loadCase(index: number) { markers = markersFor(testCases[index]); invalidate(); selectedCase = index; visionNotice = ''; }
+  function setStartDirection(degrees: number) { startDirection = degrees; directionPacket = Math.round(degrees * Math.PI / 180 * 10); }
+  function reset() { loadCase(0); setStartDirection(90); }
+  async function analyzeImage(event: Event) {
+    const input = event.currentTarget as HTMLInputElement;
+    const image = input.files?.[0];
+    input.value = '';
+    if (!image || busy) return;
+
+    analyzing = true; visionMessage = ''; const requestRevision = revision;
+    try {
+      const form = new FormData();
+      form.append('image', image);
+      const response = await fetch('/api/vision/analyze', { method: 'POST', body: form });
+      const data: { status?: string; obstacles?: unknown; direction?: unknown; detail?: unknown } | null = await response.json().catch(() => null);
+      if (response.status === 404 || data?.status === 'vision_unavailable') throw new Error('Image analysis is not available yet.');
+      if (!response.ok) throw new Error(typeof data?.detail === 'string' ? data.detail : 'Could not analyze the image.');
+      if ((data?.status !== 'detected' && data?.status !== 'test_data') || !Array.isArray(data.obstacles)) throw new Error('The image analysis returned an invalid result.');
+      if (data.direction != null && (typeof data.direction !== 'number' || !Number.isInteger(data.direction) || data.direction < 0 || data.direction > 62)) {
+        throw new Error('The image analysis returned an invalid direction.');
+      }
+
+      const points: Point[] = [];
+      for (const point of data.obstacles) {
+        if (!Array.isArray(point) || point.length !== 2 || !point.every(Number.isInteger) || point[0] < 0 || point[0] > 2 || point[1] < 0 || point[1] > 4) {
+          throw new Error('The image analysis returned an invalid obstacle position.');
+        }
+        if ([start.point, goal.point].some(([x, y]) => x === point[0] && y === point[1])) {
+          throw new Error('An obstacle overlaps the start or destination. Move the marker and upload the image again.');
+        }
+        if (!points.some(([x, y]) => x === point[0] && y === point[1])) points.push([point[0], point[1]]);
+      }
+      if (revision !== requestRevision) throw new Error('The grid changed during analysis. Upload the image again.');
+      markers = [
+        ...markers.filter((marker) => marker.kind !== 'obstacle'),
+        ...points.map((point) => ({ id: `obstacle-${nextId++}`, kind: 'obstacle' as const, point }))
+      ];
+      if (typeof data.direction === 'number') {
+        directionPacket = data.direction;
+        startDirection = Math.round(data.direction * 18 / Math.PI);
+      }
+      invalidate();
+      visionNotice = data.status === 'test_data' ? 'Showing test data. The image was not analyzed.' : '';
+    } catch (error) {
+      visionMessage = error instanceof Error && error.message !== 'Failed to fetch' ? error.message : 'Could not reach the backend.';
+    } finally {
+      analyzing = false;
+    }
+  }
   async function refreshStatus() {
     try { const response = await fetch('/api/status'); if (!response.ok) throw new Error(); backend = await response.json(); } catch { backend = null; }
   }
@@ -86,7 +139,7 @@
   async function startRoute() {
     if (!route || busy) return; sending = true; message = '';
     try {
-      const response = await fetch('/api/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ waypoints: route }) });
+      const response = await fetch('/api/start', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ waypoints: route, direction: directionPacket }) });
       const data = await response.json(); if (!response.ok) throw new Error(typeof data.detail === 'string' ? data.detail : 'Could not start transmission.');
       await refreshStatus();
     } catch (error) { message = error instanceof Error ? error.message : 'Could not reach the backend.'; } finally { sending = false; }
@@ -112,8 +165,8 @@
             {#each Array(15) as _, i}<div class="cell"><span>{i % 3}, {4 - Math.floor(i / 3)}</span></div>{/each}
             {#if route}<svg class="route-line" viewBox="0 0 300 500" preserveAspectRatio="none" aria-label="Planned route"><polyline points={line} /></svg>{/if}
             {#each markers as marker (marker.id)}
-              <button type="button" class="marker {marker.kind}" class:dragging={drag?.id === marker.id} style:left="{drag?.id === marker.id ? drag.x : (marker.point[0] + .5) / 3 * 100}%" style:top="{drag?.id === marker.id ? drag.y : (4 - marker.point[1] + .5) / 5 * 100}%" aria-label="{marker.kind === 'goal' ? 'Destination' : marker.kind === 'start' ? 'Start' : 'Obstacle'} at {marker.point[0]}, {marker.point[1]}. Use arrow keys to move{marker.kind === 'obstacle' ? ', Delete to remove' : ''}." disabled={busy} onpointerdown={(event) => beginDrag(event, marker.id)} onpointermove={(event) => moveDrag(event, marker.id)} onpointerup={(event) => endDrag(event, marker)} onpointercancel={() => drag = null} onkeydown={(event) => keyboardMove(event, marker)}>
-                {#if marker.kind === 'start'}<Navigation size={20} fill="currentColor" />{:else if marker.kind === 'goal'}<MapPin size={21} fill="currentColor" />{:else}<span class="obstacle-dot"></span>{/if}
+              <button type="button" class="marker {marker.kind}" class:dragging={drag?.id === marker.id} style:left="{drag?.id === marker.id ? drag.x : (marker.point[0] + .5) / 3 * 100}%" style:top="{drag?.id === marker.id ? drag.y : (4 - marker.point[1] + .5) / 5 * 100}%" aria-label="{marker.kind === 'goal' ? 'Destination' : marker.kind === 'start' ? 'Start' : 'Obstacle'} at {marker.point[0]}, {marker.point[1]}{marker.kind === 'start' ? `, facing ${startDirection} degrees` : ''}. Use arrow keys to move{marker.kind === 'obstacle' ? ', Delete to remove' : ''}." disabled={busy} onpointerdown={(event) => beginDrag(event, marker.id)} onpointermove={(event) => moveDrag(event, marker.id)} onpointerup={(event) => endDrag(event, marker)} onpointercancel={() => drag = null} onkeydown={(event) => keyboardMove(event, marker)}>
+                {#if marker.kind === 'start'}<ArrowUp size={22} strokeWidth={3} style="transform: rotate({90 - startDirection}deg)" />{:else if marker.kind === 'goal'}<MapPin size={21} fill="currentColor" />{:else}<span class="obstacle-dot"></span>{/if}
               </button>
             {/each}
           </div>
@@ -142,10 +195,22 @@
       </section>
       <aside class="side-column">
         <section class="side-card"><div class="side-header"><div><h2>Course markers</h2></div><span class="header-icon"><Grip size={17}/></span></div>
+          <div class="direction-control">
+            <div class="direction-heading"><span id="start-direction-label">Start direction</span><span>{startDirection}°</span></div>
+            <div class="direction-buttons" role="group" aria-labelledby="start-direction-label">
+              {#each [0, 90, 180, 270] as direction}
+                <Button variant="outline" class="direction-button {startDirection === direction ? 'active' : ''}" aria-pressed={startDirection === direction} onclick={() => setStartDirection(direction)} disabled={busy}>{direction}°</Button>
+              {/each}
+            </div>
+          </div>
           <div class="legend-row"><span class="legend-icon start"><Navigation size={16} fill="currentColor"/></span><div><strong>Start position</strong><small>Where the robot begins</small></div><code>{start.point.join(', ')}</code></div>
           <div class="legend-row"><span class="legend-icon goal"><MapPin size={16} fill="currentColor"/></span><div><strong>Destination</strong><small>Where the robot is going</small></div><code>{goal.point.join(', ')}</code></div>
           <div class="legend-row"><span class="legend-icon obstacle"><span></span></span><div><strong>Obstacles</strong><small>Positions to avoid</small></div><code>{obstacles.length}</code></div>
           <Button variant="outline" class="add-button w-full" onclick={addObstacle} disabled={busy || markers.length === 15}><Plus size={16}/> Add obstacle</Button>
+          <input bind:this={imageInput} type="file" accept="image/*" hidden onchange={analyzeImage} />
+          <Button variant="outline" class="vision-button w-full" onclick={() => imageInput.click()} disabled={busy || !backend}><ImageUp size={16}/>{analyzing ? 'Analyzing image…' : 'Upload image'}</Button>
+          {#if visionNotice}<p class="vision-notice" role="status">{visionNotice}</p>{/if}
+          {#if visionMessage}<p class="error-message" role="alert">{visionMessage}</p>{/if}
         </section>
         <section class="side-card action-card"><div class="side-header"><div><h2>Route controls</h2></div><span class="header-icon blue"><RouteIcon size={17}/></span></div>
           <div class="route-summary"><span class="summary-icon"><RouteIcon size={17}/></span><div><strong>{route ? 'Route planned' : 'No route planned'}</strong><small>{route ? `${route.length} waypoints ready to send` : 'Plan a route to see it on the grid'}</small></div><span class:ready={route} class="summary-dot"></span></div>
