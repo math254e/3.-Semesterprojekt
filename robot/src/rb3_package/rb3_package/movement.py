@@ -41,7 +41,7 @@ class movement(Node):
             commandType, value = self.commandQueue[0]
             self.get_logger().info(f'{commandType}, {value}')
             if commandType == 'forward':
-                duration = abs(value) / 10 / self.linearSpeed #forward can only go forward, even with a negative number is still goes forward, which is the reason for abs(...)
+                duration = abs(value)#forward can only go forward, even with a negative number is still goes forward, which is the reason for abs(...)
             elif commandType == 'turn':
                 duration = math.radians(abs(value)) / self.angularSpeed
 
