@@ -56,7 +56,7 @@ def transmit(packets: list[str]):
 @app.post("/start")
 def start(route: Route):
     try:
-        packets = ProtocolEncoder().encode(route.waypoints)
+        packets = ProtocolEncoder().encode(route.waypoints, direction=15)
     except ValueError as error:
         raise HTTPException(status_code=400, detail=str(error)) from error
 

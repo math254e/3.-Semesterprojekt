@@ -2,7 +2,12 @@ from protocol import Packet, PacketType
 from queue import Queue
 from bisect import insort
 from itertools import product
+from typing import Literal
 
+RouteItem = (
+    tuple[Literal["direction"], int]
+    | tuple[Literal["waypoint"], tuple[int, int]]
+)
 
 class ProtocolDecoder:
     def __init__(self) -> None:
@@ -11,7 +16,7 @@ class ProtocolDecoder:
         self.received_packet_ids: list[int] = []
         self.last_processed_packet_id: int = 0
 
-    def decoder_worker(self, symbol_queue: Queue[str | None], route_queue: Queue[tuple[int, int]]) -> None:
+    def decoder_worker(self, symbol_queue: Queue[str | None], route_queue: Queue[RouteItem]) -> None:
 
         while True:
             chunk = symbol_queue.get()  # waits until a chunk arrives
@@ -21,14 +26,16 @@ class ProtocolDecoder:
             self.build_route(route_queue)
             
 
-    def build_route(self, route_queue: Queue[tuple[int, int]]) -> None:
+    def build_route(self, route_queue: Queue[RouteItem]) -> None:
         for packet in self.received_packets:
             if packet.id == self.last_processed_packet_id + 1:
-                if packet.type in (PacketType.SINGLE, PacketType.START, PacketType.CONTINUE, PacketType.END):
+                if packet.type == PacketType.DIRECTION:
+                    route_queue.put(("direction", int(packet.payload)))
+                elif packet.type in (PacketType.SINGLE, PacketType.START, PacketType.CONTINUE, PacketType.END):
                     for i in range(0, len(packet.payload), 6):
                         x = int(packet.payload[i:i + 3])
                         y = int(packet.payload[i + 3:i + 6])
-                        route_queue.put((x, y))
+                        route_queue.put(("waypoint", (x, y)))
                             
                 self.last_processed_packet_id = packet.id
         
