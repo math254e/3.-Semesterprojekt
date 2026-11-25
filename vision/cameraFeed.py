@@ -8,13 +8,14 @@ detector = cv.QRCodeDetector()
 
 
 def find_in_grid(x, y, M, grid_size, px_per_square):
+    """calculastes which of the qrid squares the object fits best into"""
     pt = np.array([[[x, y]]], dtype=np.float32)
     transformed_pt = cv.perspectiveTransform(pt, M)
 
     trans_x, trans_y = transformed_pt.ravel()
     cols, rows = grid_size
 
-
+    # start values
     best_col, best_row = 0, 0
     min_dist = float('inf')
 
@@ -49,6 +50,11 @@ def find_rotation_in_grid(qr_corners, orientation, M, decimalCount):
     }
     base_angle = orientation_offsets.get(orientation, 0.0)
 
+    # 0.0 = up (-y)
+    # 1.6 = right (x)
+    # 3.1 = down (y)
+    # 4.7 = left (-x)
+
     return round((base_angle + fine_angle) % (2 * np.pi),decimalCount-1)
 
 def order_corners_clockwise(pts):
@@ -74,7 +80,7 @@ def find_obsticals(robotandend = False, grid_size = [3,5]):
     decimalCount = 2
 
     # load in the image
-    img =  cv.imread("vision/input.jpg")
+    img =  cv.imread("vision/input4.jpg")
     gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)
 
 
@@ -121,18 +127,18 @@ def find_obsticals(robotandend = False, grid_size = [3,5]):
 
         # sorts the qr code after if it is a corner, obstacale or the robot
         
-        if text.lower().strip() == "cor":
+        if text == "cor":
             Cornors.append(center_pt)
 
-        if text.lower().strip() == "obs":
+        if text == "obs":
             obstacles.append(center_pt)
 
-        if text.lower().strip() == "rob":
+        if text == "rob":
             robotCords = center_pt
             robotCorners = qr_corners
             robotOrientation = obj.orientation
 
-        if text.lower().strip() == "end":
+        if text == "end":
             endCords = center_pt
             
             
@@ -183,19 +189,19 @@ def find_obsticals(robotandend = False, grid_size = [3,5]):
     M = cv.getPerspectiveTransform(src_pts, dst_pts)
 
 
-
+    
     obstacles_in_grid = []
 
     print(f"\n--- Found {len(obstacles)} Obstacles ---")
 
-    print(obstacles) # just for testing
+    #print(obstacles) # just for testing
 
     for obs in obstacles:
         obstacles_in_grid.append(find_in_grid(obs[0], obs[1], M, grid_size, px_per_square))
     print(f"\n found obstacles at {obstacles_in_grid}.")
 
     if robotandend: # if the robot and the end point has to be found
-        if endCords:
+        if endCords is not None:
             end = find_in_grid(endCords[0], endCords[1], M, grid_size, px_per_square)
             print(f"end at {end}")
         else:
@@ -208,7 +214,7 @@ def find_obsticals(robotandend = False, grid_size = [3,5]):
         else:
             print("Error: Robot/end mode requested, but no robot QR code was found.")
 
-    return obstacles_in_grid
+    return cols, rows, obstacles_in_grid
 
             
 find_obsticals(True) # have to add True if i want it to find the robot and end
