@@ -33,7 +33,7 @@ class movement(Node):
 
         self.commandQueue = [] 
         self.commandStartTime = self.get_clock().now()
-        self.addCommand('forward', -10)
+        self.addCommand('forward', 10)
  
 
 
