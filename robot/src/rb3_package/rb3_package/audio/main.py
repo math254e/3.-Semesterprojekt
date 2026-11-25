@@ -11,9 +11,6 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(PROJECT_ROOT / "pc" / "backend" / "src"))
 sys.path.insert(0, str(PROJECT_ROOT / "shared"))
 
-from backend.audio.dtmf_generator import DTMFGenerator
-from backend.protocol.encoder import ProtocolEncoder
-
 from audio.audioRecorder import AudioRecorder
 from audio.dtmfDecoder import dtmfDecoder
 from audio.toneTracker import toneTracker

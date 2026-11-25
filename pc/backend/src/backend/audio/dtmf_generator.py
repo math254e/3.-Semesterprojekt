@@ -1,4 +1,5 @@
-from dtmf import generate, parse
+from math import ceil
+
 import sounddevice as sd
 import numpy as np
 
@@ -16,26 +17,43 @@ for row, low in zip(rows, low_frequencies):
 
 class DTMFGenerator:
     def __init__(self):
-        self.sample_rate = 44100
-        self.tone_duration = 0.04   # 40 ms
-        self.gap_duration = 0.04    # 40 ms
+        self.sample_rate = 48000
+        self.tone_duration = 0.04   # seconds
+        self.gap_duration = 0.04    # seconds
 
-    def generate_tone(self, symbol: str) -> np.ndarray:
+    def generate_tone(self, symbol: str, *, duration: float | None = None) -> np.ndarray:
         low, high = DTMF_FREQUENCIES[symbol]
 
-        sample_count = int(self.sample_rate * self.tone_duration)
+        duration = self.tone_duration if duration is None else duration
+        sample_count = int(self.sample_rate * duration)
         time = np.arange(sample_count) / self.sample_rate
 
         tone = (0.4 * np.sin(2 * np.pi * low * time) +  0.4 * np.sin(2 * np.pi * high * time))
 
         return tone.astype(np.float32)
 
+    def _play_signal(self, signal: np.ndarray) -> None:
+        with sd.OutputStream(
+            samplerate=self.sample_rate, channels=1, dtype="float32"
+        ) as stream:
+            # Give the device a buffer of silence to discard if it cuts playback short.
+            tail_samples = ceil(stream.latency * self.sample_rate)
+            stream.write(np.pad(signal, (0, tail_samples)))
+
+    def _play_symbols(self, symbols: str) -> None:
+        gap = np.zeros(int(self.sample_rate * self.gap_duration), dtype=np.float32)
+        parts = []
+        for symbol in symbols[:-1]:
+            parts.extend((self.generate_tone(symbol), gap))
+
+        # Allow two full 20 ms receiver blocks when the final tone starts mid-block.
+        final_tone = self.generate_tone(symbols[-1], duration=self.tone_duration + 0.02)
+        parts.extend((final_tone, gap))
+        self._play_signal(np.concatenate(parts))
+
     def transmit(self, packets: list[str]):
         if not packets:
             raise ValueError("Packets cannot be empty")
-
-        gap_samples = int(self.sample_rate * self.gap_duration)
-        gap = np.zeros(gap_samples, dtype=np.float32)
 
         for packet in packets:
             if not isinstance(packet, str):
@@ -47,10 +65,9 @@ class DTMFGenerator:
                 if symbol not in DTMF_FREQUENCIES:
                     raise ValueError(f"Unsupported DTMF symbol: {symbol}")
 
-            parts = []
-            for symbol in packet:
-                parts.append(self.generate_tone(symbol))
-                parts.append(gap)
+            self._play_symbols(packet)
 
-            signal = np.concatenate(parts)
-            sd.play(signal, samplerate=self.sample_rate, blocking=True)
+
+if __name__ == "__main__":
+    generator = DTMFGenerator()
+    generator._play_symbols("123345637893*0#313233456789*0#12334569*0#")
