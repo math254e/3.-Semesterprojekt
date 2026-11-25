@@ -96,6 +96,7 @@ class ProtocolDecoder:
             self.received_packet_ids.append(packet.id)
             insort(self.received_packets, packet, key=lambda p: p.id)
 
+            print ("ACCEPTED PACKET", packet)
 
     def decode(self, packet_str: str) -> Packet:
         if not isinstance(packet_str, str):
