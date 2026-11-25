@@ -20,7 +20,7 @@ class movement(Node):
         self.time = self.create_timer(timerPeriod, self.callback)
 
         self.lastLogTime = self.get_clock().now() # adding loggin time so logging doesnt spam terminal
-        self.logInterval = 2.0 #seconds between every log print
+        self.logInterval = 1.0 #seconds between every log print
 
         self.angularSpeed = 1.5 #max speed -> 2.84
         self.linearSpeed = 0.1 #max speed -> 0.22
