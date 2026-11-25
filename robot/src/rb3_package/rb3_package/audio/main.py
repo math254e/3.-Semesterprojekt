@@ -82,7 +82,7 @@ def main():
 
     received = tracker.getFinalMessage()
     print("FINALE MESSAGE: ", received)
-    expected = "123345637893*0#313233456789*0#12334569*0#"
+    expected = "*1234567890#"
     #*112233445566778899***000###111222333456789*0#1234555556789*0#111111111
 
     result = compare_details(expected, received)
