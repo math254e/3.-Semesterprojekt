@@ -1,11 +1,18 @@
-from threading import Thread
-from queue import Queue
+from threading import Event, Thread
+from queue import Empty, Queue
+from pathlib import Path
+from time import sleep
+import sys
+
 
 import rclpy
 from rclpy.node import Node
 
 from .protocol.decoder import ProtocolDecoder
 
+from .audio.audio.audioRecorder import AudioRecorder
+from .audio.audio.dtmfDecoder import dtmfDecoder
+from .audio.audio.toneTracker import toneTracker
 
 class RobotNode(Node):
     def __init__(self):
@@ -13,6 +20,19 @@ class RobotNode(Node):
 
         self.symbol_queue = Queue()
         self.route_queue = Queue()
+
+        self.audio_queue = Queue(maxsize=100)
+        self.tone_queue = Queue(maxsize=20)
+
+        self.stop_event = Event()
+
+        self.recorder = AudioRecorder(self.audio_queue, self.stop_event) #Makes objects for both classes initialized
+        self.dtmf_decoder = dtmfDecoder(self.audio_queue, self.tone_queue, self.stop_event) #With both objects, audio_queue and stop_event
+        self.tracker = toneTracker(self.tone_queue, self.symbol_queue, self.stop_event)
+
+        self.audio_worker = Thread(target=self.recorder.run) #Creates thread objects and specifies which
+        self.dtmf_decoder_worker = Thread(target=self.dtmf_decoder.run) #objects and what methods these threds should run
+        self.tone_worker = Thread(target=self.tracker.run)
 
         #self.signal_processor = SignalProcessing()
         self.decoder = ProtocolDecoder()
@@ -24,12 +44,20 @@ class RobotNode(Node):
         self.decoder_worker = Thread(target=self.decoder.decoder_worker, args=(self.symbol_queue, self.route_queue))
         self.decoder_worker.start()
 
+        self.dtmf_decoder_worker.start()
+        self.audio_worker.start()
+        self.tone_worker.start()
+
         #self.movement_worker = Thread(target=self.movement.movement_worker, args=(self.route_queue,))
         #self.movement_worker.start()
 
 
     def stop_workers(self):
-        #self.signal_worker.join()
+        self.stop_event.set()
+        self.audio_worker.join()
+        self.dtmf_decoder_worker.join()
+        self.tone_worker.join()
+
         self.symbol_queue.put(None)
         self.decoder_worker.join()
         self.route_queue.put(None)
@@ -45,7 +73,6 @@ def main():
         node.stop_workers()
         node.destroy_node()
         rclpy.shutdown()
-
 
 if __name__ == '__main__':
     main()
