@@ -21,7 +21,8 @@ class movement(Node):
 
         self.commandQueue = [] 
         self.commandStartTime = self.get_clock().now()
-        self.addCommand('forward', -3)
+        self.addCommand('forward', -10)
+        self.addCommand("turn", 360)
         
 
 
