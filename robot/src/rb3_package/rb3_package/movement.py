@@ -21,7 +21,7 @@ class movement(Node):
         self.currentY = 0.0
         self.startXCoord = 0.0
         self.startYCoord = 0.0
-        
+
         timerPeriod = 0.1 # 10 gange i sekundet
         self.time = self.create_timer(timerPeriod, self.callback)
 
@@ -34,17 +34,7 @@ class movement(Node):
         self.commandQueue = [] 
         self.commandStartTime = self.get_clock().now()
         self.addCommand('forward', -10)
-        self.addCommand("turn", 360)
-        self.addCommand('forward', 10)
-        self.addCommand('turn', 90)
-        self.addCommand('forward', 2)
-        self.addCommand('turn', 90)
-        self.addCommand('forward', 2)
-        self.addCommand('turn', 90)
-        self.addCommand('forward', 2)
-        self.addCommand('turn', 90)
-
-        
+ 
 
 
 
