@@ -17,6 +17,9 @@ class movement(Node):
         self.odomSub = self.create_subscription(Odometry, 'odom', self.odomCallBack, 10) #odometry subscription 
         self.startTime = self.get_clock().now()
 
+        self.odomReceived = False 
+        self.commandActive = False 
+
         self.currentX = 0.0
         self.currentY = 0.0
         self.startXCoord = 0.0
@@ -42,6 +45,9 @@ class movement(Node):
         self.linearVelocity = 0.0
         self.angularVelocity = 0.0
 
+        if not self.odomReceived:
+            return 
+
         self.commandElapsed = (self.get_clock().now() - self.commandStartTime).nanoseconds / 1e9
          
         self.elapsedTime = (self.get_clock().now() - self.startTime).nanoseconds / 1e9
@@ -53,6 +59,12 @@ class movement(Node):
             commandType, value = self.commandQueue[0]
             self.throttledLog(f'{commandType}, {value}')
             if commandType == 'forward':
+
+                if not self.commandActive:
+                    self.startXCoord = self.currentX
+                    self.startYCoord = self.currentY
+                    self.commandActive = True
+
                 distanceTravelled = math.sqrt((self.currentX - self.startXCoord)**2 + (self.currentY - self.startYCoord)**2)
                 targetDistance = abs(value) / 100 
 
@@ -84,6 +96,8 @@ class movement(Node):
                 self.commandStartTime = self.get_clock().now()
                 self.startXCoord = self.currentX
                 self.startYCoord = self.currentY
+
+                self.commandActive = False
             
         twistStamped = TwistStamped()
         twistStamped.header.stamp = self.get_clock().now().to_msg()
@@ -105,7 +119,9 @@ class movement(Node):
     def odomCallBack(self, msg):
         self.currentX = msg.pose.pose.position.x
         self.currentY = msg.pose.pose.position.y
+        self.odomReceived = True
         self.throttledLog(f'current pos x: {self.currentX}, current pos y: {self.currentY}')
+
 
     def throttledLog(self, message):
         now = self.get_clock().now()
