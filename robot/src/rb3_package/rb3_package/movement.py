@@ -7,11 +7,14 @@ import math #for the degree conversion
 import time
 from rclpy.signals import SignalHandlerOptions 
 
+from nav_msgs.msg import Odometry #odometry or /odom is used so the robot knows its coordinates
+
 
 class movement(Node):
     def __init__(self):
         super().__init__('move')
         self.pub = self.create_publisher(TwistStamped, 'cmd_vel', 10)
+        self.odomSub = self.create_subscription(Odometry, 'odom', self.odomCallBack, 10) #odometry subscription 
         self.startTime = self.get_clock().now()
         timerPeriod = 0.1 # 10 gange i sekundet
         self.time = self.create_timer(timerPeriod, self.callback)
@@ -42,7 +45,7 @@ class movement(Node):
             commandType, value = self.commandQueue[0]
             self.get_logger().info(f'{commandType}, {value}')
             if commandType == 'forward':
-                duration = abs(value)#forward can only go forward, even with a negative number is still goes forward, which is the reason for abs(...)
+                duration = abs(value) #forward can only go forward, even with a negative number is still goes forward, which is the reason for abs(...)
             elif commandType == 'turn':
                 duration = math.radians(abs(value)) / self.angularSpeed
 
@@ -82,6 +85,12 @@ class movement(Node):
 
     def addCommand(self, commandType, value): #this is using driving by passed time and not by distance, and for turning it is degrees,  
         self.commandQueue.append((commandType, value))
+
+    def odomCallBack(self, msg):
+        self.currentX = msg.pose.pose.position.x
+        self.currentY = msg.pose.pose.position.y
+        self.get_logger().info(f'current pos x: {self.currentX}')
+        self.get_logger().info(f'current ps y: {self.currentY}')
 
 
 
