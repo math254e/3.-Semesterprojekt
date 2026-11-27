@@ -1,7 +1,13 @@
 from protocol import Packet, PacketType
 from queue import Queue
 from bisect import insort
+from itertools import product
+from typing import Literal
 
+RouteItem = (
+    tuple[Literal["direction"], int]
+    | tuple[Literal["waypoint"], tuple[int, int]]
+)
 
 class ProtocolDecoder:
     def __init__(self) -> None:
@@ -10,7 +16,7 @@ class ProtocolDecoder:
         self.received_packet_ids: list[int] = []
         self.last_processed_packet_id: int = 0
 
-    def decoder_worker(self, symbol_queue: Queue[str | None], route_queue: Queue[tuple[int, int]]) -> None:
+    def decoder_worker(self, symbol_queue: Queue[str | None], route_queue: Queue[RouteItem]) -> None:
 
         while True:
             chunk = symbol_queue.get()  # waits until a chunk arrives
@@ -20,14 +26,16 @@ class ProtocolDecoder:
             self.build_route(route_queue)
             
 
-    def build_route(self, route_queue: Queue[tuple[int, int]]) -> None:
+    def build_route(self, route_queue: Queue[RouteItem]) -> None:
         for packet in self.received_packets:
             if packet.id == self.last_processed_packet_id + 1:
-                if packet.type in (PacketType.SINGLE, PacketType.START, PacketType.CONTINUE, PacketType.END):
+                if packet.type == PacketType.DIRECTION:
+                    route_queue.put(("direction", int(packet.payload)))
+                elif packet.type in (PacketType.SINGLE, PacketType.START, PacketType.CONTINUE, PacketType.END):
                     for i in range(0, len(packet.payload), 6):
                         x = int(packet.payload[i:i + 3])
                         y = int(packet.payload[i + 3:i + 6])
-                        route_queue.put((x, y))
+                        route_queue.put(("waypoint", (x, y)))
                             
                 self.last_processed_packet_id = packet.id
         
@@ -67,7 +75,7 @@ class ProtocolDecoder:
             self.buffer = self.buffer[end_idx + 1:]
 
             try:
-                packet = self.decode(packet_str)
+                packet = self.error_correction(packet_str)
             except ValueError as e:
                 print(f"Dropping invalid packet {packet_str!r}: {e}")
                 continue
@@ -88,6 +96,7 @@ class ProtocolDecoder:
             self.received_packet_ids.append(packet.id)
             insort(self.received_packets, packet, key=lambda p: p.id)
 
+            print ("ACCEPTED PACKET", packet)
 
     def decode(self, packet_str: str) -> Packet:
         if not isinstance(packet_str, str):
@@ -98,6 +107,8 @@ class ProtocolDecoder:
             raise ValueError("Packet does not contain start marker")
         if not packet_str.endswith("#"):
             raise ValueError("Packet does not contain end marker")
+        if not all(c.isdigit() for c in packet_str[1:-1]):
+            raise ValueError("Packet contains non-digit characters")
 
         payload_length = int(packet_str[5:8])
         checksum_idx = 8 + payload_length
@@ -115,3 +126,38 @@ class ProtocolDecoder:
             raise ValueError("Checksum does not match")
 
         return packet
+
+    def error_correction(self, packet_str: str) -> Packet:
+
+        positions = [i for i, char in enumerate(packet_str) if char == "?"]
+
+        if len(positions) == 0:
+            return self.decode(packet_str)
+        if len(positions) > 2:
+            raise ValueError("Error correction failed: Too many errors to correct")
+        if packet_str[-6:-1].count("?") > 1:
+            raise ValueError("Error correction failed: Cannot correct more than one missing CRC digit")
+        
+        matches = []
+
+        for digits in product("0123456789", repeat=len(positions)):
+            candidate = list(packet_str)
+
+            for position, digit in zip(positions, digits):
+                candidate[position] = digit
+
+            candidate = "".join(candidate)
+
+            try:
+                packet = self.decode(candidate)
+            except ValueError:
+                continue
+
+            matches.append(packet)
+            if len(matches) > 1:
+                raise ValueError("Error correction failed: Multiple valid candidates")
+
+        if not matches:
+            raise ValueError("Error correction failed: No valid candidates")
+        
+        return matches[0]

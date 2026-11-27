@@ -5,9 +5,11 @@ class ProtocolEncoder:
         # Initialize any necessary state or configuration for the encoder
         pass
 
-    def encode(self, data: list[tuple[int, int]]) -> list[str]:
+    def encode(self, data: list[tuple[int, int]], direction: int) -> list[str]:
         if not data:
             raise ValueError("Data cannot be empty")
+        if not isinstance(direction, int):
+            raise ValueError("Direction must be an integer")
 
         waypoints: list[str] = []
 
@@ -25,25 +27,26 @@ class ProtocolEncoder:
             # Encode each axis as three decimal digits, including leading zeroes.
             waypoints.append(f"{x:03d}{y:03d}")
 
+        packets: list[str] = []
+        direction_packet = Packet(type=PacketType.DIRECTION, id=1, payload=str(direction))
+        packets.append(direction_packet.symbols)
+
         # if less than 4 waypoints, create a single packet with type SINGLE
         if len(waypoints) <= 3:
             packet = Packet(
                 type=PacketType.SINGLE,
-                id=1,  # Packet ID starts from 1
+                id=len(packets) + 1,  # Packet ID starts from 1 and increments
                 payload="".join(waypoints),
             )
-            return [packet.symbols]
-
-        
+            packets.append(packet.symbols)
+            return packets
 
         # split waypoints into payloads of max 3 waypoints each
         payloads: list[list[str]] = [
             waypoints[i : i + 3] for i in range(0, len(waypoints), 3)
         ]
 
-
-        # set first packet type to START, last packet type to END, and all others to CONTINUE
-        packets: list[str] = []
+        # set first waypoint packet type to START, last packet type to END, and all others to CONTINUE
         for i, payload in enumerate(payloads):
             if i == 0:
                 packet_type = PacketType.START
@@ -55,7 +58,7 @@ class ProtocolEncoder:
             # Create a Packet object for each payload
             packet = Packet(
                 type=packet_type,
-                id=i + 1,  # Packet ID starts from 1
+                id=len(packets) + 1,  # Packet ID starts from 1 and increments
                 payload="".join(payload),
             )
             packets.append(packet.symbols)

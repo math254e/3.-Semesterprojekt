@@ -6,9 +6,13 @@ readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
     "dtmf>=1.1.0",
+    "fastapi>=0.162.4",
     "numpy>=2.5.4",
+    "pydantic>=2.14.3",
+    "python-multipart>=0.0.34",
     "robot-protocol",
     "sounddevice>=0.5.6",
+    "uvicorn>=0.54.0",
 ]
 
 [tool.uv.sources]
