@@ -25,6 +25,10 @@ class movement:
         self.startXCoord = 0.0
         self.startYCoord = 0.0
 
+        self.currentHeading = 0.0
+
+        self.lastWayPoint = None
+
         timerPeriod = 0.1 # 10 gange i sekundet
         self.time = self.node.create_timer(timerPeriod, self.callback)
 
@@ -129,19 +133,9 @@ class movement:
         if elapsed >= self.logInterval:
             self.node.get_logger().info(message)
             self.lastLogTime = now
-
-
-
-def main():
-
-
-    rclpy.init(signal_handler_options = SignalHandlerOptions.NO) #so rclpy.init doesnt use its internalt ctrl c for interrupt 
     
-    node = movement()
-    try:
-        rclpy.spin(node)
-    finally:
-        node.time.cancel()
+    def stop(self):
+        self.time.cancel()
 
         twistStamped = TwistStamped()
         twistStamped.twist.linear.x = 0.0
@@ -150,13 +144,31 @@ def main():
         twistStamped.twist.angular.x = 0.0
         twistStamped.twist.angular.y = 0.0
         twistStamped.twist.angular.z = 0.0
+        
+        self.pub.publish(twistStamped)
 
-        for _ in range(10):
-            node.pub.publish(twistStamped)
-            rclpy.spin_once(node, timeout_sec=0.05)
 
-        node.destroy_node()
-        rclpy.shutdown()
+    def setHeading(self, degrees):
+        self.currentHeading = math.radians(degrees)
 
-if __name__ == '__main__':
-    main()
+    def addWayPoint(self, x, y):
+        if self.lastWayPoint == None:
+            (x, y) = self.lastWayPoint
+            return   
+        dx = x - self.lastWayPoint[0]
+        dy = y - self.lastWayPoint[1]
+        dist = math.hypot(dx, dy)
+
+        if dist == 0:
+            return
+
+        target = math.atan2(dy, dx)
+        turn = target - self.currentHeading
+
+        if abs(turn) > 1e-9:
+            self.addCommand('turn', math.degrees(turn))
+
+        self.addCommand('forward', dist * 100)
+    
+        self.currentHeading = target
+        self.lastWayPoint = (x, y)
