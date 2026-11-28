@@ -40,7 +40,7 @@ class movement:
 
         self.commandQueue = [] 
         self.commandStartTime = self.node.get_clock().now()
-        self.addCommand('forward', -10)
+#        self.addCommand('forward', -10) to hardcode a queue
  
 
 
@@ -151,9 +151,9 @@ class movement:
     def setHeading(self, degrees):
         self.currentHeading = math.radians(degrees)
 
-    def addWayPoint(self, x, y):
+    def addWaypoint(self, x, y):
         if self.lastWayPoint == None:
-            (x, y) = self.lastWayPoint
+            self.lastWayPoint = (x, y)
             return   
         dx = x - self.lastWayPoint[0]
         dy = y - self.lastWayPoint[1]
