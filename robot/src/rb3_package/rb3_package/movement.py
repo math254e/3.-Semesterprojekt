@@ -13,6 +13,7 @@ from nav_msgs.msg import Odometry #odometry or /odom is used so the robot knows 
 class movement:
     def __init__(self, node):
         self.node = node
+        self.route_queue = route_queue
         self.pub = self.node.create_publisher(TwistStamped, 'cmd_vel', 10)
         self.odomSub = self.node.create_subscription(Odometry, 'odom', self.odomCallBack, 10) #odometry subscription 
         self.startTime = self.node.get_clock().now()
