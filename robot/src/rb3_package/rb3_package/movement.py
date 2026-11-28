@@ -10,12 +10,12 @@ from rclpy.signals import SignalHandlerOptions
 from nav_msgs.msg import Odometry #odometry or /odom is used so the robot knows its coordinates
 
 
-class movement(Node):
-    def __init__(self):
-        super().__init__('move')
-        self.pub = self.create_publisher(TwistStamped, 'cmd_vel', 10)
-        self.odomSub = self.create_subscription(Odometry, 'odom', self.odomCallBack, 10) #odometry subscription 
-        self.startTime = self.get_clock().now()
+class movement:
+    def __init__(self, node):
+        self.node = node
+        self.pub = self.node.create_publisher(TwistStamped, 'cmd_vel', 10)
+        self.odomSub = self.node.create_subscription(Odometry, 'odom', self.odomCallBack, 10) #odometry subscription 
+        self.startTime = self.node.get_clock().now()
 
         self.odomReceived = False 
         self.commandActive = False 
@@ -26,16 +26,16 @@ class movement(Node):
         self.startYCoord = 0.0
 
         timerPeriod = 0.1 # 10 gange i sekundet
-        self.time = self.create_timer(timerPeriod, self.callback)
+        self.time = self.node.create_timer(timerPeriod, self.callback)
 
-        self.lastLogTime = self.get_clock().now() # adding loggin time so logging doesnt spam terminal
+        self.lastLogTime = self.node.get_clock().now() # adding loggin time so logging doesnt spam terminal
         self.logInterval = 1.0 #seconds between every log print
 
         self.angularSpeed = 1.5 #max speed -> 2.84
         self.linearSpeed = 0.1 #max speed -> 0.22
 
         self.commandQueue = [] 
-        self.commandStartTime = self.get_clock().now()
+        self.commandStartTime = self.node.get_clock().now()
         self.addCommand('forward', -10)
  
 
@@ -48,9 +48,9 @@ class movement(Node):
         if not self.odomReceived:
             return 
 
-        self.commandElapsed = (self.get_clock().now() - self.commandStartTime).nanoseconds / 1e9
+        self.commandElapsed = (self.node.get_clock().now() - self.commandStartTime).nanoseconds / 1e9
          
-        self.elapsedTime = (self.get_clock().now() - self.startTime).nanoseconds / 1e9
+        self.elapsedTime = (self.node.get_clock().now() - self.startTime).nanoseconds / 1e9
         self.throttledLog(f'{self.elapsedTime}')
 
         if len(self.commandQueue) == 0:
@@ -93,14 +93,14 @@ class movement(Node):
 
             else:
                 self.commandQueue.pop(0)
-                self.commandStartTime = self.get_clock().now()
+                self.commandStartTime = self.node.get_clock().now()
                 self.startXCoord = self.currentX
                 self.startYCoord = self.currentY
 
                 self.commandActive = False
             
         twistStamped = TwistStamped()
-        twistStamped.header.stamp = self.get_clock().now().to_msg()
+        twistStamped.header.stamp = self.node.get_clock().now().to_msg()
         twistStamped.header.frame_id = ''
        
         twistStamped.twist.linear.x = self.linearVelocity
@@ -124,10 +124,10 @@ class movement(Node):
 
 
     def throttledLog(self, message):
-        now = self.get_clock().now()
+        now = self.node.get_clock().now()
         elapsed = (now - self.lastLogTime).nanoseconds / 1e9
         if elapsed >= self.logInterval:
-            self.get_logger().info(message)
+            self.node.get_logger().info(message)
             self.lastLogTime = now
 
 
