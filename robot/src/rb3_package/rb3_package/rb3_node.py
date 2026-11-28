@@ -14,6 +14,9 @@ from .audio.audio.audioRecorder import AudioRecorder
 from .audio.audio.dtmfDecoder import dtmfDecoder
 from .audio.audio.toneTracker import toneTracker
 
+from .movement import movement
+
+
 class RobotNode(Node):
     def __init__(self):
         super().__init__("robot_controller")
@@ -36,7 +39,7 @@ class RobotNode(Node):
 
         #self.signal_processor = SignalProcessing()
         self.decoder = ProtocolDecoder()
-        #self.movement = MovementController()
+        self.movement = movement(self)
 
         #self.signal_worker = Thread(target=self.signal_processor.signal_worker, args=(self.symbol_queue,))
         #self.signal_worker.start()
