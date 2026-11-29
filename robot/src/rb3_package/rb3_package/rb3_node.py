@@ -39,7 +39,7 @@ class RobotNode(Node):
 
         #self.signal_processor = SignalProcessing()
         self.decoder = ProtocolDecoder()
-        self.movement = movement(self)
+        self.movement = movement(self, self.route_queue)
 
         #self.signal_worker = Thread(target=self.signal_processor.signal_worker, args=(self.symbol_queue,))
         #self.signal_worker.start()

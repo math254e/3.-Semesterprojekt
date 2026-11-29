@@ -9,9 +9,11 @@ from rclpy.signals import SignalHandlerOptions
 
 from nav_msgs.msg import Odometry #odometry or /odom is used so the robot knows its coordinates
 
+from queue import Empty
+
 
 class movement:
-    def __init__(self, node):
+    def __init__(self, node, route_queue):
         self.node = node
         self.route_queue = route_queue
         self.pub = self.node.create_publisher(TwistStamped, 'cmd_vel', 10)
@@ -52,6 +54,8 @@ class movement:
 
         if not self.odomReceived:
             return 
+
+        self._drainRouteQueue()
 
         self.commandElapsed = (self.node.get_clock().now() - self.commandStartTime).nanoseconds / 1e9
          
@@ -164,7 +168,7 @@ class movement:
             return
 
         target = math.atan2(dy, dx)
-        turn = target - self.currentHeading
+        turn = self.normalizeAngle(target - self.currentHeading)
 
         if abs(turn) > 1e-9:
             self.addCommand('turn', math.degrees(turn))
@@ -173,3 +177,25 @@ class movement:
     
         self.currentHeading = target
         self.lastWayPoint = (x, y)
+
+    def _drainRouteQueue(self):
+        while True:
+            try:
+                item = self.route_queue.get_nowait()
+            except Empty:
+                break
+
+            kind, value = item
+            if kind == 'direction':
+                self.setHeading(value)
+            elif kind == 'waypoint':
+                x, y = value
+                self.addWaypoint(x, y)
+
+    def normalizeAngle(self, angle):
+        while angle > math.pi:
+            angle -= 2 * math.pi
+        while angle < math.pi:
+            angle += 2 * math.pi
+        return angle 
+    
