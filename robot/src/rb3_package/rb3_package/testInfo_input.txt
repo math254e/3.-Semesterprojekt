@@ -1,0 +1,108 @@
+PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> (Set-ExecutionPolicy -Scope Process -ExecutionPolicy RemoteSigned) ; (& "c:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package\audio\.venv\Scripts\Activate.ps1")
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package>  git status
+On branch testBranch
+Your branch is up to date with 'origin/testBranch'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   rb3_node.py
+
+Untracked files:
+  (use "git add <file>..." to include in what will be committed)
+        audio/__init__.py
+        audio/audio/__init__.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> git add .
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> git status
+On branch testBranch
+Your branch is up to date with 'origin/testBranch'.
+
+Changes to be committed:
+  (use "git restore --staged <file>..." to unstage)
+        new file:   audio/__init__.py
+        new file:   audio/audio/__init__.py
+        modified:   rb3_node.py
+
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> git commit -m "Fixed audio bug"    
+Enumerating objects: 2576, done.
+Counting objects: 100% (2576/2576), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (856/856), done.
+Writing objects: 100% (2576/2576), done.
+Total 2576 (delta 1483), reused 2514 (delta 1431), pack-reused 0 (from 0)
+[testBranch 3141c3d] Fixed audio bug
+ 3 files changed, 2 insertions(+), 2 deletions(-)
+ create mode 100644 robot/src/rb3_package/rb3_package/audio/__init__.py
+ create mode 100644 robot/src/rb3_package/rb3_package/audio/audio/__init__.py
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> git status
+On branch testBranch
+Your branch is ahead of 'origin/testBranch' by 1 commit.
+  (use "git push" to publish your local commits)
+
+nothing to commit, working tree clean
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> git push 
+fatal: User cancelled dialog.
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> git push origin testBranch
+Enumerating objects: 17, done.
+Counting objects: 100% (17/17), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (8/8), done.
+Writing objects: 100% (9/9), 765 bytes | 765.00 KiB/s, done.
+Total 9 (delta 7), reused 2 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (7/7), completed with 7 local objects.
+To https://github.com/math254e/3.-Semesterprojekt.git
+   51996f6..3141c3d  testBranch -> testBranch
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> git status
+On branch testBranch
+Your branch is up to date with 'origin/testBranch'.
+
+nothing to commit, working tree clean
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> git status                          
+On branch testBranch                                                             
+Your branch is up to date with 'origin/testBranch'.                              
+                                                                                 
+Changes not staged for commit:                                                   
+  (use "git add <file>..." to update what will be committed)                     
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   rb3_node.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> git commit -m "Just testing, pointless commit"
+On branch testBranch
+Your branch is up to date with 'origin/testBranch'.
+
+Changes not staged for commit:
+  (use "git add <file>..." to update what will be committed)
+  (use "git restore <file>..." to discard changes in working directory)
+        modified:   rb3_node.py
+
+no changes added to commit (use "git add" and/or "git commit -a")
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> git add .
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> git commit -m "Just testing, pointless commit"
+[testBranch 5f72009] Just testing, pointless commit
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> git status
+On branch testBranch
+Your branch is ahead of 'origin/testBranch' by 1 commit.
+  (use "git push" to publish your local commits)
+
+nothing to commit, working tree clean
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> git push origin testBranch
+Enumerating objects: 13, done.
+Counting objects: 100% (13/13), done.
+Delta compression using up to 16 threads
+Compressing objects: 100% (6/6), done.
+Writing objects: 100% (7/7), 571 bytes | 571.00 KiB/s, done.
+Total 7 (delta 5), reused 0 (delta 0), pack-reused 0 (from 0)
+remote: Resolving deltas: 100% (5/5), completed with 5 local objects.
+To https://github.com/math254e/3.-Semesterprojekt.git
+   3141c3d..5f72009  testBranch -> testBranch
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> & '..\..\..\..\pc\backend\.venv\Scripts\python.exe' -B -c "import sys; from pathlib import Path; root = Path.cwd().parents[3]; sys.path[:0] = [str(root / 'shared'), str(root / 'pc/backend/src')]; from protocol import Packet, PacketType; from backend.audio.dtmf_generator import DTMFGenerator; player = DTMFGenerator(); player.sample_rate = 48000; player.tone_duration = 0.08; player.gap_duration = 0.10; player.transmit([Packet(type=PacketType.SINGLE, id=1, payload='000000001000').symbols])"
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> & '..\..\..\..\pc\backend\.venv\Scripts\python.exe' -B -c "import sys; from pathlib import Path; root = Path.cwd().parents[3]; sys.path[:0] = [str(root / 'shared'), str(root / 'pc/backend/src')]; from protocol import Packet, PacketType; from backend.audio.dtmf_generator import DTMFGenerator; player = DTMFGenerator(); player.sample_rate = 48000; player.tone_duration = 0.08; player.gap_duration = 0.10; player.transmit([Packet(type=PacketType.SINGLE, id=1, payload='000000001000').symbols])"
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> & '..\..\..\..\pc\backend\.venv\Scripts\python.exe' -B -c "import sys; from pathlib import Path; root = Path.cwd().parents[3]; sys.path[:0] = [str(root / 'shared'), str(root / 'pc/backend/src')]; from protocol import Packet, PacketType; from backend.audio.dtmf_generator import DTMFGenerator; player = DTMFGenerator(); player.sample_rate = 48000; player.tone_duration = 0.04; player.gap_duration = 0.04; player.transmit([Packet(type=PacketType.SINGLE, id=1, payload='000000001000').symbols])"
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> & '..\..\..\..\pc\backend\.venv\Scripts\python.exe' -B -c "import sys; from pathlib import Path; root = Path.cwd().parents[3]; sys.path[:0] = [str(root / 'shared'), str(root / 'pc/backend/src')]; from protocol import Packet, PacketType; from backend.audio.dtmf_generator import DTMFGenerator; player = DTMFGenerator(); player.sample_rate = 48000; player.tone_duration = 0.04; player.gap_duration = 0.04; player.transmit([Packet(type=PacketType.SINGLE, id=1, payload='000000001000').symbols])"
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> & '..\..\..\..\pc\backend\.venv\Scripts\python.exe' -B -c "import sys; from pathlib import Path; root = Path.cwd().parents[3]; sys.path[:0] = [str(root / 'shared'), str(root / 'pc/backend/src')]; from protocol import Packet, PacketType; from backend.audio.dtmf_generator import DTMFGenerator; player = DTMFGenerator(); player.sample_rate = 48000; player.tone_duration = 0.04; player.gap_duration = 0.04; player.transmit([Packet(type=PacketType.SINGLE, id=1, payload='000000001000').symbols])"
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> & '..\..\..\..\pc\backend\.venv\Scripts\python.exe' -B -c "import sys; from pathlib import Path; root = Path.cwd().parents[3]; sys.path[:0] = [str(root / 'shared'), str(root / 'pc/backend/src')]; from protocol import Packet, PacketType; from backend.audio.dtmf_generator import DTMFGenerator; player = DTMFGenerator(); player.sample_rate = 48000; player.tone_duration = 0.04; player.gap_duration = 0.04; player.transmit([Packet(type=PacketType.SINGLE, id=1, payload='000000001400').symbols])"
+(.venv) PS C:\Users\jakob\Documents\GITHUB_JakobWorkLaptop\Uni Projects\3.-Semesterprojekt\robot\src\rb3_package\rb3_package> 
