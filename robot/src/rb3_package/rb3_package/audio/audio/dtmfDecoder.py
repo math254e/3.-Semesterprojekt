@@ -152,7 +152,7 @@ class dtmfDecoder:
     def _put_tone(self, item):
         while not self.stop_event.is_set():
             try:
-                self.tone_queue.put(iten, timeout=0.1)
+                self.tone_queue.put(item, timeout=0.1)
                 return
             except Full:
                 continue
