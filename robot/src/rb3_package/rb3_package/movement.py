@@ -178,6 +178,9 @@ class movement:
         self.currentHeading = target
         self.lastWayPoint = (x, y)
 
+
+
+
     def _drainRouteQueue(self):
         while True:
             try:
@@ -195,7 +198,40 @@ class movement:
     def normalizeAngle(self, angle):
         while angle > math.pi:
             angle -= 2 * math.pi
-        while angle < math.pi:
+        while angle < -math.pi:
             angle += 2 * math.pi
         return angle 
-    
+
+ 
+# this commented out code, is for if we need a whole wayPoint path list, before any kind of execution.
+# 
+    # def addWaypoint(self, x, y):
+        # self.pathPoints.append((x, y))
+# 
+    # def routeComplete(self):
+        # heading = self.currentHeading
+# 
+        # for i in range(1, len(self.pathPoints)):
+            # x0, y0 = self.pathPoints[i - 1]
+            # x1, y1 = self.pathPoints[i]
+# 
+            # dx = x1 - x0
+            # dy = y1 - y0
+            # dist = math.hypot(dx, dy)
+# 
+            # if dist == 0:
+                # continue
+# 
+            # target = math.atan2(dy, dx)
+            # turn = self.normalizeAngle(target - heading)
+# 
+            # if abs(turn) > 1e-9:
+                # self.addCommand('turn', math.degrees(turn))
+# 
+            # self.addCommand('forward', dist * 100)
+# 
+            # heading = target
+# 
+        # self.currentHeading = heading
+        # self.pathPoints = []
+# 
