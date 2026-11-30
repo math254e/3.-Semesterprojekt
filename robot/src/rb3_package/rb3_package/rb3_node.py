@@ -15,6 +15,7 @@ from .audio.audio.dtmfDecoder import dtmfDecoder
 from .audio.audio.toneTracker import toneTracker
 
 from .movement import movement
+from rclpy.signals import SignalHandlerOptions 
 
 
 class RobotNode(Node):
@@ -40,6 +41,12 @@ class RobotNode(Node):
         #self.signal_processor = SignalProcessing()
         self.decoder = ProtocolDecoder()
         self.movement = movement(self, self.route_queue)
+
+        #for testing
+        self.route_queue.put(("direction", 0))
+        self.route_queue.put(("waypoint", (0, 0)))
+        self.route_queue.put(("waypoint", (50, 0)))
+        self.route_queue.put(("waypoint", (50, 50)))
 
         #self.signal_worker = Thread(target=self.signal_processor.signal_worker, args=(self.symbol_queue,))
         #self.signal_worker.start()
@@ -67,12 +74,13 @@ class RobotNode(Node):
         #self.movement_worker.join()
 
 def main():
-    rclpy.init()
+    rclpy.init(signal_handler_options = SignalHandlerOptions.NO)
     node = RobotNode()
 
     try:
         rclpy.spin(node)
     finally:
+        node.movement.stop()
         node.stop_workers()
         node.destroy_node()
         rclpy.shutdown()
