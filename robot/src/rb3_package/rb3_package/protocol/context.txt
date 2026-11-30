@@ -7,4 +7,4 @@ source install/setup.bash
 ros2 run rb3_package rb3_node
 
 For audio "simple":
-& '..\..\..\..\pc\backend\.venv\Scripts\python.exe' -B -c "import sys; from pathlib import Path; root = Path.cwd().parents[3]; sys.path[:0] = [str(root / 'shared'), str(root / 'pc/backend/src')]; from protocol import Packet, PacketType; from backend.audio.dtmf_generator import DTMFGenerator; player = DTMFGenerator(); player.sample_rate = 48000; player.tone_duration = 0.04; player.gap_duration = 0.04; player.transmit([Packet(type=PacketType.SINGLE, id=1, payload='000000001000').symbols])"
+& 'pc\backend\.venv\Scripts\python.exe' -B -c "import sys; from pathlib import Path; root = Path.cwd().parents[3]; sys.path[:0] = [str(root / 'shared'), str(root / 'pc/backend/src')]; from protocol import Packet, PacketType; from backend.audio.dtmf_generator import DTMFGenerator; player = DTMFGenerator(); player.sample_rate = 48000; player.tone_duration = 0.04; player.gap_duration = 0.04; player.transmit([Packet(type=PacketType.SINGLE, id=1, payload='000000001000').symbols])"

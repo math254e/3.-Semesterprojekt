@@ -1,5 +1,5 @@
 import numpy as np
-from queue import Empty, Queue
+from queue import Empty, Full, Queue
 from threading import Event
 
 expectedFrequenciesLow = [697, 770, 852, 941]
@@ -44,7 +44,7 @@ class dtmfDecoder:
             #This value is then compared to a threshold for silence
             # and also checks if a DTMF pair within sample is even strong enough
             if rms < self.silence_rms or not self.containsDTMFPair(current_block):
-                self.tone_queue.put_nowait(None)
+                self.tone_queue._put_tone(None)
                 self.preveous_block = current_block
                 continue
 
@@ -82,7 +82,7 @@ class dtmfDecoder:
 
                 #print("Detected Characters:", character_data)
 
-                self.tone_queue.put_nowait(character_data or [])
+                self.tone_queue._put_tone(character_data or [])
             self.preveous_block = current_block
 
 
@@ -148,6 +148,14 @@ class dtmfDecoder:
             return True
         else:
             return False
+
+    def _put_tone(self, item):
+        while not self.stop_event.is_set():
+            try:
+                self.tone_queue.put(iten, timeout=0.1)
+                return
+            except Full:
+                continue
 
     def initiateNoiseCalibration(self) -> None:
         print("CALIBRATING")

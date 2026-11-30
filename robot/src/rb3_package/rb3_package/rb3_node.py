@@ -26,7 +26,7 @@ class RobotNode(Node):
         self.route_queue = Queue()
 
         self.audio_queue = Queue(maxsize=100)
-        self.tone_queue = Queue(maxsize=20)
+        self.tone_queue = Queue(maxsize=100)
 
         self.stop_event = Event()
 
