@@ -44,7 +44,7 @@ class dtmfDecoder:
             #This value is then compared to a threshold for silence
             # and also checks if a DTMF pair within sample is even strong enough
             if rms < self.silence_rms or not self.containsDTMFPair(current_block):
-                self.tone_queue.put_nowait(None) #change to _put_tone
+                self._put_tone(None)
                 self.preveous_block = current_block
                 continue
 
@@ -82,7 +82,7 @@ class dtmfDecoder:
 
                 #print("Detected Characters:", character_data)
 
-                self.tone_queue.put_nowait(character_data or []) #change to _put_tone
+                self._put_tone(character_data or [])
             self.preveous_block = current_block
 
 
@@ -148,7 +148,7 @@ class dtmfDecoder:
             return True
         else:
             return False
-    '''
+    
     def _put_tone(self, item):
         while not self.stop_event.is_set():
             try:
@@ -156,7 +156,7 @@ class dtmfDecoder:
                 return
             except Full:
                 continue
-    '''
+    
     def initiateNoiseCalibration(self) -> None:
         print("CALIBRATING")
         block_list = []
