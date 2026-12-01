@@ -55,7 +55,7 @@ def find_rotation_in_grid(qr_corners, orientation, M, decimalCount):
     # 3.1 = down (y)
     # 4.7 = left (-x)
 
-    return round((base_angle + fine_angle) % (2 * np.pi),decimalCount-1)
+    return round((base_angle + fine_angle) % (2 * np.pi), decimalCount)
 
 def order_corners_clockwise(pts):
     """Ensures corners are always ordered [top-left, top-right, bottom-right, bottom-left]."""
@@ -77,7 +77,7 @@ def find_obsticals(robotandend = False, grid_size = [3,5]):
 
     px_per_square = 120
 
-    decimalCount = 2
+    decimalCount = 1 # just how many didgits after the dot
 
     # load in the image
     img =  cv.imread("vision/input4.jpg")
