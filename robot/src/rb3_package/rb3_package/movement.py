@@ -23,6 +23,8 @@ class movement:
         self.odomReceived = False 
         self.commandActive = False 
 
+        self.grid_cell_size = 0.25 #meter per grid unit
+
         self.currentX = 0.0
         self.currentY = 0.0
         self.startXCoord = 0.0
@@ -30,7 +32,11 @@ class movement:
 
         self.currentHeading = 0.0
 
-        self.grid_size = 0.25 #meters
+        self.grid_size = 0.25 # meter
+
+        self.currenYaw = 0.0 #meant for turn odom
+        self.startYaw = 0.0 #meant for turn odom
+
 
         self.lastWayPoint = None
         self.pathPoints = []
@@ -56,7 +62,7 @@ class movement:
             return 
 
         self._drainRouteQueue()
-        #self.routeComplete()
+#        self.routeComplete()
 
         self.commandElapsed = (self.node.get_clock().now() - self.commandStartTime).nanoseconds / 1e9
          
@@ -81,9 +87,15 @@ class movement:
                 movementNotFinished = distanceTravelled < targetDistance
 
             elif commandType == 'turn':
-                duration = math.radians(abs(value)) / self.angularSpeed
+                if not self.commandActive:
+                    self.startYaw = self.currenYaw
+                    self.commandActive = True
 
-                movementNotFinished = self.commandElapsed < duration
+                targetTurn = math.radians(value)
+
+                turned = self.normalizeAngle(self.currenYaw - self.startYaw)
+
+                movementNotFinished = abs(turned) < abs(targetTurn)
 
             if movementNotFinished:
                 if commandType =='forward':
@@ -131,6 +143,10 @@ class movement:
     def odomCallBack(self, msg):
         self.currentX = msg.pose.pose.position.x
         self.currentY = msg.pose.pose.position.y
+
+        q = msg.pose.pose.orientation
+        self.currenYaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+
         self.odomReceived = True
         self.throttledLog(f'current pos x: {self.currentX}, current pos y: {self.currentY}')
 
@@ -181,6 +197,8 @@ class movement:
     
         self.currentHeading = target
         self.lastWayPoint = (x, y)
+
+
 
     def _drainRouteQueue(self):
         while True:
