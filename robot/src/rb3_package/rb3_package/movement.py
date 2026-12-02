@@ -34,8 +34,9 @@ class movement:
 
         self.grid_size = 0.25 # meter
 
-        self.currenYaw = 0.0 #meant for turn odom
-        self.startYaw = 0.0 #meant for turn odom
+        self.currentYaw = 0.0
+        self.currentYawRate = 0.0
+        self.odomUpdatedAt = None
 
 
         self.lastWayPoint = None
@@ -48,6 +49,11 @@ class movement:
         self.logInterval = 1.0 #seconds between every log print
 
         self.angularSpeed = 1.5 #max speed -> 2.84
+        self.turnGain = 2.0  # angular speed per radian of remaining error
+        self.minTurnSpeed = 0.15  # rad/s
+        self.turnTolerance = math.radians(2.0)
+        self.turnSettleRate = math.radians(5.0)  # rad/s
+        self.turnSettleTime = 0.3  # seconds
         self.linearSpeed = 0.1 #max speed -> 0.22
 
         self.commandQueue = [] 
@@ -85,43 +91,43 @@ class movement:
                 targetDistance = abs(value) / 100 
 
                 movementNotFinished = distanceTravelled < targetDistance
+                if movementNotFinished:
+                    self.linearVelocity = math.copysign(self.linearSpeed, value)
 
             elif commandType == 'turn':
                 if not self.commandActive:
-                        self.previousYaw = self.currenYaw
-                        self.turnedYaw = 0.0
-                        self.commandActive = True
+                    self.previousYaw = self.currentYaw
+                    self.turnedYaw = 0.0
+                    self.turnSettledSince = None
+                    self.commandActive = True
 
-                self.turnedYaw += self.normalizeAngle(self.currenYaw - self.previousYaw)
-                self.previousYaw = self.currenYaw
+                self.turnedYaw += self.normalizeAngle(self.currentYaw - self.previousYaw)
+                self.previousYaw = self.currentYaw
 
-                targetTurn = math.radians(value)
-                progress = self.turnedYaw if targetTurn >= 0 else -self.turnedYaw
-                movementNotFinished = progress < abs(targetTurn)
+                turnError = math.radians(value) - self.turnedYaw
+                withinTolerance = abs(turnError) <= self.turnTolerance
+                movementNotFinished = True
 
-                
+                if withinTolerance and abs(self.currentYawRate) <= self.turnSettleRate:
+                    if self.turnSettledSince is None:
+                        self.turnSettledSince = self.odomUpdatedAt
+                    # Measure settling using odometry updates so stale yaw cannot finish a turn.
+                    settledTime = (self.odomUpdatedAt - self.turnSettledSince).nanoseconds / 1e9
+                    movementNotFinished = settledTime < self.turnSettleTime
+                else:
+                    self.turnSettledSince = None
 
-                #turned = self.normalizeAngle(self.currenYaw - self.startYaw)
+                if not withinTolerance:
+                    speed = min(self.angularSpeed, max(self.minTurnSpeed, self.turnGain * abs(turnError)))
+                    self.angularVelocity = math.copysign(speed, turnError)
 
-                #movementNotFinished = abs(turned) < abs(targetTurn)
+                if not movementNotFinished:
+                    self.node.get_logger().info(
+                        f'Turn complete: target {value:+.1f} deg, '
+                        f'odometry {math.degrees(self.turnedYaw):+.1f} deg'
+                    )
 
-            if movementNotFinished:
-                if commandType =='forward':
-                    if value > 0:
-                        self.linearVelocity = self.linearSpeed
-                        self.angularVelocity = 0.0
-                    elif value < 0:
-                        self.linearVelocity = -self.linearSpeed
-                        self.angularVelocity = 0.0
-                elif commandType == 'turn':
-                    if value > 0:
-                        self.linearVelocity = 0.0
-                        self.angularVelocity = self.angularSpeed
-                    elif value < 0:
-                        self.linearVelocity = 0.0
-                        self.angularVelocity = -self.angularSpeed
-
-            else:
+            if not movementNotFinished:
                 self.commandQueue.pop(0)
                 self.commandStartTime = self.node.get_clock().now()
                 self.startXCoord = self.currentX
@@ -153,7 +159,9 @@ class movement:
         self.currentY = msg.pose.pose.position.y
 
         q = msg.pose.pose.orientation
-        self.currenYaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+        self.currentYaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+        self.currentYawRate = msg.twist.twist.angular.z
+        self.odomUpdatedAt = self.node.get_clock().now()
 
         self.odomReceived = True
         self.throttledLog(f'current pos x: {self.currentX}, current pos y: {self.currentY}')
