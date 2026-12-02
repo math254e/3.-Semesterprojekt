@@ -231,7 +231,10 @@ class Vision:
         return self.obstacles_in_grid
 
     def get_robot(self):
-        return self.robot, self.robotRot
+        return self.robot
+
+    def get_robot_rot(self):
+        self.robotRot
 
     def get_end(self):
         return self.end

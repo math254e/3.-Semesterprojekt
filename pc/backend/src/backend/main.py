@@ -1,15 +1,16 @@
-from threading import Lock, Thread
+""" from threading import Lock, Thread
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, UploadFile
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field """
 
 from .pathPlanning.pathGeneration import GridPath
-from .protocol.encoder import ProtocolEncoder
-from .audio.dtmf_generator import DTMFGenerator
+#from .protocol.encoder import ProtocolEncoder
+#from .audio.dtmf_generator import DTMFGenerator
+from .vision.vision import Vision
 
 
-app = FastAPI()
+""" app = FastAPI()
 lock = Lock()
 
 state = {"status": "idle", "error": None}
@@ -94,9 +95,11 @@ def start(route: Route):
 def status():
     with lock:
         return state.copy()
-
+ """
 
 def main():
-    import uvicorn
+    Vision.find_obsticals()
 
-    uvicorn.run(app, host="127.0.0.1", port=8000)
+    #import uvicorn
+
+    #uvicorn.run(app, host="127.0.0.1", port=8000)
