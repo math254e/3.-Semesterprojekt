@@ -1,0 +1,135 @@
+Dont change any files or reccomend any changes unless when user approved by saying i approve changes.
+
+Right now we are trying to implement functionality into toneTracker that uses time: tone duration and note duration. To seperate the fault that occurs when two consequtive tones are played only one is detected!
+look at the former conversation: "Route characters to Queue"
+
+Be aware of another bug that results in the last part of any message to be cut off, last 2-3 characters.
+the tests get sufficient time of silence after transmitted message, so stopping program is not likely cause
+
+Message always sent for testing:
+*112233445566778899***000###111222333456789*0#1234555556789*0#111111111
+
+old test:
+
+Program Started Successfully!
+*
+1
+2
+3
+4
+5
+6
+7
+8
+9
+*
+0
+#
+1
+2
+3
+4
+5
+6
+7
+8
+9
+*
+0
+#
+1
+2
+3
+4
+5
+6
+7
+8
+9
+*
+0
+#
+1
+Stopping...
+FINALE MESSAGE:  *123456789*0#123456789*0#123456789*0#1
+Character error rate 46.48% (33 errors / 71 sent)
+Wrong 0 | Missing 33 | Extra 0
+
+
+new test with simple time implemented
+
+
+Program Started Successfully!
+0
+*
+*
+1
+1
+1
+2
+2
+3
+3
+4
+4
+5
+5
+6
+6
+7
+7
+8
+8
+9
+9
+*
+*
+0
+0
+#
+#
+1
+1
+1
+2
+2
+2
+3
+3
+3
+4
+5
+6
+7
+8
+9
+*
+0
+#
+1
+2
+3
+4
+5
+5
+5
+5
+5
+6
+7
+8
+9
+*
+0
+#
+1
+1
+1
+1
+1
+1
+1
+Stopping...
+FINALE MESSAGE:  0**1112233445566778899**00##111222333456789*0#1234555556789*0#1111111
+Character error rate 11.27% (8 errors / 71 sent)
+Wrong 0 | Missing 5 | Extra 3
