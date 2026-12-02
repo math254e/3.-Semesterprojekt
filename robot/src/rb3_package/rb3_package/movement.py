@@ -30,6 +30,8 @@ class movement:
 
         self.currentHeading = 0.0
 
+        self.grid_size = 0.25 # meter
+
         self.lastWayPoint = None
         self.pathPoints = []
 
@@ -164,6 +166,8 @@ class movement:
         dx = x - self.lastWayPoint[0]
         dy = y - self.lastWayPoint[1]
         dist = math.hypot(dx, dy)
+        
+
 
         if dist == 0:
             return
@@ -174,7 +178,7 @@ class movement:
         if abs(turn) > 1e-9:
             self.addCommand('turn', math.degrees(turn))
 
-        self.addCommand('forward', dist * 100)
+        self.addCommand('forward', dist * 100 * self.grid_size)
     
         self.currentHeading = target
         self.lastWayPoint = (x, y)
