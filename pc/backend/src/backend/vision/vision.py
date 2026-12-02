@@ -1,3 +1,4 @@
+import os
 import cv2 as cv
 import numpy as np
 from pyzbar.pyzbar import decode
@@ -5,13 +6,19 @@ from pyzbar.pyzbar import decode
 
 class Vision:
     def __init__(self, grid_size = [3,5]):
+        # Initialize the QR detector
         self.detector = cv.QRCodeDetector()
-        
+         
+        # Initialize some values
         self.px_per_square = 120
         self.decimalCount = 1 # just how many didgits after the dot
         self.grid_size = grid_size
         self.cols, self.rows = self.grid_size
-        # Initialize the QR detector 
+        
+
+        class_dir = os.path.dirname(os.path.abspath(__file__))
+        # Builds the full path (e.g., .../utils/assets/logo.png)
+        self.input_path = os.path.join(class_dir, "inputs", "input.jpg")
 
     def find_in_grid(self, x, y):
         """calculastes which of the qrid squares the object fits best into"""
@@ -82,7 +89,7 @@ class Vision:
         
 
         # load in the image
-        img =  cv.imread("pc/backend/src/backend/vision/input.jpg")
+        img =  cv.imread(self.input_path)
         gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)
 
 
