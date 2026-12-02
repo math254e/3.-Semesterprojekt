@@ -64,11 +64,13 @@ class waypointTrans:
 #print(test2.getCommands())
 
 class waypointTransImp: # Chooses shortest turn
-    def __init__(self, path, heading = 0.0, comCleanup = False): # path = waypoints received, heading = robot initial heading in rad, comCleanup = enable deletion of 0 degree turns and 0m movement
+    def __init__(self, path, heading = 0.0, comCleanup = False, curve = False): # path = waypoints received, heading = robot initial heading in rad, comCleanup = enable deletion of 0 degree turns and 0m movement
         self.commandList = self.translate(path,heading)
 
         if comCleanup == True: # Cleanup procedure
             self.cleanup()
+        if curve == True: # Add curved turns
+            self.curvePath()
 
     def getCommands(self):
         return self.commandList
@@ -132,8 +134,16 @@ class waypointTransImp: # Chooses shortest turn
             heading = target
         return commandList
 
+    def curvePath(self): # Change turns to distance ratios of the two wheels on the robot
+        for i in range(len(self.commandList)):
+            if (self.commandList[i][0] == 'turn') and (i > 0) and (i < (len(self.commandList)-1)): # Only target turns that are neither first nor last in commnd list
+                if (self.commandList[i-1][0] == 'move') and (self.commandList[i+1][0] == 'move'): # Only target turns between 2 movement commands
+                    #self.commandList[-1] -= 1*self.sign(self.commandList[i-1])
+                    test = True
+
 #path1 = [[0,0],[3,0],[1,-4],[-4,-3]]
 #path2 = [[0,0],[3,3],[-1,2],[0,5]]
+path3 = [[0,0],[4,0],[4,4],[8,4]]
 
 #print("--------PATH_1--------")
 #test1 = waypointTransImp(path1,0.0)
@@ -141,3 +151,6 @@ class waypointTransImp: # Chooses shortest turn
 #print("--------PATH_2--------")
 #test2 = waypointTransImp(path2,0.0)
 #print(test2.getCommands())
+print("--------PATH_3--------")
+test3 = waypointTransImp(path3,0.0)
+print(test3.getCommands())
