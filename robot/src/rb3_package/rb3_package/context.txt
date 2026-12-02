@@ -21,3 +21,11 @@ ros2 launch rb3_package robot.launch.py
 Launch with the install under ~/.local/share/rb3-colcon
 source ~/.local/share/rb3-colcon/install/setup.bash
 PYTHONUNBUFFERED=1 ros2 launch rb3_package robot.launch.py
+
+
+REmember to fix:
+
+use heading payload to implement into movement.
+
+fix directional arrow in webside
+
