@@ -64,13 +64,13 @@ class waypointTrans:
 #print(test2.getCommands())
 
 class waypointTransImp: # Chooses shortest turn
-    def __init__(self, path, heading = 0.0, comCleanup = False, curve = False): # path = waypoints received, heading = robot initial heading in rad, comCleanup = enable deletion of 0 degree turns and 0m movement
+    def __init__(self, path, heading = 0.0, comCleanup = False, curve = False, factor = 25): # path = waypoints received, heading = robot initial heading in rad, comCleanup = enable deletion of 0 degree turns and 0m movement, curve = enable curved turns, factor = size of cell in grid (only used for curved turn)
         self.commandList = self.translate(path,heading)
 
         if comCleanup == True: # Cleanup procedure
             self.cleanup()
         if curve == True: # Add curved turns
-            self.curvePath()
+            self.curvePath(factor)
 
     def getCommands(self):
         return self.commandList
@@ -134,16 +134,39 @@ class waypointTransImp: # Chooses shortest turn
             heading = target
         return commandList
 
-    def curvePath(self): # Change turns to distance ratios of the two wheels on the robot
+    def circArc(self,r,angle):
+        return 2*math.pi*r*(angle/360)
+
+    def curvePath(self,factor): # Change turns to distance each wheel on the robot needs to travel in the same time frame to make a curved turn
         for i in range(len(self.commandList)):
-            if (self.commandList[i][0] == 'turn') and (i > 0) and (i < (len(self.commandList)-1)): # Only target turns that are neither first nor last in commnd list
+            if (self.commandList[i][0] == 'turn') and (abs(self.commandList[i][1]) <= 90) and (i > 0) and (i < (len(self.commandList)-1)): # Only target turns below 90 degrees that are neither first nor last in commnd list
                 if (self.commandList[i-1][0] == 'move') and (self.commandList[i+1][0] == 'move'): # Only target turns between 2 movement commands
-                    #self.commandList[-1] -= 1*self.sign(self.commandList[i-1])
-                    test = True
+                    self.commandList[i][0] = 'ratio' # Update command type
+
+                    wheelW = 2/2 # Width of wheel in cm
+                    robR = 18/2-wheelW # Distance from middle of robot to middle of wheel in cm
+                    robRNorm = robR/factor # Normalize to grid cell size
+                    R = 1 # Normalized arc radius
+                    angle = self.commandList[i][1]
+
+                    #middleL = self.circArc(R,abs(angle)) # For reference
+                    innerL = self.circArc(R-robRNorm,abs(angle))
+                    outerL = self.circArc(R+robRNorm,abs(angle))
+
+                    if angle > 0: # Left turn
+                        leftL,rightL = innerL,outerL
+                    else: # Right turn
+                        leftL,rightL = outerL,innerL
+
+                    self.commandList[i][1] = [leftL,rightL]
+
+                    # Adjust straight move length
+                    self.commandList[i-1][1] -= 0.5*self.sign(self.commandList[i-1][1])
+                    self.commandList[i+1][1] -= 0.5*self.sign(self.commandList[i+1][1])
 
 #path1 = [[0,0],[3,0],[1,-4],[-4,-3]]
 #path2 = [[0,0],[3,3],[-1,2],[0,5]]
-path3 = [[0,0],[4,0],[4,4],[8,4]]
+#path3 = [[0,0],[4,0],[4,4],[8,4]]
 
 #print("--------PATH_1--------")
 #test1 = waypointTransImp(path1,0.0)
@@ -151,6 +174,6 @@ path3 = [[0,0],[4,0],[4,4],[8,4]]
 #print("--------PATH_2--------")
 #test2 = waypointTransImp(path2,0.0)
 #print(test2.getCommands())
-print("--------PATH_3--------")
-test3 = waypointTransImp(path3,0.0)
-print(test3.getCommands())
+#print("--------PATH_3--------")
+#test3 = waypointTransImp(path3,0.0,False,True)
+#print(test3.getCommands())
