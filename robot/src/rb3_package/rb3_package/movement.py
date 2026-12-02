@@ -59,13 +59,13 @@ class movement:
         self.commandElapsed = (self.node.get_clock().now() - self.commandStartTime).nanoseconds / 1e9
          
         self.elapsedTime = (self.node.get_clock().now() - self.startTime).nanoseconds / 1e9
-        self.throttledLog(f'{self.elapsedTime}')
+#        self.throttledLog(f'{self.elapsedTime}')
 
         if len(self.commandQueue) == 0:
             self.throttledLog("queue empty")
         else:
             commandType, value = self.commandQueue[0]
-            self.throttledLog(f'{commandType}, {value}')
+#            self.throttledLog(f'{commandType}, {value}')
             if commandType == 'forward':
 
                 if not self.commandActive:

@@ -13,6 +13,5 @@ def generate_launch_description():
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(str(bringup / 'launch' / 'robot.launch.py'))
         ),
-        Node(package='rb3_package', executable='rb3_node', output='screen', additional_env={'PYTHONUNBUFFERED': '1'}), 
-        
+        Node(package='rb3_package', executable='rb3_node', output='screen', additional_env={'PYTHONUNBUFFERED': '1'}),
     ])
