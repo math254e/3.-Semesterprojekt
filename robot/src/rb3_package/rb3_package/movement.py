@@ -88,14 +88,22 @@ class movement:
 
             elif commandType == 'turn':
                 if not self.commandActive:
-                    self.startYaw = self.currenYaw
-                    self.commandActive = True
+                        self.previousYaw = self.currenYaw
+                        self.turnedYaw = 0.0
+                        self.commandActive = True
+
+                self.turnedYaw += self.normalizeAngle(self.currenYaw - self.previousYaw)
+                self.previousYaw = self.currenYaw
 
                 targetTurn = math.radians(value)
+                progress = self.turnedYaw if targetTurn >= 0 else -self.turnedYaw
+                movementNotFinished = progress < abs(targetTurn)
 
-                turned = self.normalizeAngle(self.currenYaw - self.startYaw)
+                
 
-                movementNotFinished = abs(turned) < abs(targetTurn)
+                #turned = self.normalizeAngle(self.currenYaw - self.startYaw)
+
+                #movementNotFinished = abs(turned) < abs(targetTurn)
 
             if movementNotFinished:
                 if commandType =='forward':
