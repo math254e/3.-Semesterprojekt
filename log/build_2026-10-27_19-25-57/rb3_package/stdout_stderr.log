@@ -1,0 +1,16 @@
+running develop
+running egg_info
+writing rb3_package.egg-info/PKG-INFO
+writing dependency_links to rb3_package.egg-info/dependency_links.txt
+writing entry points to rb3_package.egg-info/entry_points.txt
+writing requirements to rb3_package.egg-info/requires.txt
+writing top-level names to rb3_package.egg-info/top_level.txt
+reading manifest file 'rb3_package.egg-info/SOURCES.txt'
+writing manifest file 'rb3_package.egg-info/SOURCES.txt'
+running build_ext
+Creating /home/pi/project/3.-Semesterprojekt/install/rb3_package/lib/python3.12/site-packages/rb3-package.egg-link (link to .)
+Installing movement script to /home/pi/project/3.-Semesterprojekt/install/rb3_package/lib/rb3_package
+Installing rb3_node script to /home/pi/project/3.-Semesterprojekt/install/rb3_package/lib/rb3_package
+
+Installed /home/pi/project/3.-Semesterprojekt/build/rb3_package
+running symlink_data
