@@ -32,13 +32,9 @@ class movement:
 
         self.currentHeading = 0.0
 
-<<<<<<< HEAD
         self.grid_size = 0.25 # meter
 
         self.lastWayPoint = None
-=======
-        self.lastWayPoint = None 
->>>>>>> 04af5d9 (changed grid to 25 cm)
         self.pathPoints = []
 
         timerPeriod = 0.1 # 10 gange i sekundet
@@ -62,11 +58,7 @@ class movement:
             return 
 
         self._drainRouteQueue()
-<<<<<<< HEAD
-        #self.routeComplete()
-=======
 #        self.routeComplete()
->>>>>>> 04af5d9 (changed grid to 25 cm)
 
         self.commandElapsed = (self.node.get_clock().now() - self.commandStartTime).nanoseconds / 1e9
          
@@ -176,12 +168,7 @@ class movement:
         dx = x - self.lastWayPoint[0]
         dy = y - self.lastWayPoint[1]
         dist = math.hypot(dx, dy)
-<<<<<<< HEAD
-        
-
-=======
         dist_metres = dist* self.grid_cell_size
->>>>>>> 04af5d9 (changed grid to 25 cm)
 
         if dist == 0:
             return
@@ -192,19 +179,12 @@ class movement:
         if abs(turn) > 1e-9:
             self.addCommand('turn', math.degrees(turn))
 
-<<<<<<< HEAD
-        self.addCommand('forward', dist * 100 * self.grid_size)
-    
-        self.currentHeading = target
-        self.lastWayPoint = (x, y)
-=======
         self.addCommand('forward', dist_metres * 100)
     
         self.currentHeading = target
         self.lastWayPoint = (x, y)
 
 
->>>>>>> 04af5d9 (changed grid to 25 cm)
 
     def _drainRouteQueue(self):
         while True:
@@ -217,7 +197,6 @@ class movement:
             if kind == 'direction':
                 self.setHeading(value)
             elif kind == 'waypoint':
-<<<<<<< HEAD
                 self.pathPoints.append(value)
             elif kind == "end":
                 self.lastWayPoint = None
@@ -228,48 +207,3 @@ class movement:
     def normalizeAngle(self, angle):
         angle_norm = ((angle + math.pi) % (2 * math.pi)) - math.pi
         return angle_norm 
-=======
-                x, y = value
-                self.addWaypoint(x, y)
- 
-    def normalizeAngle(self, angle):
-        return((angle + math.pi) % (2*math.pi)) - math.pi
-         
-
-        # REVIEW: Har ændret while statement til denne line
-        #  da det er hurtigere og simplere
-
-
- 
-# this commented out code, is for if we need a whole wayPoint path list, before any kind of execution.
-# 
-    # def addWaypoint(self, x, y):
-        # self.pathPoints.append((x, y))
-
-    # def routeComplete(self):
-        # heading = self.currentHeading
-
-        # for i in range(1, len(self.pathPoints)):
-            # x0, y0 = self.pathPoints[i - 1]
-            # x1, y1 = self.pathPoints[i]
-
-            # dx = x1 - x0
-            # dy = y1 - y0
-            # dist = math.hypot(dx, dy)
-
-            # if dist == 0:
-                # continue
-
-            # target = math.atan2(dy, dx)
-            # turn = self.normalizeAngle(target - heading)
-
-            # if abs(turn) > 1e-9:
-                # self.addCommand('turn', math.degrees(turn))
-
-            # self.addCommand('forward', dist * 100)
-
-            # heading = target
-
-        # self.currentHeading = heading
-        # self.pathPoints = []
->>>>>>> 04af5d9 (changed grid to 25 cm)
