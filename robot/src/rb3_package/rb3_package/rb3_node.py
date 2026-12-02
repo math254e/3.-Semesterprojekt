@@ -59,8 +59,6 @@ class RobotNode(Node):
         self.audio_worker.start()
         self.tone_worker.start()
 
-        #self.movement_worker = Thread(target=self.movement.movement_worker, args=(self.route_queue,))
-        #self.movement_worker.start()
 
 
     def stop_workers(self):
