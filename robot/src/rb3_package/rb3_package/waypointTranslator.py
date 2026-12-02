@@ -123,7 +123,7 @@ class waypointTransImp: # Chooses shortest turn
 
             if abs(turn) > 1e-9:
                 turn = math.degrees(turn-2*math.pi)
-                if abs(turn) < 90: # Basic turn
+                if abs(turn) <= 90: # Basic turn
                     commandList.append(["turn",turn]) # negative turn = clockwise, positive turn = counter clockwise
                 else: # Reverse turn
                     target = math.atan2(-dy,-dx)
