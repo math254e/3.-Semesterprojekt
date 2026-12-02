@@ -189,7 +189,7 @@ class movement:
 
 
     def setHeading(self, degrees):
-        self.currentHeading = math.radians(degrees)
+        self.currentHeading = math.radians(degrees) / 10
 
     def addWaypoint(self, x, y):
         if self.lastWayPoint == None:
