@@ -15,8 +15,3 @@ export PYTHONPATH="$PWD/shared${PYTHONPATH:+:$PYTHONPATH}"
 ros2 run rb3_package rb3_node
 
 
-run:
-source install/setup.bash
-export PYTHONPATH="$PWD/shared${PYTHONPATH:+:$PYTHONPATH}"
-
-ros2 launch rb3_package robot.launch.py
