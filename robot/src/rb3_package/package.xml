@@ -12,7 +12,11 @@
   <license>UNLICENSED</license>
 
   <buildtool_depend>ament_python</buildtool_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
   <exec_depend>rclpy</exec_depend>
+  <exec_depend>turtlebot3_bringup</exec_depend>
 
   <export>
     <build_type>ament_python</build_type>
