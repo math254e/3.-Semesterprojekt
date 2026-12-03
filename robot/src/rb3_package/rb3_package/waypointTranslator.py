@@ -25,11 +25,10 @@ class waypointTrans:
             self.commandList.remove(["move",0.0])
     
     def normalize(self,angle):
-        while angle > math.pi:
-            angle -= 2*math.pi
-        while angle < math.pi:
-            angle += 2*math.pi
-        return angle
+        if (angle > math.pi) or (angle < -math.pi):
+            return ((angle + math.pi) % (2 * math.pi)) - math.pi
+        else:
+            return angle
 
     def translate(self,path,heading=0):
         commandList = []
@@ -90,11 +89,10 @@ class waypointTransImp: # Chooses shortest turn
             self.commandList.remove(["move",0.0])
     
     def normalize(self,angle):
-        while angle > math.pi:
-            angle -= 2*math.pi
-        while angle < math.pi:
-            angle += 2*math.pi
-        return angle
+        if (angle > math.pi) or (angle < -math.pi):
+            return ((angle + math.pi) % (2 * math.pi)) - math.pi
+        else:
+            return angle
     
     def sign(self,val,inv = False):
         pos = 1
@@ -166,7 +164,7 @@ class waypointTransImp: # Chooses shortest turn
 
 #path1 = [[0,0],[3,0],[1,-4],[-4,-3]]
 #path2 = [[0,0],[3,3],[-1,2],[0,5]]
-#path3 = [[0,0],[4,0],[4,4],[8,4]]
+path3 = [[0,0],[4,0],[4,4],[8,4]]
 
 #print("--------PATH_1--------")
 #test1 = waypointTransImp(path1,0.0)
