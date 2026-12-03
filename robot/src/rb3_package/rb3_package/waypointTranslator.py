@@ -64,7 +64,7 @@ class waypointTrans:
 #print(test2.getCommands())
 
 class waypointTransImp: # Chooses shortest turn
-    def __init__(self, path, heading = 0.0, comCleanup = False, curve = False, factor = 25): # path = waypoints received, heading = robot initial heading in rad, comCleanup = enable deletion of 0 degree turns and 0m movement, curve = enable curved turns, factor = size of cell in grid (only used for curved turn)
+    def __init__(self, path, heading = 0.0, comCleanup = False, curve = False, factor = 25): # path = waypoints received, heading = robot initial heading in rad, comCleanup = enable deletion of 0 degree turns and 0m movement, curve = enable curved turns, factor = size of cell in grid in cm (only used for curved turn)
         self.commandList = self.translate(path,heading)
 
         if comCleanup == True: # Cleanup procedure
