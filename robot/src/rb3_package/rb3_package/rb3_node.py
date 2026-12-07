@@ -31,7 +31,17 @@ class RobotNode(Node):
         self.stop_event = Event()
 
         self.recorder = AudioRecorder(self.audio_queue, self.stop_event, device="USB Audio Device") #Makes objects for both classes initialized
-        self.dtmf_decoder = dtmfDecoder(self.audio_queue, self.tone_queue, self.stop_event) #With both objects, audio_queue and stop_event
+        #self.dtmf_decoder = dtmfDecoder(self.audio_queue, self.tone_queue, self.stop_event) #With both objects, audio_queue and stop_event
+        
+        self.dtmf_decoder = dtmfDecoder(
+            self.audio_queue,
+            self.tone_queue,
+            self.stop_event,
+            processing_method="goertzel",
+            filter_type=None,
+            calibrated_filter=None,
+        )
+        
         self.tracker = toneTracker(self.tone_queue, self.symbol_queue, self.stop_event)
 
         self.audio_worker = Thread(target=self.recorder.run) #Creates thread objects and specifies which

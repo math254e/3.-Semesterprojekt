@@ -1,4 +1,5 @@
 import numpy as np
+from numbers import Real
 from queue import Empty, Full, Queue
 from threading import Event
 
@@ -10,15 +11,31 @@ class dtmfDecoder:
         self,
         audio_queue: Queue,
         tone_queue: Queue,
-        stop_event: Event,  
+        stop_event: Event, 
+
         sample_rate: int = 48000,
-        silence_rms: float = 0.01
+        silence_rms: float = 0.01,
+        tone_duration: float = 0.02,
+        pause_duration: float = 0.02,
+
+        calibrated_filter: str = None,
+        filter_type: tuple = ("bandpass",(300, 1800)),
+        processing_method: str = "fourier",
+        signal_strength_analysis: tuple = (0.1, 0.35)
+
     ):
         self.audio_queue = audio_queue
         self.tone_queue = tone_queue
         self.stop_event = stop_event
         self.sample_rate = sample_rate
         self.silence_rms = silence_rms
+        self.tone_duration = tone_duration
+        self.pause_duration = pause_duration
+        self.calibrated_filter = calibrated_filter
+        self.filter_type = filter_type
+        self.processing_method = processing_method
+        self.signal_strength_analysis = signal_strength_analysis
+
         self.preveous_block = None
         self.system_calibrated = False
         #is it completely idiotic to put this boolean here?
@@ -26,10 +43,25 @@ class dtmfDecoder:
         self.background_Noise_freq = []
         self.background_Noise_amp = []
 
+        
+
     def run(self):
 
-        if self.system_calibrated == False:
-            self.initiateNoiseCalibration()   
+        if self.calibrated_filter == None:
+            pass
+        elif self.valid_calibration_file(self.calibrated_filter):
+            self.load_calibration_file(self.calibrated_filter)
+        else:
+            self.initiateNoiseCalibration()
+
+        
+
+        if self.signal_strength_analysis == None:
+            pass
+        else:
+            print()
+
+          
 
         while not self.stop_event.is_set():
             try:
@@ -37,9 +69,7 @@ class dtmfDecoder:
             except Empty:
                 continue
 
-            rms = np.sqrt(np.mean(current_block ** 2)) 
-            #looks at current_block which is audio samples and takes an
-            #  audio mean which take negative values into account
+            rms = self.rms(current_block)
 
             #This value is then compared to a threshold for silence
             # and also checks if a DTMF pair within sample is even strong enough
@@ -52,41 +82,166 @@ class dtmfDecoder:
                 blocks = [self.preveous_block, current_block]
                 samples = np.concatenate(blocks)
 
-                
+                if self.processing_method == "fourier":
+                    if self.calibrated_filter and self.system_calibrated:
+                        frequencies, amplitudes = self.removeBackgroundNoise(self.activeFilter(self.processSignal(samples)))
+                    else:
+                        frequencies, amplitudes = self.activeFilter(self.processSignal(samples))
 
-                frequencies, amplitudes = self.removeBackgroundNoise(self.bandPass(self.processSignal(samples)))
-                #frequencies, amplitudes = self.processSignal(samples)
+                    recognized_low, recognized_high = self.decodeSignal((frequencies, amplitudes))
+                    character_data = self.getPossibleCharacters(recognized_high, recognized_low)
+                    
+                elif self.processing_method == "goertzel":
+                    if self.calibrated_filter and self.system_calibrated:
+                        frequencies, amplitudes = self.removeBackgroundNoise(self.activeFilter(self.goertzel(samples)))
+                    else:
+                        frequencies, amplitudes = self.activeFilter(self.goertzel(samples))
 
-                #strongest_indices = np.argsort(amplitudes)[-5:][::-1]
+                    recognized_low, recognized_high = self.decodeSignal((frequencies, amplitudes))
+                    character_data = self.getPossibleCharacters(recognized_high, recognized_low)
+                    
+                elif self.processing_method == "both":
+                    print()
+                else:
+                    raise ValueError("PROCCESSING METHOD REQUIRED NOT SPECIFIED!")
 
-                #print("Top FFT frequencies and amplitudes:")
-                #for i in strongest_indices:
-                    #print(f"  {frequencies[i]:.0f} Hz: {amplitudes[i]:.8f}")
-
-                #print("Strongest amplitude:", np.max(amplitudes))
-                #print("Current cutoff:", np.max(amplitudes) * 0.2)
-
-                recognized_low, recognized_high = self.decodeSignal((frequencies, amplitudes))
-
-                #print("Detected low frequencies:", self.removeDuplicateFrequencies(recognized_low))
-                #print("Detected high frequencies:", self.removeDuplicateFrequencies(recognized_high))
-
-                #for target in (697, 1209):
-                #    i = np.argmin(np.abs(frequencies - target))
-                #    print(f"Near {target} Hz: {amplitudes[i]:.8f}")
-
-                #print("Current cutoff:", np.max(amplitudes) * 0.2)
-                
-                #THIS here will be where tone_queue gets appended, look at audioRecorder and take code
-                character_data = self.getPossibleCharacters(recognized_high, recognized_low)
-
-                #print("Detected Characters:", character_data)
 
                 self._put_tone(character_data or [])
             self.preveous_block = current_block
 
+    def goertzel(self, samples):
+
+        analysis = self.signal_strength_analysis
+        analasys_requirements = isinstance(analysis, (tuple, list)) and len(analysis) == 2 and all(isinstance(value, Real) and not isinstance(value, bool) for value in analysis)
+                
+        if not analasys_requirements:
+            raise ValueError("signal_strength_analysis must contain exactly two numeric values")
+        threshold_low, threshold_high = analysis
+
+        centered = samples - np.mean(samples) #Moves signal down around x-axis
+        energy = np.dot(centered, centered) 
+        # dot product gives the total sum of the square of each measurement (scalar)
+
+        frequencies = np.array(expectedFrequenciesLow + expectedFrequenciesHigh)
+
+        if energy == 0:
+            return frequencies, np.zeros(len(frequencies))
+
+        
+
+        #Just creates array time between each measurement accumulated
+        times = np.arange(len(centered)) / self.sample_rate
+
+        
+
+        #Converts the array into a 7x1 matrix
+        freqMatrix = frequencies[:, None]
+
+        #Matrix multiplication of 7x1 * 1x960 matrix resulting in 7x960 matrix
+        # containing decimal number of how far each sample is relative to frequency
+        # SEE VISUAL in frequency table phases for phases .xlx
+        phases = freqMatrix @ times[None, :]
+
+        #Multiplies 2Pi to each value to get into radians instead of %
+        phases = 2 * np.pi * phases
+
+        #Taking cos gives expected amplitude normalized to 1 being max and -1 being min
+        amplitudesCos = np.cos(phases)
+        amplitudesSin = np.sin(phases)
+
+        #Makes centered into 7x1 matrix for multiplication
+        centeredMatrix = centered[:, None]
+
+        #Doing matrix multiplication of a 7x960 * 960x1 = 7x1 matrix containing
+        # the result is a matrix containing signal ratio relative to audio sample
+        # for each frequency for both sin and cos version since they both matter
+        in_phase = amplitudesCos @ centeredMatrix
+        shift_By_90 = amplitudesSin @ centeredMatrix
+
+        #Squares both the matrices (multiplies every value by itself) 
+        # and adds them together times 2 and divides it all by a fixed number
+        # This fixed number is the square of the samples normalized around x-axis
+        # which means we get a ratio between signal and audio for each frequency
+        # so result is a 7x1 matrix
+        energy_fractions = (
+            2 * (in_phase**2 + shift_By_90**2) / (len(centered) * energy)
+        )
+
+        #The 7x1 matrix containing signal to audio ratios gets split into the 
+        # frequencies belonging to low and high and the largest values for each
+        #  is selected
+        split = len(expectedFrequenciesLow)
+        low = np.max(energy_fractions[:split])
+        high = np.max(energy_fractions[split:])
+
+        # We now have a way of evaluating signal to noise
+
+        amplitudes = np.sqrt(energy_fractions.ravel())
+
+        if low >= threshold_low and high > threshold_low and low + high > threshold_high:
+            return frequencies, amplitudes
+        else:
+            return frequencies, np.zeros(len(frequencies))
+
+        
+
+    def rms(self, block):
+        #root mean square
+        #looks at current_block which is audio samples and takes an
+        #  audio mean which take negative values into account
+        return np.sqrt(np.mean(block ** 2)) 
+
+    def activeFilter(self, processed_samples):
+        if self.filter_type == None:
+            frequencies, amplitudes = processed_samples
+            return frequencies, amplitudes
+        elif self.filter_type[0] == "band_pass":
+            self.bandPass(self.processSignal(processed_samples))
+        elif self.filter_type[0] == "low_pass":
+            self.lowPass(self.processSignal(processed_samples))
+        elif self.filter_type[0] == "high_pass":
+            self.high(self.processSignal(processed_samples))
+
+    def lowPass(self, processed_samples):
+        high_threshold = self.filter_type[1]
+        frequencies, amplitudes = processed_samples
+
+        for i in range(len(frequencies)):
+            if frequencies[i] > high_threshold:
+                amplitudes[i] = 0
+
+        return frequencies, amplitudes
+
+    def highPass(self, processed_samples):
+        low_threshold = self.filter_type[1]
+        frequencies, amplitudes = processed_samples
+
+        for i in range(len(frequencies)):
+            if frequencies < low_threshold:
+                amplitudes[i] = 0
+
+        return frequencies, amplitudes
+
+    def bandPass(self, processed_samples):
+            bandpass_low, bandpass_high = self.filter_type[1]
+    
+            frequencies, amplitudes = processed_samples
+            
+            for i in range(len(frequencies)):
+                if frequencies[i] < bandpass_low or frequencies[i] > bandpass_high:
+                    amplitudes[i] = 0
+            
+            return frequencies, amplitudes
 
     def containsDTMFPair(self, samples):
+
+        analysis = self.signal_strength_analysis
+        analasys_requirements = isinstance(analysis, (tuple, list)) and len(analysis) == 2 and all(isinstance(value, Real) and not isinstance(value, bool) for value in analysis)
+                
+        if not analasys_requirements:
+            raise ValueError("signal_strength_analysis must contain exactly two numeric values")
+        threshold_low, threshold_high = analysis
+
         centered = samples - np.mean(samples) #Moves signal down around x-axis
         energy = np.dot(centered, centered) 
         # dot product gives the total sum of the square of each measurement (scalar)
@@ -141,10 +296,10 @@ class dtmfDecoder:
         low = np.max(energy_fractions[:split])
         high = np.max(energy_fractions[split:])
 
-        # We know have a way of evaluating signal to noise
+        # We now have a way of evaluating signal to noise
 
         # Random thresholds that signal has to be over
-        if low >= 0.10 and high > 0.10 and low + high > 0.35:
+        if low >= threshold_low and high > threshold_low and low + high > threshold_high:
             return True
         else:
             return False
@@ -219,18 +374,6 @@ class dtmfDecoder:
                 if self.background_Noise_freq[j] == frequencies[i]:
                     amplitudes[i] -= self.background_Noise_amp[j]
 
-        return frequencies, amplitudes
-
-    def bandPass(self, processedSamples):
-        bandpass_low = 300
-        bandpass_high = 1800
-
-        frequencies, amplitudes = processedSamples
-        
-        for i in range(len(frequencies)):
-            if frequencies[i] < bandpass_low or frequencies[i] > bandpass_high:
-                amplitudes[i] = 0
-        
         return frequencies, amplitudes
 
     def processSignal(self, samples):
