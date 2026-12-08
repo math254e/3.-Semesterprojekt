@@ -90,7 +90,17 @@
       const form = new FormData();
       form.append('image', image);
       const response = await fetch('/api/vision/analyze', { method: 'POST', body: form });
-      const data: { status?: string; obstacles?: unknown; direction?: unknown; detail?: unknown } | null = await response.json().catch(() => null);
+      const data: {
+        status?: string;
+        obstacles?: unknown;
+        direction?: unknown;
+        detail?: unknown;
+        start?: Point;
+        end?: Point;
+      } | null = await response.json().catch(() => null);
+
+      
+
       if (response.status === 404 || data?.status === 'vision_unavailable') throw new Error('Image analysis is not available yet.');
       if (!response.ok) throw new Error(typeof data?.detail === 'string' ? data.detail : 'Could not analyze the image.');
       if ((data?.status !== 'detected' && data?.status !== 'test_data') || !Array.isArray(data.obstacles)) throw new Error('The image analysis returned an invalid result.');
@@ -98,19 +108,25 @@
         throw new Error('The image analysis returned an invalid direction.');
       }
 
+      const nextStart = data.start ?? start.point;
+      const nextGoal = data.end ?? goal.point;
+
       const points: Point[] = [];
+
+
       for (const point of data.obstacles) {
         if (!Array.isArray(point) || point.length !== 2 || !point.every(Number.isInteger) || point[0] < 0 || point[0] > 2 || point[1] < 0 || point[1] > 4) {
           throw new Error('The image analysis returned an invalid obstacle position.');
         }
-        if ([start.point, goal.point].some(([x, y]) => x === point[0] && y === point[1])) {
+        if ([nextStart, nextGoal].some(([x, y]) => x === point[0] && y === point[1])) {
           throw new Error('An obstacle overlaps the start or destination. Move the marker and upload the image again.');
         }
         if (!points.some(([x, y]) => x === point[0] && y === point[1])) points.push([point[0], point[1]]);
       }
       if (revision !== requestRevision) throw new Error('The grid changed during analysis. Upload the image again.');
       markers = [
-        ...markers.filter((marker) => marker.kind !== 'obstacle'),
+        { ...start, point: nextStart },
+        { ...goal, point: nextGoal },
         ...points.map((point) => ({ id: `obstacle-${nextId++}`, kind: 'obstacle' as const, point }))
       ];
       if (typeof data.direction === 'number') {
