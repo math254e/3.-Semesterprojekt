@@ -35,20 +35,14 @@ class Route(BaseModel):
 @app.post("/vision/analyze")
 async def analyze_image(image: UploadFile):
     image_bytes = await image.read()
-    vision.find_obsticals(True)
 
     if not image_bytes:
         raise HTTPException(status_code=400, detail="Image is empty")
 
-    # Replace this fixed example with the vision result when it is available.
-
-    """ return {
-        "status": "test_data",
-        "filename": image.filename,
-        "size_bytes": len(image_bytes),
-        "obstacles": [[1, 2], [2, 3], [1,1]],
-        "direction": 15,
-    } """
+    try:
+        vision.find_obsticals(True, image_bytes=image_bytes)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
     return {
         "status": "detected",

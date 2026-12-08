@@ -83,7 +83,7 @@ class Vision:
         return rect
 
 
-    def find_obsticals(self, robotandend = False, grid_size = [3,5]):
+    def find_obsticals(self, robotandend=False, grid_size=[3, 5], image_bytes=None):
         self.grid_size = grid_size
         self.cols, self.rows = self.grid_size
         
@@ -94,7 +94,13 @@ class Vision:
         
 
         # load in the image
-        img =  cv.imread(self.input_path)
+        if image_bytes is None:
+            img = cv.imread(self.input_path)
+        else:
+            img = cv.imdecode(np.frombuffer(image_bytes, dtype=np.uint8), cv.IMREAD_COLOR)
+        if img is None:
+            raise ValueError("Could not decode image")
+
         gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)
 
 
@@ -104,8 +110,7 @@ class Vision:
 
         # checks if there were found any qr codes if not then stop
         if not detected_qrs:
-            print("No QR codes detected in the image.")
-            return
+            raise ValueError("No QR codes detected in the image")
 
         # how many qr codes found
         print(f"Detected {len(detected_qrs)} QR codes.")
@@ -160,8 +165,7 @@ class Vision:
 
 
         if len(Cornors) != 4: 
-            print(f"Error: Expected exactly 4 corners, but found {len(Cornors)}.")
-            return
+            raise ValueError(f"Expected exactly 4 grid corners, found {len(Cornors)}")
 
         pts = np.array(Cornors)
         grid_center_x = np.mean(pts[:,0])
@@ -183,8 +187,7 @@ class Vision:
 
         # checks if the corners found are 4 different corners
         if None in [tl, tr, br, bl]:
-            print("Error: Could not geometrically sort the corners around the grid center.")
-            return
+            raise ValueError("Could not geometrically sort the grid corners")
 
 
         # find the correct gird
@@ -214,18 +217,16 @@ class Vision:
         print(f"\n--- found obstacles at {self.obstacles_in_grid}.")
 
         if robotandend: # if the robot and the end point has to be found
-            if endCords is not None:
-                self.end = self.find_in_grid(endCords[0], endCords[1])
-                print(f"end at {self.end}")
-            else:
-                print("Error: Robot/end mode requested, but no end QR code was found.")
+            if endCords is None:
+                raise ValueError("No end QR code found in the image")
+            self.end = self.find_in_grid(endCords[0], endCords[1])
+            print(f"end at {self.end}")
 
-            if robotCords and robotCorners is not None:
-                self.robot = self.find_in_grid(robotCords[0], robotCords[1])
-                self.robotRot = self.find_rotation_in_grid(robotCorners, robotOrientation)
-                print(f"robot at {self.robot}, rotation relative to grid: {self.robotRot} rad")
-            else:
-                print("Error: Robot/end mode requested, but no robot QR code was found.")
+            if robotCords is None or robotCorners is None:
+                raise ValueError("No robot QR code found in the image")
+            self.robot = self.find_in_grid(robotCords[0], robotCords[1])
+            self.robotRot = self.find_rotation_in_grid(robotCorners, robotOrientation)
+            print(f"robot at {self.robot}, rotation relative to grid: {self.robotRot} rad")
 
         return self.cols, self.rows, self.obstacles_in_grid
     
