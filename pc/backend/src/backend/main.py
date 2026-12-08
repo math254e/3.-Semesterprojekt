@@ -13,6 +13,8 @@ from .vision.vision import Vision
 """ app = FastAPI()
 lock = Lock()
 
+vision = Vision()
+
 state = {"status": "idle", "error": None}
 
 
@@ -33,18 +35,29 @@ class Route(BaseModel):
 @app.post("/vision/analyze")
 async def analyze_image(image: UploadFile):
     image_bytes = await image.read()
+    vision.find_obsticals(True)
 
     if not image_bytes:
         raise HTTPException(status_code=400, detail="Image is empty")
 
     # Replace this fixed example with the vision result when it is available.
 
+    #return {
+    #    "status": "test_data",
+    #    "filename": image.filename,
+    #    "size_bytes": len(image_bytes),
+    #    "obstacles": [(1, 2), (2, 3)],
+    #    "direction": 15,
+    #}
+
     return {
-        "status": "test_data",
-        "filename": image.filename,
-        "size_bytes": len(image_bytes),
-        "obstacles": [(1, 2), (2, 3)],
-        "direction": 15,
+        "status": "from_image",
+        #"filename": image.filename,
+        #"size_bytes": len(image_bytes),
+        "obstacles": vision.get_obstacles,
+        "direction": vision.get_robot_rot,
+        "start":     vision.get_robot,
+        "end":       vision.get_end,
     }
 
 @app.post("/plan")
@@ -94,12 +107,19 @@ def start(route: Route):
 @app.get("/status")
 def status():
     with lock:
-        return state.copy()
- """
+        return state.copy() """
+ 
 
 def main():
-    Vision.find_obsticals()
-
+    vision = Vision()
+    
+    vision.find_obsticals(True)
+    x, y = vision.get_grid_size()
+    start = vision.get_robot()
+    end = vision.get_end()
+    obs = vision.get_obstacles()
+    path = GridPath(x-1,y-1, start, end, obs)
+    print(path.getPath())
     #import uvicorn
 
     #uvicorn.run(app, host="127.0.0.1", port=8000)

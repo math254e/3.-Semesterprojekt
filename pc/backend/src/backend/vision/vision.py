@@ -5,20 +5,22 @@ from pyzbar.pyzbar import decode
 
 
 class Vision:
-    def __init__(self, grid_size = [3,5]):
+    def __init__(self, path_to_input = None):
         # Initialize the QR detector
         self.detector = cv.QRCodeDetector()
          
         # Initialize some values
         self.px_per_square = 120
         self.decimalCount = 1 # just how many didgits after the dot
-        self.grid_size = grid_size
-        self.cols, self.rows = self.grid_size
         
-
-        class_dir = os.path.dirname(os.path.abspath(__file__))
-        # Builds the full path (e.g., .../utils/assets/logo.png)
-        self.input_path = os.path.join(class_dir, "inputs", "input.jpg")
+        
+        # checks if there is a given path to the input image else use one in 
+        if path_to_input:
+            self.input_path = path_to_input
+        else:
+            class_dir = os.path.dirname(os.path.abspath(__file__))
+            # Builds the full path (e.g., .../utils/assets/logo.png)
+            self.input_path = os.path.join(class_dir, "inputs", "input1.jpg")
 
     def find_in_grid(self, x, y):
         """calculastes which of the qrid squares the object fits best into"""
@@ -41,7 +43,7 @@ class Vision:
                     min_dist = dist
                     best_col, best_row = c, r
 
-        return (best_col, best_row)
+        return [best_col, best_row]
 
     def find_rotation_in_grid(self, qr_corners, orientation):
         """Calculates full 0 to 2π rotation (in radians) of the QR code relative to the grid."""
@@ -54,16 +56,16 @@ class Vision:
 
         # Coarse 90° (π/2) rotation reported by pyzbar's QR finder patterns
         orientation_offsets = {
-            "UP": 0.0,
-            "RIGHT": np.pi / 2,
-            "DOWN": np.pi,
-            "LEFT": 3 * np.pi / 2,
+            "RIGHT":    0.0,
+            "UP":       np.pi / 2,
+            "LEFT":     np.pi,
+            "DOWN":     3 * np.pi / 2,
         }
         base_angle = orientation_offsets.get(orientation, 0.0)
 
-        # 0.0 = up (-y)
+        # 0.0 = up (y)
         # 1.6 = right (x)
-        # 3.1 = down (y)
+        # 3.1 = down (-y)
         # 4.7 = left (-x)
 
         return round((base_angle + fine_angle) % (2 * np.pi), self.decimalCount)
@@ -81,7 +83,10 @@ class Vision:
         return rect
 
 
-    def find_obsticals(self, robotandend = False):
+    def find_obsticals(self, robotandend = False, grid_size = [3,5]):
+        self.grid_size = grid_size
+        self.cols, self.rows = self.grid_size
+        
         print(f"grid size: {self.grid_size}.")
         if robotandend:
             print("have to find robot and end")
@@ -188,10 +193,10 @@ class Vision:
         map_width = self.cols * self.px_per_square
         map_height = self.rows * self.px_per_square
         dst_pts = np.array([
-            [0,0],                   # Top-Left Frame Map
-            [map_width, 0],           # Top-Right Frame Map
-            [map_width, map_height],    # Bottom-Right Frame Map
-            [0, map_height]            # Bottom-Left Frame Map
+            [0, map_height],                   # Top-Left Frame Map
+            [map_width, map_height],           # Top-Right Frame Map
+            [map_width, 0],    # Bottom-Right Frame Map
+            [0, 0]            # Bottom-Left Frame Map
         ], dtype=np.float32)
 
         self.M = cv.getPerspectiveTransform(src_pts, dst_pts)
@@ -234,12 +239,9 @@ class Vision:
         return self.robot
 
     def get_robot_rot(self):
-        self.robotRot
+        return int(self.robotRot * 10**(self.decimalCount))
 
     def get_end(self):
         return self.end
 
-
-test = Vision()
-test.find_obsticals(True)
     
