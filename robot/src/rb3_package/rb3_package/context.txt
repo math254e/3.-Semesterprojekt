@@ -29,3 +29,10 @@ use heading payload to implement into movement.
 
 fix directional arrow in webside
 
+____________________
+cd ~/project/3.-Semesterprojekt/robot
+source /opt/ros/jazzy/setup.bash
+source ~/turtlebot3_ws/install/setup.bash
+colcon build --packages-select rb3_package
+source install/setup.bash
+ros2 launch rb3_package robot.launch.py usb_port:=/dev/ttyACM1

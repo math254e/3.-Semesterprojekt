@@ -7,10 +7,13 @@ from pydantic import BaseModel, Field
 from .pathPlanning.pathGeneration import GridPath
 from .protocol.encoder import ProtocolEncoder
 from .audio.dtmf_generator import DTMFGenerator
+from .vision.vision import Vision
 
 
 app = FastAPI()
 lock = Lock()
+
+vision = Vision()
 
 state = {"status": "idle", "error": None}
 
@@ -36,14 +39,19 @@ async def analyze_image(image: UploadFile):
     if not image_bytes:
         raise HTTPException(status_code=400, detail="Image is empty")
 
-    # Replace this fixed example with the vision result when it is available.
+    try:
+        vision.find_obsticals(True, image_bytes=image_bytes)
+    except ValueError as error:
+        raise HTTPException(status_code=400, detail=str(error)) from error
 
     return {
-        "status": "test_data",
+        "status": "detected",
         "filename": image.filename,
         "size_bytes": len(image_bytes),
-        "obstacles": [(1, 2), (2, 3)],
-        "direction": 15,
+        "obstacles": vision.get_obstacles(),
+        "direction": vision.get_robot_rot(),
+        "start":     vision.get_robot(),
+        "end":       vision.get_end(),
     }
 
 @app.post("/plan")
@@ -94,7 +102,7 @@ def start(route: Route):
 def status():
     with lock:
         return state.copy()
-
+ 
 
 def main():
     import uvicorn
