@@ -193,10 +193,10 @@ class Vision:
         map_width = self.cols * self.px_per_square
         map_height = self.rows * self.px_per_square
         dst_pts = np.array([
-            [0, map_height],                   # Top-Left Frame Map
-            [map_width, map_height],           # Top-Right Frame Map
-            [map_width, 0],    # Bottom-Right Frame Map
-            [0, 0]            # Bottom-Left Frame Map
+            [0, map_height],            # Top-Left Frame Map
+            [map_width, map_height],    # Top-Right Frame Map
+            [map_width, 0],             # Bottom-Right Frame Map
+            [0, 0]                      # Bottom-Left Frame Map
         ], dtype=np.float32)
 
         self.M = cv.getPerspectiveTransform(src_pts, dst_pts)

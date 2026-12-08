@@ -1,16 +1,16 @@
-""" from threading import Lock, Thread
+from threading import Lock, Thread
 from typing import Literal
 
 from fastapi import FastAPI, HTTPException, UploadFile
-from pydantic import BaseModel, Field """
+from pydantic import BaseModel, Field
 
 from .pathPlanning.pathGeneration import GridPath
-#from .protocol.encoder import ProtocolEncoder
-#from .audio.dtmf_generator import DTMFGenerator
+from .protocol.encoder import ProtocolEncoder
+from .audio.dtmf_generator import DTMFGenerator
 from .vision.vision import Vision
 
 
-""" app = FastAPI()
+app = FastAPI()
 lock = Lock()
 
 vision = Vision()
@@ -42,22 +42,22 @@ async def analyze_image(image: UploadFile):
 
     # Replace this fixed example with the vision result when it is available.
 
-    #return {
-    #    "status": "test_data",
-    #    "filename": image.filename,
-    #    "size_bytes": len(image_bytes),
-    #    "obstacles": [(1, 2), (2, 3)],
-    #    "direction": 15,
-    #}
+    """ return {
+        "status": "test_data",
+        "filename": image.filename,
+        "size_bytes": len(image_bytes),
+        "obstacles": [[1, 2], [2, 3], [1,1]],
+        "direction": 15,
+    } """
 
     return {
-        "status": "from_image",
-        #"filename": image.filename,
-        #"size_bytes": len(image_bytes),
-        "obstacles": vision.get_obstacles,
-        "direction": vision.get_robot_rot,
-        "start":     vision.get_robot,
-        "end":       vision.get_end,
+        "status": "detected",
+        "filename": image.filename,
+        "size_bytes": len(image_bytes),
+        "obstacles": vision.get_obstacles(),
+        "direction": vision.get_robot_rot(),
+        "start":     vision.get_robot(),
+        "end":       vision.get_end(),
     }
 
 @app.post("/plan")
@@ -107,19 +107,10 @@ def start(route: Route):
 @app.get("/status")
 def status():
     with lock:
-        return state.copy() """
+        return state.copy()
  
 
 def main():
-    vision = Vision()
-    
-    vision.find_obsticals(True)
-    x, y = vision.get_grid_size()
-    start = vision.get_robot()
-    end = vision.get_end()
-    obs = vision.get_obstacles()
-    path = GridPath(x-1,y-1, start, end, obs)
-    print(path.getPath())
-    #import uvicorn
+    import uvicorn
 
-    #uvicorn.run(app, host="127.0.0.1", port=8000)
+    uvicorn.run(app, host="127.0.0.1", port=8000)
