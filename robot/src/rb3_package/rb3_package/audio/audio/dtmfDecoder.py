@@ -178,12 +178,12 @@ class dtmfDecoder:
 
         amplitudes = np.sqrt(energy_fractions.ravel())
 
-        if low >= threshold_low and high > threshold_low and low + high > threshold_high:
-            return frequencies, amplitudes
-        else:
-            return frequencies, np.zeros(len(frequencies))
+        #if low >= threshold_low and high > threshold_low and low + high > threshold_high:
+        #    return frequencies, amplitudes
+        #else:
+        #    return frequencies, np.zeros(len(frequencies))
 
-        
+        return frequencies, amplitudes
 
     def rms(self, block):
         #root mean square
