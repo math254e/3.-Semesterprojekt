@@ -1,5 +1,6 @@
 import math
 from fractions import Fraction
+
 class GridPath:
     def __init__(self,x,y,start,end,obs = None,factr=1): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
         self.factor = factr
@@ -169,49 +170,6 @@ class GridPath:
             for j in range(len(path[i])):
                 path[i][j] = path[i][j]*self.factor
         return path
-
-                
-
-
-# Test Cases
-#t1 = GridPath(4,5,[2,5],[2,0],[[3,0],[1,2],[2,2],[4,2],[0,3],[2,4],[3,4]],1) # Basic test
-#t1.printMat(t1.getPath())
-#t2 = GridPath(100, 125, [50, 125], [50, 0],[[75, 0], [25, 50], [50, 50], [100, 50], [0, 75], [50, 100], [75, 100]], 25) # with factor=25
-#t2.printMat(t2.getPath())
-#t3 = GridPath(4,5,[2,5],[2,0],[[3,0],[1,2],[2,2],[4,2],[0,3],[2,4],[3,4],[3,2]],1) # No path
-#t3.printMat(t3.getPath())
-#t4 = GridPath(4,5,[2,5],[2,0]) # No obstacles
-#t4.printMat(t4.getPath())
-#t5 = GridPath(5,6,[2,6],[2,0],[[3,0],[1,2],[2,2],[4,2],[0,3],[2,4],[3,4],[3,2]],1) # Expand grid area
-#t5.printMat(t5.getPath())
-#t6 = GridPath(4,5,[2,5],[2,0],[[1,0],[2,1],[3,1],[3,2],[1,3],[2,4],[3,4],[4,4]],1) # Path requires going backwards
-#t6.printMat(t6.getPath())
-#t7 = GridPath(3,3,[2,2],[2,2],[[1,0]],1) # Start = end
-#t7.printMat(t7.getPath())
-
-# g 0 0
-# 1 1 0
-# 0 0 0
-# 0 1 1
-# 0 0 s
-#test1 = GridPath(2,4, [2,0], [0,4],[[1,1],[2,1],[0,3],[1,3]])
-#test1.printMat(test1.getPath())
-
-# g 1 s
-# 0 1 0
-# 0 1 0
-# 0 1 0
-# 0 0 0
-#test2 = GridPath(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]])
-#test2.printMat(test2.getPath())
-
-# 0 0 0
-# 0 1 g
-# 0 1 0
-# 0 1 0
-# 0 s 0
-#test3 = GridPath(2,4, [1,0], [2,3],[[1,3],[1,2],[1,1]])
-#test3.printMat(test3.getPath())
 
 
 # USE THIS CLASS IDEALLY
@@ -404,14 +362,6 @@ class Deg45Path:
             for j in range(len(path[i])):
                 path[i][j] = path[i][j]*self.factor
         return path
-
-# g 1 s
-# 0 1 0
-# 0 1 0
-# 0 1 0
-# 0 0 0
-#test21 = Deg45Path(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]],1,True)
-#test21.printMat(test21.getPath())
 
 
 class DegTurnPath2:
@@ -619,27 +569,3 @@ class DegTurnPath2:
             for j in range(len(path[i])):
                 path[i][j] = path[i][j]*self.factor
         return path
-
-# 0 1 s
-# 0 1 0
-# 0 0 0
-# 0 0 0
-# g 0 0
-#test41 = DegTurnPath2(2,4, [2,4], [0,0],[[1,4],[1,3]],1,True)
-#test41.printMat(test41.getPath())
-
-# g 0 1 s
-# 0 0 1 0
-# 0 0 1 0
-# 0 0 1 0
-# 0 0 0 0
-#test42 = DegTurnPath2(3,4, [3,4], [0,4],[[2,4],[2,3],[2,2],[2,1]],1,True)
-#test42.printMat(test42.getPath())
-
-# 0 1 s
-# 0 0 0
-# 0 0 0
-# 0 0 0
-# g 0 0
-#test43 = DegTurnPath2(2,4, [2,4], [0,0],[[1,4]],1,True)
-#test43.printMat(test43.getPath())
