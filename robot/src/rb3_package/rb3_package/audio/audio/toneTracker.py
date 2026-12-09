@@ -11,7 +11,7 @@ class toneTracker:
         tone_queue: Queue,
         character_queue: Queue,
         stop_event: Event,
-        mode: str = "legacy",
+        mode: str = "timed",
     ):
         if mode not in ("legacy", "timed"):
             raise ValueError(f"Unknown tone tracking mode: {mode}")

@@ -15,8 +15,8 @@ class dtmfDecoder:
 
         sample_rate: int = 48000,
         silence_rms: float = 0.002,
-        tone_duration: float = 0.02,
-        pause_duration: float = 0.02,
+        #tone_duration: float = 0.04,
+        #pause_duration: float = 0.04,
 
         calibrated_filter: str = None,
         filter_type: tuple = ("bandpass",(300, 1800)),
@@ -29,8 +29,8 @@ class dtmfDecoder:
         self.stop_event = stop_event
         self.sample_rate = sample_rate
         self.silence_rms = silence_rms
-        self.tone_duration = tone_duration
-        self.pause_duration = pause_duration
+        #self.tone_duration = tone_duration
+        #self.pause_duration = pause_duration
         self.calibrated_filter = calibrated_filter
         self.filter_type = filter_type
         self.processing_method = processing_method

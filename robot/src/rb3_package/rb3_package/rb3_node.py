@@ -51,25 +51,6 @@ class RobotNode(Node):
         self.decoder = ProtocolDecoder()
         self.movement = movement(self, self.route_queue)
 
-        #for testing
-        #self.route_queue.put(("direction", 31.4)) #47.124
-
-        #self.route_queue.put(("waypoint", (2, 0)))
-        #self.route_queue.put(("waypoint", (2, 1)))
-        #self.route_queue.put(("waypoint", (1, 1)))
-        #self.route_queue.put(("waypoint", (0, 1)))
-        #self.route_queue.put(("waypoint", (0, 0)))
-        #self.route_queue.put(("waypoint", (0, 1)))
-        #self.route_queue.put(("waypoint", (1, 1)))
-        #self.route_queue.put(("waypoint", (2, 1)))
-        #self.route_queue.put(("waypoint", (2, 0)))
-        #self.route_queue.put(("waypoint", (0.0001, 0)))
-        
-        #self.route_queue.put(("end", None))
-        
-        #self.signal_worker = Thread(target=self.signal_processor.signal_worker, args=(self.symbol_queue,))
-        #self.signal_worker.start()
-
         self.decoder_worker = Thread(target=self.decoder.decoder_worker, args=(self.symbol_queue, self.route_queue))
         self.decoder_worker.start()
 
