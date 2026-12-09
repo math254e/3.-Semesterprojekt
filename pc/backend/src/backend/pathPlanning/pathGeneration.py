@@ -1,6 +1,7 @@
 import math
 from fractions import Fraction
 
+# COMPASS PATH (4 DIRECTIONS)
 class GridPath:
     def __init__(self,x,y,start,end,obs = None,factr=1): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
         self.factor = factr
@@ -172,7 +173,7 @@ class GridPath:
         return path
 
 
-# USE THIS CLASS IDEALLY
+# DIAGONAL PATH (8 DIRECTIONS)
 class Deg45Path:
     def __init__(self,x,y,start,end,obs = None,factr=1,cornerCut=False): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size, corcnerCut = enable diagonal movement
         self.factor = factr
@@ -364,6 +365,7 @@ class Deg45Path:
         return path
 
 
+# EUCLIDEAN PATH (N DIRECTIONS)
 class DegTurnPath2:
     def __init__(self,x,y,start,end,obs = None,factr=1,cornerCut=False,inter = 0,clc = 0.5): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size, cornerCut = enable diagonal movement, inter = steps in collision detection, clc = clearance
         self.factor = factr
