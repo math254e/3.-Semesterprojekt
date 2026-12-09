@@ -107,12 +107,12 @@ class movement:
                 if commandType =='forward':
                     if value > 0:
                         self.linearVelocity = self.linearSpeed
-                        #self.correctDrift()
+                        self.correctDrift()
                         
                     elif value < 0:
                         #For self alaigning when drifting while driving straight
                         self.linearVelocity = -self.linearSpeed
-                        #self.correctDrift()
+                        self.correctDrift()
                         
                 elif commandType == 'turn':
                     self.linearVelocity = 0.0
