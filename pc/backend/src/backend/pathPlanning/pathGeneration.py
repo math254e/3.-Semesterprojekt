@@ -716,9 +716,7 @@ class DegTurnPath2:
             print("No path found")
         else:
             self.path = self.reconstructPath()
-            self.path = self.shortenPath(self.path)
-            #self.printMat(self.grid)
-            #self.printMat(self.path)
+            #self.path = self.shortenPath(self.path)
             self.path = self.eucPath(self.path,inter,clc)
             print("Path found")
         
@@ -759,14 +757,19 @@ class DegTurnPath2:
         newPath.append(pathPoint) # Add end point
         return newPath
 
-    def eucPath(self,path,inter=0,clc=0.5): # Combines linear and diagonal movement
+    def eucPath(self,path,inter=0,clc=0.5): # Combines linear and diagonal movement #TODO: make this work properly
         newPath = []
+        nextIdx = 0
         for i in range(len(path)):
-            for j in reversed(range(len(path)-i-1)):# Compare to each subsequent point (starting with the last one)
-                if not (self.checkPathCollision(path[i],path[j],inter,clc)): # Check if semi diagonal movement is possible
-                    newPath.append(path[i])
-                    break
-        newPath.append(path[-1]) # Add end point
+            if nextIdx <= i:
+                newPath.append(path[i])
+                nextIdx = i+1
+                for j in reversed(range(i+1,len(path))):# Compare to each subsequent point (starting with the last one)
+                    if not (self.checkPathCollision(path[i],path[j],inter,clc)): # Check if semi diagonal movement is possible
+                        #newPath.append(path[i])
+                        nextIdx = j
+                        break
+        #newPath.append(path[-1]) # Add end point
         return newPath
 
     def sign(self,val):
@@ -792,7 +795,7 @@ class DegTurnPath2:
         for cx,cy in stepList:
             for gx,gy in self.obstacles: # Compare each point to each obstacle
                 curDist = math.hypot(gx-cx,gy-cy)
-                print(curDist<=clearance)
+                #print(curDist<=clearance)
                 if curDist <= clearance:
                     #print("collision detected")
                     return True
@@ -828,11 +831,14 @@ class DegTurnPath2:
         for x,y in enumerate(mat):
             print(f"{x} ; {y}")
 
-    def diagDist(self,a,b): # Diagonal diastance (in units of path cost)
+    def diagDist(self,a,b): # Diagonal diastance (in units of path cost) #TODO: remove
         m = math
         dx = abs(a-self.endPoint[0])
         dy = abs(b-self.endPoint[1])
         return ((dx + dy)*self.factor + (m.sqrt(self.factor)-2*self.factor) * min(dx,dy)) # Estimated cost from position to end point
+
+    def eucDis(self,a,b): # Euclidean diastance (in units of path cost)
+        return (math.sqrt(math.pow(a-self.endPoint[0],2) + math.pow(b-self.endPoint[1],2))) # Estimated cost from position to end point
 
     def isAny(self,mat,val,inverse = False):
         for i in range(len(mat)): # create x line
@@ -864,7 +870,7 @@ class DegTurnPath2:
         parent = self.makeGrid(None)
 
         g[self.startPoint[1]][self.startPoint[0]] = 0 # Set cost from start to start
-        f[self.startPoint[1]][self.startPoint[0]] = self.diagDist(self.startPoint[0],self.startPoint[1]) # Set estimated total path length
+        f[self.startPoint[1]][self.startPoint[0]] = self.eucDis(self.startPoint[0],self.startPoint[1]) # Set estimated total path length
         openSpot[self.startPoint[1]][self.startPoint[0]] = 1 # Define start node as open
 
         while (self.isAny(openSpot,0,True)): #any(any(row) for row in openSpot):
@@ -907,7 +913,7 @@ class DegTurnPath2:
                 tentative = g[cy][cx] + self.factor
                 if tentative < g[nyI][nxI]:
                     g[nyI][nxI] = tentative
-                    f[nyI][nxI] = tentative + self.diagDist(nxI,nyI)
+                    f[nyI][nxI] = tentative + self.eucDis(nxI,nyI)
                     parent[nyI][nxI] = [cx,cy]
                     openSpot[nyI][nxI] = 1
         
@@ -928,13 +934,21 @@ class DegTurnPath2:
 # 0 0 0
 # 0 0 0
 # g 0 0
-#test41 = DegTurnPath2(2,4, [2,4], [0,0],[[1,4],[1,3]],1,True)
-#test41.printMat(test41.getPath())
+test41 = DegTurnPath2(2,4, [2,4], [0,0],[[1,4],[1,3]],1,True)
+test41.printMat(test41.getPath())
 
 # g 0 1 s
 # 0 0 1 0
 # 0 0 1 0
 # 0 0 1 0
 # 0 0 0 0
-#test42 = DegTurnPath2(3,4, [3,4], [0,4],[[2,4],[2,3],[2,2],[2,1]],1,True)
-#test42.printMat(test42.getPath())
+test42 = DegTurnPath2(3,4, [3,4], [0,4],[[2,4],[2,3],[2,2],[2,1]],1,True)
+test42.printMat(test42.getPath())
+
+# 0 1 s
+# 0 0 0
+# 0 0 0
+# 0 0 0
+# g 0 0
+test43 = DegTurnPath2(2,4, [2,4], [0,0],[[1,4]],1,True)
+test43.printMat(test41.getPath())
