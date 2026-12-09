@@ -44,7 +44,7 @@ class RobotNode(Node):
 
 
         
-        self.tracker = toneTracker(self.tone_queue, self.symbol_queue, self.stop_event, mode="timed")
+        self.tracker = toneTracker(self.tone_queue, self.symbol_queue, self.stop_event, mode="character_correction")
 
         self.audio_worker = Thread(target=self.recorder.run) #Creates thread objects and specifies which
         self.dtmf_decoder_worker = Thread(target=self.dtmf_decoder.run) #objects and what methods these threds should run

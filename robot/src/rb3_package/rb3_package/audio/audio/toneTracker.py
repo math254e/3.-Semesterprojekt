@@ -11,9 +11,14 @@ class toneTracker:
         tone_queue: Queue,
         character_queue: Queue,
         stop_event: Event,
-        mode: str = "timed",
+        mode: str = "character_correction", 
+        #Character_correction enables character_correction
+        # candidate_character just disables it and anything 
+        # else returns error
+
+        # Perhaps still add legacy mode?
     ):
-        if mode not in ("legacy", "timed"):
+        if mode not in ("character_correction", "candidate_character"):
             raise ValueError(f"Unknown tone tracking mode: {mode}")
         self.mode = mode
         self.timed_recoveries = 0
@@ -61,10 +66,13 @@ class toneTracker:
         active_start = candidate_start = -1
         last_confirmed_start = None
         packet_open = False
-        pending_digit = None
+        pending_digit = None 
+        uncertain_characters_appended = 1
+        symbols_emitted_count = 0
+        max_uncertain_in_checksum = False
 
         def emit_confirmed(character, start):
-            nonlocal last_confirmed_start, packet_open, pending_digit
+            nonlocal max_uncertain_in_checksum, symbols_emitted_count, uncertain_characters_appended, last_confirmed_start, packet_open, pending_digit
             #we only use pending_digit under the conditions
             #  enough time has passed and that it is not a starting symbol
             if (
@@ -72,14 +80,37 @@ class toneTracker:
                 and character != "*"
                 and abs(start - last_confirmed_start - 2 * symbol_interval_blocks) <= 1
                 #spacing has to be above 7 blocks
-            ):
-                self.emitCharacter(pending_digit)
+            ):  #or statement if no. of ? exceed...
+
+                if self.mode == "character_correction" and uncertain_characters_appended < 2:
+                    if not self.inChecksum(symbols_emitted_count):
+                        self.emitCharacter("?")
+                        uncertain_characters_appended += 1
+                        symbols_emitted_count += 1
+                        max_uncertain_in_checksum = False
+                    elif uncertain_characters_appended < 2 and not max_uncertain_in_checksum:
+                        self.emitCharacter("?")
+                        uncertain_characters_appended += 1
+                        symbols_emitted_count += 1
+                        max_uncertain_in_checksum = True
+                    else:
+                        self.emitCharacter(pending_digit)
+                        symbols_emitted_count += 1
+                        
+                else:
+                    self.emitCharacter(pending_digit)
+                    symbols_emitted_count += 1
+
                 self.timed_recoveries += 1
             pending_digit = None
             self.emitCharacter(character)
+            symbols_emitted_count += 1
             last_confirmed_start = start
             if character in ("*", "#"):
                 packet_open = character == "*"
+                uncertain_characters_appended = 0
+                symbols_emitted_count = 1
+                max_uncertain_in_checksum = False
             
 
 
@@ -95,8 +126,8 @@ class toneTracker:
                     emit_confirmed(active_character, active_start)
                     active_character = None
                 elif (
-                    self.mode == "timed"
-                    and packet_open
+                    #self.mode == "timed" and
+                    packet_open
                     and pending_digit is None
                     and candidate_character is not None
                     and candidate_character in "0123456789"
@@ -142,6 +173,29 @@ class toneTracker:
     def getFinalMessage(self):
 
         return self.final_message
+
+    def inChecksum(self, symbols_emitted_count):
+        if symbols_emitted_count <= 7:
+            return False
+        package_start = self.final_message.rfind("*")
+        # Should always be 0, but in case in sees an extra digit...
+        
+        payload_digits = self.final_message[package_start + 5:package_start + 8]
+        if len(payload_digits) == 3 and payload_digits.isdigit():
+            payload_length = int(payload_digits)
+
+            if symbols_emitted_count >= 8 + payload_length:
+                if symbols_emitted_count < 13 + payload_length:
+                    return True
+                #suggestion:
+                # should be a # then... so put candiddate character # 
+                # else: candidate_character = "#"
+            else:
+                return False    
+        else:
+            return False
+            #What if it gets the package length wrong?
+            # it will not use errorCorrection for the whole route
 
 #We need to be able to determine an error rate for the signal so different algorithms can be tested
 
