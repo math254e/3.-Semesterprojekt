@@ -33,8 +33,8 @@ class movement:
 
         self.currentHeading = 0.0
 
-        self.currenYaw = 0.0 #meant for turn odom
-        self.startYaw = 0.0 #meant for turn odom
+        self.currentYaw = 0.0 #meant for turn odom
+        self.startYaw = 0.0  #meant for correctDrift()
 
 
         self.lastWayPoint = None
@@ -78,6 +78,7 @@ class movement:
                 if not self.commandActive:
                     self.startXCoord = self.currentX
                     self.startYCoord = self.currentY
+                    self.startYaw = self.currentYaw
                     self.commandActive = True
 
                 distanceTravelled = math.sqrt((self.currentX - self.startXCoord)**2 + (self.currentY - self.startYCoord)**2)
@@ -87,18 +88,18 @@ class movement:
 
             elif commandType == 'turn':
                 if not self.commandActive:
-                        self.previousYaw = self.currenYaw
+                        self.previousYaw = self.currentYaw
                         self.turnedYaw = 0.0
                         self.commandActive = True
 
-                self.turnedYaw += self.normalizeAngle(self.currenYaw - self.previousYaw)
-                self.previousYaw = self.currenYaw
+                self.turnedYaw += self.normalizeAngle(self.currentYaw - self.previousYaw)
+                self.previousYaw = self.currentYaw
 
                 targetTurn = math.radians(value)
                 progress = self.turnedYaw if targetTurn >= 0 else -self.turnedYaw
                 movementNotFinished = progress < abs(targetTurn)-0.02
 
-                #turned = self.normalizeAngle(self.currenYaw - self.startYaw)
+                #turned = self.normalizeAngle(self.currentYaw - self.startYaw)
 
                 #movementNotFinished = abs(turned) < abs(targetTurn)
 
@@ -106,10 +107,13 @@ class movement:
                 if commandType =='forward':
                     if value > 0:
                         self.linearVelocity = self.linearSpeed
-                        self.angularVelocity = 0.0
+                        self.correctDrift()
+                        
                     elif value < 0:
+                        #For self alaigning when drifting while driving straight
                         self.linearVelocity = -self.linearSpeed
-                        self.angularVelocity = 0.0
+                        self.correctDrift()
+                        
                 elif commandType == 'turn':
                     self.linearVelocity = 0.0
                     if value > 0:
@@ -139,6 +143,11 @@ class movement:
 
         self.pub.publish(twistStamped)
 
+    def correctDrift(self) -> None:
+        heading_error = self.normalizeAngle(self.startYaw - self.currentYaw)
+        self.angularVelocity = max(-0.5, min(0.5, 3.0 * heading_error))
+        
+
     def addCommand(self, commandType, value): #this is using driving by passed time and not by distance, and for turning it is degrees,  
         if not self.commandQueue:
             self.commandStartTime = self.node.get_clock().now()
@@ -149,7 +158,7 @@ class movement:
         self.currentY = msg.pose.pose.position.y
 
         q = msg.pose.pose.orientation
-        self.currenYaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
+        self.currentYaw = math.atan2(2.0 * (q.w * q.z + q.x * q.y), 1.0 - 2.0 * (q.y * q.y + q.z * q.z))
 
         self.odomReceived = True
         self.throttledLog(f'current pos x: {self.currentX}, current pos y: {self.currentY}')

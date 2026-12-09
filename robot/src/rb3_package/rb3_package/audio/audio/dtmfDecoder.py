@@ -14,7 +14,7 @@ class dtmfDecoder:
         stop_event: Event, 
 
         sample_rate: int = 48000,
-        silence_rms: float = 0.01,
+        silence_rms: float = 0.002,
         tone_duration: float = 0.02,
         pause_duration: float = 0.02,
 
@@ -189,7 +189,8 @@ class dtmfDecoder:
         #root mean square
         #looks at current_block which is audio samples and takes an
         #  audio mean which take negative values into account
-        return np.sqrt(np.mean(block ** 2)) 
+        centered = block - np.mean(block)
+        return np.sqrt(np.mean(centered ** 2)) 
 
     def activeFilter(self, processed_samples):
         if self.filter_type == None:
