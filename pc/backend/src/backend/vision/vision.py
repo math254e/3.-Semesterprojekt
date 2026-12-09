@@ -191,7 +191,7 @@ class Vision:
 
 
         # find the correct gird
-        src_pts = np.array([tl, tr, br, bl], dtype=np.float32)
+        grid_corners = np.array([tl, tr, br, bl], dtype=np.float32)
 
         map_width = self.cols * self.px_per_square
         map_height = self.rows * self.px_per_square
@@ -202,7 +202,7 @@ class Vision:
             [0, 0]                      # Bottom-Left Frame Map
         ], dtype=np.float32)
 
-        self.M = cv.getPerspectiveTransform(src_pts, dst_pts)
+        self.M = cv.getPerspectiveTransform(grid_corners, dst_pts)
 
 
         
@@ -228,7 +228,46 @@ class Vision:
             self.robotRot = self.find_rotation_in_grid(robotCorners, robotOrientation)
             print(f"robot at {self.robot}, rotation relative to grid: {self.robotRot} rad")
 
-        return self.cols, self.rows, self.obstacles_in_grid
+        inverse_transform = cv.getPerspectiveTransform(dst_pts, grid_corners)
+        grid_image = img.copy()
+        cv.polylines(
+            grid_image,
+            [np.rint(grid_corners).astype(int)],
+            True,
+            (0, 255, 0),
+            2,
+        )
+
+        for col in range(1, self.cols):
+            x = col * self.px_per_square
+            line = np.array([[[x, 0], [x, map_height]]], dtype=np.float32)
+            endpoints = cv.perspectiveTransform(line, inverse_transform)[0]
+            cv.line(
+                grid_image,
+                tuple(np.rint(endpoints[0]).astype(int)),
+                tuple(np.rint(endpoints[1]).astype(int)),
+                (0, 255, 0),
+                2,
+            )
+
+        for row in range(1, self.rows):
+            y = row * self.px_per_square
+            line = np.array([[[0, y], [map_width, y]]], dtype=np.float32)
+            endpoints = cv.perspectiveTransform(line, inverse_transform)[0]
+            cv.line(
+                grid_image,
+                tuple(np.rint(endpoints[0]).astype(int)),
+                tuple(np.rint(endpoints[1]).astype(int)),
+                (0, 255, 0),
+                2,
+            )
+
+        output_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "grid_shown.jpg")
+        if not cv.imwrite(output_path, grid_image):
+            raise OSError(f"Could not save grid outline to {output_path}")
+
+
+        return
     
     def get_grid_size(self):
         return self.cols, self.rows
