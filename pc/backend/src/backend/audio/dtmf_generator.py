@@ -53,4 +53,4 @@ class DTMFGenerator:
                 parts.append(gap)
 
             signal = np.concatenate(parts)
-            sd.play(signal, samplerate=self.sample_rate, blocking=True)
+            with sd.OutputStream(samplerate=self.sample_rate, channels=1, dtype="float32") as stream: stream.write(signal)

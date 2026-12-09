@@ -9,6 +9,7 @@ class PacketType(IntEnum):
     START = 2
     CONTINUE = 3
     END = 4
+    DIRECTION = 5
 
 @dataclass(frozen=True, slots=True)
 class Packet:
