@@ -174,7 +174,7 @@ class GridPath:
 
 
 # DIAGONAL PATH (8 DIRECTIONS)
-class Deg45Path:
+class DiagonalPath:
     def __init__(self,x,y,start,end,obs = None,factr=1,cornerCut=False): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size, corcnerCut = enable diagonal movement
         self.factor = factr
         self.nx = x//self.factor +1
@@ -366,7 +366,7 @@ class Deg45Path:
 
 
 # EUCLIDEAN PATH (N DIRECTIONS)
-class DegTurnPath2:
+class EuclideanPath:
     def __init__(self,x,y,start,end,obs = None,factr=1,cornerCut=False,inter = 0,clc = 0.5): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size, cornerCut = enable diagonal movement, inter = steps in collision detection, clc = clearance
         self.factor = factr
         self.nx = x//self.factor +1
