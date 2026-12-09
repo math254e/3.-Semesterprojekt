@@ -83,6 +83,15 @@ from pathGeneration import GridPath, DiagonalPath, EuclideanPath
 #test13 = DiagonalPath(2,4, [1,0], [2,3],[[1,3],[1,2],[1,1]],1,True)
 #test13.printMat(test13.getPath())
 
+#print("-- Extra test case --")
+# 0 1 s
+# 0 1 0
+# 0 1 0
+# 0 1 0
+# g 0 0
+#test21 = DiagonalPath(2,4, [2,4], [0,0],[[1,4],[1,3],[1,2],[1,1]],1,True)
+#test21.printMat(test21.getPath())
+
 # --------- EuclideanPath ---------
 #print("---- Test cases (EuclideanPath) ----")
 #print("-- Test case 1 --")
