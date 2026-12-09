@@ -262,25 +262,21 @@ class Deg45Path:
         for i in range(len(path)-1):
             if (((abs(path[i][0] - path[i+1][0]) == 0) and (abs(path[i][1] - path[i+1][1]) != 0))): # Change in y
                 if case != 1:
-                    print(case)
                     newPath.append(pathPoint)
                     case = 1
                 pathPoint = path[i+1]
             elif (((abs(path[i][1] - path[i+1][1]) == 0) and (abs(path[i][0] - path[i+1][0]) != 0))): # Change in x
                 if case != 2:
-                    print(case)
                     newPath.append(pathPoint)
                     case = 2
                 pathPoint = path[i+1]
             elif (((path[i][1] - path[i+1][1] < 0) and (path[i][0] - path[i+1][0] < 0)) or ((path[i][1] - path[i+1][1] > 0) and (path[i][0] - path[i+1][0] > 0))): # / shaped change
                 if case != 3:
-                    print(case)
                     newPath.append(pathPoint)
                     case = 3
                 pathPoint = path[i+1]
             elif (((path[i][1] - path[i+1][1] < 0) and (path[i][0] - path[i+1][0] > 0)) or ((path[i][1] - path[i+1][1] > 0) and (path[i][0] - path[i+1][0] < 0))): # \ shaped change
                 if case != 4:
-                    print(case)
                     newPath.append(pathPoint)
                     case = 4
                 pathPoint = path[i+1]
@@ -646,4 +642,4 @@ class DegTurnPath2:
 # 0 0 0
 # g 0 0
 #test43 = DegTurnPath2(2,4, [2,4], [0,0],[[1,4]],1,True)
-#test43.printMat(test41.getPath())
+#test43.printMat(test43.getPath())
