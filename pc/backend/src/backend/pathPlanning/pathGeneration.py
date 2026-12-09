@@ -1,5 +1,4 @@
 import math
-from fractions import Fraction
 
 # COMPASS PATH (4 DIRECTIONS)
 class GridPath:
