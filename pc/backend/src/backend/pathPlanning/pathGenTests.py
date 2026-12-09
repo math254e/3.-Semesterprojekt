@@ -56,18 +56,62 @@ from pathGeneration import GridPath, DiagonalPath, EuclideanPath
 
 # ---------- DiagonalPath ----------
 #print("---- Test cases (DiagonalPath) ----")
-#print("-- Extra test case --")
+#print("-- Test case 1 --")
+# g 0 0
+# 1 1 0
+# 0 0 0
+# 0 1 1
+# 0 0 s
+#test11 = DiagonalPath(2,4, [2,0], [0,4],[[1,1],[2,1],[0,3],[1,3]],1,True)
+#test11.printMat(test11.getPath())
+
+#print("-- Test case 2 --")
 # g 1 s
 # 0 1 0
 # 0 1 0
 # 0 1 0
 # 0 0 0
-#test21 = DiagonalPath(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]],1,True)
-#test21.printMat(test21.getPath())
+#test12 = DiagonalPath(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]],1,True)
+#test12.printMat(test12.getPath())
 
+#print("-- Test case 3 --")
+# 0 0 0
+# 0 1 g
+# 0 1 0
+# 0 1 0
+# 0 s 0
+#test13 = DiagonalPath(2,4, [1,0], [2,3],[[1,3],[1,2],[1,1]],1,True)
+#test13.printMat(test13.getPath())
 
 # --------- EuclideanPath ---------
 #print("---- Test cases (EuclideanPath) ----")
+#print("-- Test case 1 --")
+# g 0 0
+# 1 1 0
+# 0 0 0
+# 0 1 1
+# 0 0 s
+#test31 = EuclideanPath(2,4, [2,0], [0,4],[[1,1],[2,1],[0,3],[1,3]],1,True)
+#test31.printMat(test31.getPath())
+
+#print("-- Test case 2 --")
+# g 1 s
+# 0 1 0
+# 0 1 0
+# 0 1 0
+# 0 0 0
+#test32 = EuclideanPath(2,4, [2,4], [0,4],[[1,4],[1,3],[1,2],[1,1]],1,True)
+#test32.printMat(test32.getPath())
+
+#print("-- Test case 3 --")
+# 0 0 0
+# 0 1 g
+# 0 1 0
+# 0 1 0
+# 0 s 0
+#test33 = EuclideanPath(2,4, [1,0], [2,3],[[1,3],[1,2],[1,1]],1,True)
+#test33.printMat(test33.getPath())
+
 #print("-- Extra test case 1 --")
 # 0 1 s
 # 0 1 0
