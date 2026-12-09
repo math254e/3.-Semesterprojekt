@@ -24,7 +24,7 @@ class movement:
         self.odomReceived = False 
         self.commandActive = False 
 
-        self.grid_cell_size = 0.25 - 0.0225 #meter per grid unit
+        self.grid_cell_size = 0.2321 - 0.0225 #meter per grid unit
 
         self.currentX = 0.0
         self.currentY = 0.0
