@@ -101,6 +101,9 @@ class ProtocolDecoder:
             self.received_packet_ids.append(packet.id)
             if "?" in packet_str:
                 self.corrected_packets += 1
+                print(f"CORRECTED packet={packet.id} corrected_digits={packet_str.count('?')}")
+                print(f"Received:  {packet_str}")
+                print(f"Corrected: {packet.symbols}")
             insort(self.received_packets, packet, key=lambda p: p.id)
 
             print ("ACCEPTED PACKET", packet)
