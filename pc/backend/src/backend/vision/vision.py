@@ -190,9 +190,6 @@ class Vision:
                 endCords = center_pt
                 
                 
-
-
-        print(Cornors)
         if len(Cornors) != 4: 
             raise ValueError(f"Expected exactly 4 grid corners, found {len(Cornors)}")
 
