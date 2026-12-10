@@ -52,7 +52,7 @@ class Vision:
 
         # Fine tilt angle in radians (-π/4 to +π/4 around the nearest 90° snap)
         top_edge = grid_corners[1] - grid_corners[0]
-        fine_angle = float(np.arctan2(top_edge[1], top_edge[0]))
+        #fine_angle = float(np.arctan2(top_edge[1], top_edge[0]))
 
         # Coarse 90° (π/2) rotation reported by pyzbar's QR finder patterns
         orientation_offsets = {
@@ -68,7 +68,7 @@ class Vision:
         # 3.1 = down (-y)
         # 4.7 = left (-x)
 
-        return round((base_angle + fine_angle) % (2 * np.pi), self.decimalCount)
+        return round((base_angle) % (2 * np.pi), self.decimalCount)
 
     def order_corners_clockwise(self, pts):
         """Ensures corners are always ordered [top-left, top-right, bottom-right, bottom-left]."""
@@ -82,14 +82,48 @@ class Vision:
         rect[3] = pts[np.argmax(diff)]  # Bottom-left
         return rect
 
+    @staticmethod
+    def find_grid_corners(qr_corners):
+        """Find the inward-facing QR vertex for each of the four grid corners."""
+        qr_centers = np.array([corners.mean(axis=0) for corners in qr_corners])
+        grid_center = qr_centers.mean(axis=0)
+        corners_by_position = {}
+
+        for points, center in zip(qr_corners, qr_centers):
+            x, y = center
+            if x < grid_center[0] and y < grid_center[1]:
+                position = "tl"
+            elif x > grid_center[0] and y < grid_center[1]:
+                position = "tr"
+            elif x > grid_center[0] and y > grid_center[1]:
+                position = "br"
+            elif x < grid_center[0] and y > grid_center[1]:
+                position = "bl"
+            else:
+                continue
+
+            if position in corners_by_position:
+                raise ValueError("Could not geometrically sort the grid corners")
+
+            closest_index = np.argmin(np.linalg.norm(points - grid_center, axis=1))
+            corners_by_position[position] = points[closest_index]
+
+        positions = ("tl", "tr", "br", "bl")
+        if any(position not in corners_by_position for position in positions):
+            raise ValueError("Could not geometrically sort the grid corners")
+
+        return np.array(
+            [corners_by_position[position] for position in positions],
+            dtype=np.float32,
+        )
 
     def find_obsticals(self, robotandend=False, grid_size=[3, 5], image_bytes=None):
         self.grid_size = grid_size
         self.cols, self.rows = self.grid_size
         
-        print(f"grid size: {self.grid_size}.")
-        if robotandend:
-            print("have to find robot and end")
+        #print(f"grid size: {self.grid_size}.")
+        #if robotandend:
+            #print("have to find robot and end")
 
         
 
@@ -103,7 +137,6 @@ class Vision:
 
         gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)
 
-
         # find the qr codes in the image
         # retval, decoded_info, points, straight_qrcode = detector.detectAndDecodeMulti(gray)
         detected_qrs = decode(gray)
@@ -113,7 +146,7 @@ class Vision:
             raise ValueError("No QR codes detected in the image")
 
         # how many qr codes found
-        print(f"Detected {len(detected_qrs)} QR codes.")
+        #print(f"Detected {len(detected_qrs)} QR codes.")
 
         # lists for Cornors and obstacals
         Cornors = []
@@ -122,8 +155,6 @@ class Vision:
         robotCords = None
         robotCorners = None
         endCords = None
-
-        #print(decoded_info) # just for testing
 
         # checks all found qr codes and sorts after which type it is
         for obj in detected_qrs:
@@ -142,12 +173,10 @@ class Vision:
             center_y = int(np.mean(qr_corners[:, 1]))
             center_pt = (center_x, center_y)
 
-            #print(text, center_pt) # just for testing
-
             # sorts the qr code after if it is a corner, obstacale or the robot
             
             if text == "cor":
-                Cornors.append(center_pt)
+                Cornors.append(np.array(qr_corners))
 
             if text == "obs":
                 obstacles.append(center_pt)
@@ -161,37 +190,10 @@ class Vision:
                 endCords = center_pt
                 
                 
-
-
-
         if len(Cornors) != 4: 
             raise ValueError(f"Expected exactly 4 grid corners, found {len(Cornors)}")
 
-        pts = np.array(Cornors)
-        grid_center_x = np.mean(pts[:,0])
-        grid_center_y = np.mean(pts[:,1])
-
-        # which corner is which
-        tl, tr, br, bl = None, None, None, None
-
-        for pt in Cornors:
-            x,y = pt
-            if x < grid_center_x and y < grid_center_y:
-                tl = pt
-            elif x > grid_center_x and y < grid_center_y:
-                tr = pt
-            elif x > grid_center_x and y > grid_center_y:
-                br = pt
-            elif x < grid_center_x and y > grid_center_y:
-                bl = pt 
-
-        # checks if the corners found are 4 different corners
-        if None in [tl, tr, br, bl]:
-            raise ValueError("Could not geometrically sort the grid corners")
-
-
-        # find the correct gird
-        src_pts = np.array([tl, tr, br, bl], dtype=np.float32)
+        grid_corners = self.find_grid_corners(Cornors)
 
         map_width = self.cols * self.px_per_square
         map_height = self.rows * self.px_per_square
@@ -202,33 +204,30 @@ class Vision:
             [0, 0]                      # Bottom-Left Frame Map
         ], dtype=np.float32)
 
-        self.M = cv.getPerspectiveTransform(src_pts, dst_pts)
+        self.M = cv.getPerspectiveTransform(grid_corners, dst_pts)
 
 
         
         self.obstacles_in_grid = []
 
-        print(f"\n--- Found {len(obstacles)} Obstacles ---")
-
-        #print(obstacles) # just for testing
+        #print(f"\n--- Found {len(obstacles)} Obstacles ---")
 
         for obs in obstacles:
             self.obstacles_in_grid.append(self.find_in_grid(obs[0], obs[1]))
-        print(f"\n--- found obstacles at {self.obstacles_in_grid}.")
+        #print(f"\n--- found obstacles at {self.obstacles_in_grid}.")
 
         if robotandend: # if the robot and the end point has to be found
             if endCords is None:
                 raise ValueError("No end QR code found in the image")
             self.end = self.find_in_grid(endCords[0], endCords[1])
-            print(f"end at {self.end}")
+            #print(f"end at {self.end}")
 
             if robotCords is None or robotCorners is None:
                 raise ValueError("No robot QR code found in the image")
             self.robot = self.find_in_grid(robotCords[0], robotCords[1])
             self.robotRot = self.find_rotation_in_grid(robotCorners, robotOrientation)
             print(f"robot at {self.robot}, rotation relative to grid: {self.robotRot} rad")
-
-        return self.cols, self.rows, self.obstacles_in_grid
+        return
     
     def get_grid_size(self):
         return self.cols, self.rows

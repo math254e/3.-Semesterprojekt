@@ -10,6 +10,12 @@ class waypointTrans:
     def getCommands(self):
         return self.commandList
 
+    def getHeading(self, deg = False):
+        if deg == True:
+            return math.degrees(self.finalHeading)
+        else:
+            return self.finalHeading
+
     def cleanup(self): # Remove 0 degree turn and 0m movement from command list
         turnVal = 0
         moveVal = 0
@@ -49,18 +55,9 @@ class waypointTrans:
             
             commandList.append(["move",dist]) # Each turn must be followed by a move
             heading = target
+            self.finalHeading = heading
         return commandList
 
-
-#path1 = [[0,0],[3,0],[1,-4],[-4,-3]]
-#path2 = [[0,0],[3,0],[4,3],[-1,1]]
-
-#print("--------PATH_1--------")
-#test1 = waypointTrans(path1,0.0,True)
-#print(test1.getCommands())
-#print("--------PATH_2--------")
-#test2 = waypointTrans(path2,0.0)
-#print(test2.getCommands())
 
 class waypointTransImp: # Chooses shortest turn
     def __init__(self, path, heading = 0.0, comCleanup = False, curve = False, factor = 25): # path = waypoints received, heading = robot initial heading in rad, comCleanup = enable deletion of 0 degree turns and 0m movement, curve = enable curved turns, factor = size of cell in grid in cm (only used for curved turn)
@@ -73,6 +70,12 @@ class waypointTransImp: # Chooses shortest turn
 
     def getCommands(self):
         return self.commandList
+
+    def getHeading(self, deg = False):
+        if deg == True:
+            return math.degrees(self.finalHeading)
+        else:
+            return self.finalHeading
 
     def cleanup(self): # Remove 0 degree turn and 0m movement from command list
         turnVal = 0
@@ -130,6 +133,7 @@ class waypointTransImp: # Chooses shortest turn
             
             commandList.append(["move",dist]) # Each turn must be followed by a move
             heading = target
+            self.finalHeading = heading
         return commandList
 
     def circArc(self,r,angle):
@@ -161,17 +165,3 @@ class waypointTransImp: # Chooses shortest turn
                     # Adjust straight move length
                     self.commandList[i-1][1] -= 0.5*self.sign(self.commandList[i-1][1])
                     self.commandList[i+1][1] -= 0.5*self.sign(self.commandList[i+1][1])
-
-#path1 = [[0,0],[3,0],[1,-4],[-4,-3]]
-#path2 = [[0,0],[3,3],[-1,2],[0,5]]
-#path3 = [[0,0],[4,0],[4,4],[8,4]]
-
-#print("--------PATH_1--------")
-#test1 = waypointTransImp(path1,0.0)
-#print(test1.getCommands())
-#print("--------PATH_2--------")
-#test2 = waypointTransImp(path2,0.0)
-#print(test2.getCommands())
-#print("--------PATH_3--------")
-#test3 = waypointTransImp(path3,0.0,False,True)
-#print(test3.getCommands())
