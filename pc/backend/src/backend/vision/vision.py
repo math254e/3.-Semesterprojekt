@@ -82,6 +82,40 @@ class Vision:
         rect[3] = pts[np.argmax(diff)]  # Bottom-left
         return rect
 
+    @staticmethod
+    def find_grid_corners(qr_corners):
+        """Find the inward-facing QR vertex for each of the four grid corners."""
+        qr_centers = np.array([corners.mean(axis=0) for corners in qr_corners])
+        grid_center = qr_centers.mean(axis=0)
+        corners_by_position = {}
+
+        for points, center in zip(qr_corners, qr_centers):
+            x, y = center
+            if x < grid_center[0] and y < grid_center[1]:
+                position = "tl"
+            elif x > grid_center[0] and y < grid_center[1]:
+                position = "tr"
+            elif x > grid_center[0] and y > grid_center[1]:
+                position = "br"
+            elif x < grid_center[0] and y > grid_center[1]:
+                position = "bl"
+            else:
+                continue
+
+            if position in corners_by_position:
+                raise ValueError("Could not geometrically sort the grid corners")
+
+            closest_index = np.argmin(np.linalg.norm(points - grid_center, axis=1))
+            corners_by_position[position] = points[closest_index]
+
+        positions = ("tl", "tr", "br", "bl")
+        if any(position not in corners_by_position for position in positions):
+            raise ValueError("Could not geometrically sort the grid corners")
+
+        return np.array(
+            [corners_by_position[position] for position in positions],
+            dtype=np.float32,
+        )
 
     def find_obsticals(self, robotandend=False, grid_size=[3, 5], image_bytes=None):
         self.grid_size = grid_size
@@ -102,7 +136,9 @@ class Vision:
             raise ValueError("Could not decode image")
 
         gray = cv.cvtColor(img, cv.COLOR_BGR2GRAY)
-
+        output_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gray.jpg")
+        if not cv.imwrite(output_path, gray):
+                    raise OSError(f"Could not save gray to {output_path}")
 
         # find the qr codes in the image
         # retval, decoded_info, points, straight_qrcode = detector.detectAndDecodeMulti(gray)
@@ -147,7 +183,7 @@ class Vision:
             # sorts the qr code after if it is a corner, obstacale or the robot
             
             if text == "cor":
-                Cornors.append(center_pt)
+                Cornors.append(np.array(qr_corners))
 
             if text == "obs":
                 obstacles.append(center_pt)
@@ -163,35 +199,11 @@ class Vision:
                 
 
 
-
+        print(Cornors)
         if len(Cornors) != 4: 
             raise ValueError(f"Expected exactly 4 grid corners, found {len(Cornors)}")
 
-        pts = np.array(Cornors)
-        grid_center_x = np.mean(pts[:,0])
-        grid_center_y = np.mean(pts[:,1])
-
-        # which corner is which
-        tl, tr, br, bl = None, None, None, None
-
-        for pt in Cornors:
-            x,y = pt
-            if x < grid_center_x and y < grid_center_y:
-                tl = pt
-            elif x > grid_center_x and y < grid_center_y:
-                tr = pt
-            elif x > grid_center_x and y > grid_center_y:
-                br = pt
-            elif x < grid_center_x and y > grid_center_y:
-                bl = pt 
-
-        # checks if the corners found are 4 different corners
-        if None in [tl, tr, br, bl]:
-            raise ValueError("Could not geometrically sort the grid corners")
-
-
-        # find the correct gird
-        grid_corners = np.array([tl, tr, br, bl], dtype=np.float32)
+        grid_corners = self.find_grid_corners(Cornors)
 
         map_width = self.cols * self.px_per_square
         map_height = self.rows * self.px_per_square
