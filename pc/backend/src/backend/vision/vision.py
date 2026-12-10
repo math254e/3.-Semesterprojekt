@@ -121,9 +121,9 @@ class Vision:
         self.grid_size = grid_size
         self.cols, self.rows = self.grid_size
         
-        print(f"grid size: {self.grid_size}.")
-        if robotandend:
-            print("have to find robot and end")
+        #print(f"grid size: {self.grid_size}.")
+        #if robotandend:
+            #print("have to find robot and end")
 
         
 
@@ -146,7 +146,7 @@ class Vision:
             raise ValueError("No QR codes detected in the image")
 
         # how many qr codes found
-        print(f"Detected {len(detected_qrs)} QR codes.")
+        #print(f"Detected {len(detected_qrs)} QR codes.")
 
         # lists for Cornors and obstacals
         Cornors = []
