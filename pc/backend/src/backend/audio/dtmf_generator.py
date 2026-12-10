@@ -37,20 +37,25 @@ class DTMFGenerator:
         gap_samples = int(self.sample_rate * self.gap_duration)
         gap = np.zeros(gap_samples, dtype=np.float32)
 
-        for packet in packets:
-            if not isinstance(packet, str):
-                raise ValueError("Each packet must be a string")
-            if not packet.startswith("*") or not packet.endswith("#"):
-                raise ValueError("Each packet must start with '*' and end with '#'")
+        signals = []
 
-            for symbol in packet:
-                if symbol not in DTMF_FREQUENCIES:
-                    raise ValueError(f"Unsupported DTMF symbol: {symbol}")
+        for _ in range(2):
+            for packet in packets:
+                if not isinstance(packet, str):
+                    raise ValueError("Each packet must be a string")
+                if not packet.startswith("*") or not packet.endswith("#"):
+                    raise ValueError("Each packet must start with '*' and end with '#'")
 
-            parts = []
-            for symbol in packet:
-                parts.append(self.generate_tone(symbol))
-                parts.append(gap)
+                for symbol in packet:
+                    if symbol not in DTMF_FREQUENCIES:
+                        raise ValueError(f"Unsupported DTMF symbol: {symbol}")
 
-            signal = np.concatenate(parts)
-            with sd.OutputStream(samplerate=self.sample_rate, channels=1, dtype="float32") as stream: stream.write(signal)
+                parts = []
+                for symbol in packet:
+                    parts.append(self.generate_tone(symbol))
+                    parts.append(gap)
+
+                signals.append(np.concatenate(parts))
+        with sd.OutputStream(samplerate=self.sample_rate, channels=1, dtype="float32") as stream:
+            for signal in signals:
+                stream.write(signal)
