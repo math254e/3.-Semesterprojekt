@@ -3,6 +3,9 @@ import math
 # COMPASS PATH (4 DIRECTIONS)
 class GridPath:
     def __init__(self,x,y,start,end,obs = None,factr=1): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size
+        self.generatePath(x,y,start,end,obs,factr)
+        
+    def generatePath(self,x,y,start,end,obs = None,factr=1):
         self.factor = factr
         self.nx = x//self.factor +1
         self.ny = y//self.factor +1
@@ -175,6 +178,9 @@ class GridPath:
 # DIAGONAL PATH (8 DIRECTIONS)
 class DiagonalPath:
     def __init__(self,x,y,start,end,obs = None,factr=1,cornerCut=False): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size, corcnerCut = enable diagonal movement
+        self.generatePath(x,y,start,end,obs,factr,cornerCut)
+    
+    def generatePath(self,x,y,start,end,obs = None,factr=1,cornerCut=False):
         self.factor = factr
         self.nx = x//self.factor +1
         self.ny = y//self.factor +1
@@ -367,6 +373,9 @@ class DiagonalPath:
 # EUCLIDEAN PATH (N DIRECTIONS)
 class EuclideanPath:
     def __init__(self,x,y,start,end,obs = None,factr=1,cornerCut=False,inter = 0,clc = 0.5): # x = max x-value, y = max y-value, start = start coordinate, end = end coordinate, obs = list of obstacle coordinates, factr = grid size, cornerCut = enable diagonal movement, inter = steps in collision detection, clc = clearance
+        self.generatePath(x,y,start,end,obs,factr,cornerCut,inter,clc)
+
+    def generatePath(self,x,y,start,end,obs = None,factr=1,cornerCut=False,inter = 0,clc = 0.5):
         self.factor = factr
         self.nx = x//self.factor +1
         self.ny = y//self.factor +1
