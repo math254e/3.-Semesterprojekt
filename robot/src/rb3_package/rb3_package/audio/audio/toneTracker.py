@@ -17,10 +17,13 @@ class toneTracker:
         # else returns error
 
         # Perhaps still add legacy mode?
+        *,
+        block_ms: int = 20,
     ):
         if mode not in ("character_correction", "candidate_character"):
             raise ValueError(f"Unknown tone tracking mode: {mode}")
         self.mode = mode
+        self.block_ms = block_ms
         self.timed_recoveries = 0
         self.tone_queue = tone_queue
         self.character_queue = character_queue
@@ -61,9 +64,11 @@ class toneTracker:
         candidate_count = 0
         confirmation_threshold = 2
         # 4 blocks = 2 tones (should be parameter dependant if duration change)
-        symbol_interval_blocks = 4
+        symbol_interval_blocks = round(80 / self.block_ms)
+        timing_tolerance_blocks = max(1, round(20 / self.block_ms))
         block = -1
         last_gap_block = -2
+        consecutive_silence = 0
         active_start = candidate_start = -1
         last_confirmed_start = None
         packet_open = False
@@ -81,7 +86,7 @@ class toneTracker:
                 and character != "*"
                 and abs(
                     start - last_confirmed_start - ((len(pending_digit) + 1) * symbol_interval_blocks)
-                    ) <= 1
+                    ) <= timing_tolerance_blocks
                 #spacing has to be above 7 blocks
             ):  #or statement if no. of ? exceed...
 
@@ -120,7 +125,7 @@ class toneTracker:
                 and self.mode == "character_correction"
                 and packet_open
                 and character != "*"
-                and abs(start - last_confirmed_start - 2 * symbol_interval_blocks) <= 1
+                and abs(start - last_confirmed_start - 2 * symbol_interval_blocks) <= timing_tolerance_blocks
                 #make that last requirement into method later...
             ):
                 if not self.inChecksum(symbols_emitted_count):
@@ -142,7 +147,7 @@ class toneTracker:
                 and packet_open
                 and character != "*"
                 and uncertain_characters_appended == 0
-                and abs(start - last_confirmed_start - 3 * symbol_interval_blocks) <= 1
+                and abs(start - last_confirmed_start - 3 * symbol_interval_blocks) <= timing_tolerance_blocks
             ):
                 first_in_checksum = bool(self.inChecksum(symbols_emitted_count))
                 second_in_checksum = bool(self.inChecksum(symbols_emitted_count + 1))
@@ -175,9 +180,11 @@ class toneTracker:
 
             block += 1
             if current_block is None:
+                consecutive_silence += 1
                 if active_character is not None:
-                    emit_confirmed(active_character, active_start)
-                    active_character = None
+                    if consecutive_silence * self.block_ms >= 20:
+                        emit_confirmed(active_character, active_start)
+                        active_character = None
                 elif (
                     #self.mode == "timed" and
                     packet_open
@@ -190,7 +197,7 @@ class toneTracker:
                     and block == candidate_start + 1
                     and abs(
                         candidate_start - last_confirmed_start - ((len(pending_digit) + 1) * symbol_interval_blocks)
-                        ) <= 1
+                        ) <= timing_tolerance_blocks
                 ):
                     #pending_digit = candidate_character
                     pending_digit.append(candidate_character)
@@ -201,6 +208,7 @@ class toneTracker:
                 candidate_count = 0
                 continue
 
+            consecutive_silence = 0
             # Ignore ambiguous detections and repeated reports of an active digit.
             if len(current_block) != 1 or current_block[0] == active_character:
                 candidate_character = None

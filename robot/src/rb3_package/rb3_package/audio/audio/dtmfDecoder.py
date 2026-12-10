@@ -69,18 +69,25 @@ class dtmfDecoder:
             except Empty:
                 continue
 
-            rms = self.rms(current_block)
+            detection_samples = current_block
+            if self.processing_method == "goertzel":
+                if self.preveous_block is None:
+                    self.preveous_block = current_block
+                    self._put_tone(None)
+                    continue
+                detection_samples = np.concatenate((self.preveous_block, current_block))
+            rms = self.rms(detection_samples)
 
             #This value is then compared to a threshold for silence
             # and also checks if a DTMF pair within sample is even strong enough
-            if rms < self.silence_rms or not self.containsDTMFPair(current_block):
+            if rms < self.silence_rms or not self.containsDTMFPair(detection_samples):
                 self._put_tone(None)
                 self.preveous_block = current_block
                 continue
 
             if self.preveous_block is not None:
                 blocks = [self.preveous_block, current_block]
-                samples = np.concatenate(blocks)
+                samples = detection_samples if self.processing_method == "goertzel" else np.concatenate(blocks)
 
                 if self.processing_method == "fourier":
                     if self.calibrated_filter and self.system_calibrated:
@@ -97,8 +104,13 @@ class dtmfDecoder:
                     else:
                         frequencies, amplitudes = self.activeFilter(self.goertzel(samples))
 
-                    recognized_low, recognized_high = self.decodeSignal((frequencies, amplitudes))
-                    character_data = self.getPossibleCharacters(recognized_high, recognized_low)
+                    split = len(expectedFrequenciesLow)
+                    low_index = np.argmax(amplitudes[:split])
+                    high_index = split + np.argmax(amplitudes[split:])
+                    character_data = self.getPossibleCharacters(
+                        [(frequencies[high_index], amplitudes[high_index])],
+                        [(frequencies[low_index], amplitudes[low_index])],
+                    )
                     
                 elif self.processing_method == "both":
                     print()
