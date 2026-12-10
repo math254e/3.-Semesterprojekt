@@ -36,6 +36,7 @@ class toneTracker:
         self.final_message += character
         self.character_queue.put(character)
         self.last_emitted_at = monotonic()
+        
 
     
     def timeTracker(self, tone_length = 0.04, pause_length = 0.04):
@@ -66,43 +67,95 @@ class toneTracker:
         active_start = candidate_start = -1
         last_confirmed_start = None
         packet_open = False
-        pending_digit = None 
+        pending_digit: list[str] = []
         uncertain_characters_appended = 1
         symbols_emitted_count = 0
         max_uncertain_in_checksum = False
 
         def emit_confirmed(character, start):
-            nonlocal max_uncertain_in_checksum, symbols_emitted_count, uncertain_characters_appended, last_confirmed_start, packet_open, pending_digit
+            nonlocal max_uncertain_in_checksum, symbols_emitted_count, uncertain_characters_appended, last_confirmed_start, packet_open
             #we only use pending_digit under the conditions
             #  enough time has passed and that it is not a starting symbol
             if (
-                pending_digit is not None
+                pending_digit
                 and character != "*"
-                and abs(start - last_confirmed_start - 2 * symbol_interval_blocks) <= 1
+                and abs(
+                    start - last_confirmed_start - ((len(pending_digit) + 1) * symbol_interval_blocks)
+                    ) <= 1
                 #spacing has to be above 7 blocks
             ):  #or statement if no. of ? exceed...
 
-                if self.mode == "character_correction" and uncertain_characters_appended < 2:
-                    if not self.inChecksum(symbols_emitted_count):
-                        self.emitCharacter("?")
-                        uncertain_characters_appended += 1
-                        symbols_emitted_count += 1
-                        max_uncertain_in_checksum = False
-                    elif uncertain_characters_appended < 2 and not max_uncertain_in_checksum:
-                        self.emitCharacter("?")
-                        uncertain_characters_appended += 1
-                        symbols_emitted_count += 1
-                        max_uncertain_in_checksum = True
-                    else:
-                        self.emitCharacter(pending_digit)
-                        symbols_emitted_count += 1
-                        
-                else:
-                    self.emitCharacter(pending_digit)
-                    symbols_emitted_count += 1
+                for digit in pending_digit:
+                    output = digit
+                    if self.mode == "character_correction" and uncertain_characters_appended < 2:
+                        if not self.inChecksum(symbols_emitted_count) or not max_uncertain_in_checksum:
+                            output = "?"
+                            uncertain_characters_appended += 1
+                            max_uncertain_in_checksum = self.inChecksum(symbols_emitted_count)
 
-                self.timed_recoveries += 1
-            pending_digit = None
+                    self.emitCharacter(output)
+                    symbols_emitted_count += 1
+                    self.timed_recoveries += 1
+
+                #        elif uncertain_characters_appended < 2 and not max_uncertain_in_checksum:
+                #            self.emitCharacter("?")
+                #            uncertain_characters_appended += 1
+                #            symbols_emitted_count += 1
+                #            max_uncertain_in_checksum = True
+                #        else:
+                #            self.emitCharacter(pending_digit)
+                #            symbols_emitted_count += 1
+                #        
+                # keep these in case we need to go "back".
+
+                #    else:
+                #        self.emitCharacter(pending_digit)
+                #        symbols_emitted_count += 1
+
+                #    self.timed_recoveries += 1
+
+            elif (
+                not pending_digit
+                and uncertain_characters_appended < 2
+                and self.mode == "character_correction"
+                and packet_open
+                and character != "*"
+                and abs(start - last_confirmed_start - 2 * symbol_interval_blocks) <= 1
+                #make that last requirement into method later...
+            ):
+                if not self.inChecksum(symbols_emitted_count):
+                    self.emitCharacter("?")
+                    uncertain_characters_appended += 1
+                    symbols_emitted_count += 1
+                    max_uncertain_in_checksum = False
+                    self.timed_recoveries += 1
+                elif uncertain_characters_appended < 2 and not max_uncertain_in_checksum:
+                    self.emitCharacter("?")
+                    uncertain_characters_appended += 1
+                    symbols_emitted_count += 1
+                    max_uncertain_in_checksum = True
+                    self.timed_recoveries += 1
+
+            elif (
+                not pending_digit
+                and self.mode == "character_correction"
+                and packet_open
+                and character != "*"
+                and uncertain_characters_appended == 0
+                and abs(start - last_confirmed_start - 3 * symbol_interval_blocks) <= 1
+            ):
+                first_in_checksum = bool(self.inChecksum(symbols_emitted_count))
+                second_in_checksum = bool(self.inChecksum(symbols_emitted_count + 1))
+                if not (first_in_checksum and second_in_checksum):
+                    self.emitCharacter("?")
+                    self.emitCharacter("?")
+                    symbols_emitted_count += 2
+                    uncertain_characters_appended += 2
+                    self.timed_recoveries += 2
+                    max_uncertain_in_checksum = first_in_checksum or second_in_checksum
+                #edge case if two uncertain characters exist back to back
+
+            pending_digit.clear()
             self.emitCharacter(character)
             symbols_emitted_count += 1
             last_confirmed_start = start
@@ -128,15 +181,21 @@ class toneTracker:
                 elif (
                     #self.mode == "timed" and
                     packet_open
-                    and pending_digit is None
+                    #and pending_digit is None
+                    and len(pending_digit) < 2
                     and candidate_character is not None
                     and candidate_character in "0123456789"
                     and candidate_count == 1
                     and last_gap_block == candidate_start - 1
                     and block == candidate_start + 1
-                    and abs(candidate_start - last_confirmed_start - symbol_interval_blocks) <= 1
+                    and abs(
+                        candidate_start - last_confirmed_start - ((len(pending_digit) + 1) * symbol_interval_blocks)
+                        ) <= 1
                 ):
-                    pending_digit = candidate_character
+                    #pending_digit = candidate_character
+                    pending_digit.append(candidate_character)
+
+
                 last_gap_block = block
                 candidate_character = None
                 candidate_count = 0

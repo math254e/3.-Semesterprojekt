@@ -16,6 +16,7 @@ class ProtocolDecoder:
         self.received_packets: list[Packet] = []
         self.received_packet_ids: list[int] = []
         self.last_processed_packet_id: int = 0
+        self.corrected_packets = 0
 
     def decoder_worker(self, symbol_queue: Queue[str | None], route_queue: Queue[RouteItem]) -> None:
 
@@ -98,6 +99,8 @@ class ProtocolDecoder:
                     continue
 
             self.received_packet_ids.append(packet.id)
+            if "?" in packet_str:
+                self.corrected_packets += 1
             insort(self.received_packets, packet, key=lambda p: p.id)
 
             print ("ACCEPTED PACKET", packet)
