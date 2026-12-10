@@ -52,7 +52,7 @@ class Vision:
 
         # Fine tilt angle in radians (-π/4 to +π/4 around the nearest 90° snap)
         top_edge = grid_corners[1] - grid_corners[0]
-        fine_angle = float(np.arctan2(top_edge[1], top_edge[0]))
+        #fine_angle = float(np.arctan2(top_edge[1], top_edge[0]))
 
         # Coarse 90° (π/2) rotation reported by pyzbar's QR finder patterns
         orientation_offsets = {
@@ -68,7 +68,7 @@ class Vision:
         # 3.1 = down (-y)
         # 4.7 = left (-x)
 
-        return round((base_angle + fine_angle) % (2 * np.pi), self.decimalCount)
+        return round((base_angle) % (2 * np.pi), self.decimalCount)
 
     def order_corners_clockwise(self, pts):
         """Ensures corners are always ordered [top-left, top-right, bottom-right, bottom-left]."""
@@ -226,7 +226,7 @@ class Vision:
                 raise ValueError("No robot QR code found in the image")
             self.robot = self.find_in_grid(robotCords[0], robotCords[1])
             self.robotRot = self.find_rotation_in_grid(robotCorners, robotOrientation)
-            #print(f"robot at {self.robot}, rotation relative to grid: {self.robotRot} rad")
+            print(f"robot at {self.robot}, rotation relative to grid: {self.robotRot} rad")
         return
     
     def get_grid_size(self):
