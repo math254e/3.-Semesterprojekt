@@ -10,6 +10,12 @@ class waypointTrans:
     def getCommands(self):
         return self.commandList
 
+    def getHeading(self, deg = False):
+        if deg == True:
+            return math.degrees(self.finalHeading)
+        else:
+            return self.finalHeading
+
     def cleanup(self): # Remove 0 degree turn and 0m movement from command list
         turnVal = 0
         moveVal = 0
@@ -49,6 +55,7 @@ class waypointTrans:
             
             commandList.append(["move",dist]) # Each turn must be followed by a move
             heading = target
+            self.finalHeading = heading
         return commandList
 
 
@@ -73,6 +80,12 @@ class waypointTransImp: # Chooses shortest turn
 
     def getCommands(self):
         return self.commandList
+
+    def getHeading(self, deg = False):
+        if deg == True:
+            return math.degrees(self.finalHeading)
+        else:
+            return self.finalHeading
 
     def cleanup(self): # Remove 0 degree turn and 0m movement from command list
         turnVal = 0
@@ -130,6 +143,7 @@ class waypointTransImp: # Chooses shortest turn
             
             commandList.append(["move",dist]) # Each turn must be followed by a move
             heading = target
+            self.finalHeading = heading
         return commandList
 
     def circArc(self,r,angle):
