@@ -2,6 +2,9 @@ from dtmf import generate, parse
 import sounddevice as sd
 import numpy as np
 
+from comtypes import CoInitialize, CoUninitialize
+from pycaw.pycaw import AudioUtilities
+
 
 DTMF_FREQUENCIES = {}
 
@@ -13,6 +16,13 @@ for row, low in zip(rows, low_frequencies):
     for symbol, high in zip(row, high_frequencies):
         DTMF_FREQUENCIES[symbol] = (low, high)
 
+def set_windows_volume(percent):
+    CoInitialize()
+    try:
+        volume = AudioUtilities.GetSpeakers().EndpointVolume
+        volume.SetMasterVolumeLevelScalar(percent / 100, None)
+    finally:
+        CoUninitialize()
 
 class DTMFGenerator:
     def __init__(self):
@@ -39,23 +49,39 @@ class DTMFGenerator:
 
         signals = []
 
-        for _ in range(2):
-            for packet in packets:
-                if not isinstance(packet, str):
-                    raise ValueError("Each packet must be a string")
-                if not packet.startswith("*") or not packet.endswith("#"):
-                    raise ValueError("Each packet must start with '*' and end with '#'")
+        pause = np.zeros(int(self.sample_rate * 10), dtype=np.float32)
+        signals = []
 
-                for symbol in packet:
-                    if symbol not in DTMF_FREQUENCIES:
-                        raise ValueError(f"Unsupported DTMF symbol: {symbol}")
+        #set windows volume to minimum level we want to collect
 
-                parts = []
-                for symbol in packet:
-                    parts.append(self.generate_tone(symbol))
-                    parts.append(gap)
+        #volume_levels = [1,2,5,10,20,30,40,60,80,100]
+        volume_levels = [100,80,60,40,30,20,10,5,2,1]
+        #volume_levels = [3,6,10,20,30,40,60,80,100]
 
-                signals.append(np.concatenate(parts))
-        with sd.OutputStream(samplerate=self.sample_rate, channels=1, dtype="float32") as stream:
-            for signal in signals:
-                stream.write(signal)
+        for volume_level in volume_levels:
+
+            signals = []
+            set_windows_volume(volume_level)
+
+            for _ in range(3):
+
+                signals.append(pause)
+                for packet in packets:
+                    if not isinstance(packet, str):
+                        raise ValueError("Each packet must be a string")
+                    if not packet.startswith("*") or not packet.endswith("#"):
+                        raise ValueError("Each packet must start with '*' and end with '#'")
+
+                    for symbol in packet:
+                        if symbol not in DTMF_FREQUENCIES:
+                            raise ValueError(f"Unsupported DTMF symbol: {symbol}")
+
+                    parts = []
+                    for symbol in packet:
+                        parts.append(self.generate_tone(symbol))
+                        parts.append(gap)
+
+                    signals.append(np.concatenate(parts))
+            with sd.OutputStream(samplerate=self.sample_rate, channels=1, dtype="float32") as stream:
+                for signal in signals:
+                    stream.write(signal)

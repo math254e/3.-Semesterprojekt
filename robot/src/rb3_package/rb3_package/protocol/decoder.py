@@ -48,6 +48,8 @@ class ProtocolDecoder:
     def feed(self, chunk: str):
         if not isinstance(chunk, str):
             raise ValueError("Chunk must be a string")
+
+        print(f"SYMBOL {chunk!r}")
         
         self.buffer += chunk
 
@@ -77,6 +79,9 @@ class ProtocolDecoder:
                 continue
 
             packet_str = self.buffer[:end_idx + 1]
+
+            print(f"RECEIVED {packet_str}")
+
             self.buffer = self.buffer[end_idx + 1:]
 
             try:
@@ -100,6 +105,11 @@ class ProtocolDecoder:
 
             self.received_packet_ids.append(packet.id)
             if "?" in packet_str:
+
+                for position, (before, after) in enumerate(zip(packet_str, packet.symbols)):
+                    if before != after:
+                        print(f"CORRECTION packet={packet.id} position={position} {before}->{after}")
+
                 self.corrected_packets += 1
                 print(f"CORRECTED packet={packet.id} corrected_digits={packet_str.count('?')}")
                 print(f"Received:  {packet_str}")

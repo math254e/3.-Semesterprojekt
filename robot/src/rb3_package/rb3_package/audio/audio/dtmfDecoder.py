@@ -3,6 +3,8 @@ from numbers import Real
 from queue import Empty, Full, Queue
 from threading import Event
 
+from time import time
+
 expectedFrequenciesLow = [697, 770, 852, 941]
 expectedFrequenciesHigh = [1209, 1336, 1477]
 
@@ -42,10 +44,13 @@ class dtmfDecoder:
         #  its not used for every method...
         self.background_Noise_freq = []
         self.background_Noise_amp = []
+        self.rms_samples = []
 
         
 
     def run(self):
+
+        start_time = time() * 1000
 
         if self.calibrated_filter == None:
             pass
@@ -77,6 +82,9 @@ class dtmfDecoder:
                     continue
                 detection_samples = np.concatenate((self.preveous_block, current_block))
             rms = self.rms(detection_samples)
+            elapsed_time_ms = (time() * 1000) - start_time
+            self.rms_samples.append((rms, elapsed_time_ms))
+            print(f"RMS: {rms}, TIME: {elapsed_time_ms}\n")
 
             #This value is then compared to a threshold for silence
             # and also checks if a DTMF pair within sample is even strong enough
@@ -202,7 +210,10 @@ class dtmfDecoder:
         #looks at current_block which is audio samples and takes an
         #  audio mean which take negative values into account
         centered = block - np.mean(block)
-        return np.sqrt(np.mean(centered ** 2)) 
+
+        rms = np.sqrt(np.mean(centered ** 2)) 
+
+        return rms 
 
     def activeFilter(self, processed_samples):
         if self.filter_type == None:

@@ -70,7 +70,7 @@ class RobotNode(Node):
 #        self.route_queue.put(("end", None))
 
         self.decoder = ProtocolDecoder()
-        self.movement = movement(self, self.route_queue)
+        #self.movement = movement(self, self.route_queue)
 
         
 
@@ -101,7 +101,7 @@ def main():
     try:
         rclpy.spin(node)
     finally:
-        node.movement.stop()
+        #node.movement.stop()
         node.stop_workers()
         node.destroy_node()
         rclpy.shutdown()

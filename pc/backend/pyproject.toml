@@ -10,6 +10,8 @@ dependencies = [
     "numpy>=2.5.4",
     "opencv-python>=5.1.0.95",
     "pydantic>=2.14.3",
+    "pycaw; sys_platform == 'win32'",
+    "comtypes; sys_platform == 'win32'",
     "python-multipart>=0.0.34",
     "pyzbar>=0.1.9",
     "robot-protocol",
@@ -26,4 +28,3 @@ backend = "backend.main:main"
 [build-system]
 requires = ["uv_build>=0.10.8,<0.11.0"]
 build-backend = "uv_build"
-

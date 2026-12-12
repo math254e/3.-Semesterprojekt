@@ -11,8 +11,8 @@ In a second terminal, also starting from the repository root, install the fronte
 
 ```sh
 cd pc/frontend
-npm install
-npm run dev
+npm.cmd install
+npm.cmd run dev
 ```
 
 If PowerShell blocks `npm.ps1`, run these commands from `pc/frontend`:
