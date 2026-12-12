@@ -214,7 +214,7 @@
           <div class="direction-control">
             <div class="direction-heading"><span id="start-direction-label">Start direction</span><span>{startDirection}°</span></div>
             <div class="direction-buttons" role="group" aria-labelledby="start-direction-label">
-              {#each [0, 90, 180, 270] as direction}
+              {#each [0, 45, 90, 135, 180, 225, 270, 315] as direction}
                 <Button variant="outline" class="direction-button {startDirection === direction ? 'active' : ''}" aria-pressed={startDirection === direction} onclick={() => setStartDirection(direction)} disabled={busy}>{direction}°</Button>
               {/each}
             </div>
