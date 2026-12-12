@@ -1,3 +1,6 @@
+import json
+from time import monotonic
+
 from dtmf import generate, parse
 import sounddevice as sd
 import numpy as np
@@ -58,12 +61,13 @@ class DTMFGenerator:
         volume_levels = [100,80,60,40,30,20,10,5,2,1]
         #volume_levels = [3,6,10,20,30,40,60,80,100]
 
+        started = monotonic()
         for volume_level in volume_levels:
 
             signals = []
             set_windows_volume(volume_level)
 
-            for _ in range(3):
+            for _ in range(5):
 
                 signals.append(pause)
                 for packet in packets:
@@ -83,5 +87,15 @@ class DTMFGenerator:
 
                     signals.append(np.concatenate(parts))
             with sd.OutputStream(samplerate=self.sample_rate, channels=1, dtype="float32") as stream:
-                for signal in signals:
+                for i, signal in enumerate(signals):
+                    repetition, offset = divmod(i, len(packets) + 1)
+                    if offset == 1:
+                        trial = {
+                            "volume_percent": volume_level,
+                            "repeat": repetition + 1,
+                            "elapsed_seconds": monotonic() - started,
+                            "duration_seconds": sum(map(len, signals[i:i + len(packets)])) / self.sample_rate,
+                            "packets": packets,
+                        }
+                        print(f"DTMF_TRIAL {json.dumps(trial)}", flush=True)
                     stream.write(signal)

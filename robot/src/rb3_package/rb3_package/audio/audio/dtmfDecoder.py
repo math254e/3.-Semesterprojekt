@@ -74,6 +74,11 @@ class dtmfDecoder:
             except Empty:
                 continue
 
+            block_rms = self.rms(current_block)
+            elapsed_time_ms = (time() * 1000) - start_time
+            self.rms_samples.append((block_rms, elapsed_time_ms))
+            print(f"RMS: {block_rms}, TIME: {elapsed_time_ms}\n")
+
             detection_samples = current_block
             if self.processing_method == "goertzel":
                 if self.preveous_block is None:
@@ -81,10 +86,10 @@ class dtmfDecoder:
                     self._put_tone(None)
                     continue
                 detection_samples = np.concatenate((self.preveous_block, current_block))
-            rms = self.rms(detection_samples)
-            elapsed_time_ms = (time() * 1000) - start_time
-            self.rms_samples.append((rms, elapsed_time_ms))
-            print(f"RMS: {rms}, TIME: {elapsed_time_ms}\n")
+            if self.processing_method == "goertzel":
+                rms = self.rms(detection_samples)
+            else:
+                rms = block_rms
 
             #This value is then compared to a threshold for silence
             # and also checks if a DTMF pair within sample is even strong enough
@@ -403,8 +408,9 @@ class dtmfDecoder:
     def processSignal(self, samples):
         sample_count = len(samples)
 
-        spectrum = np.fft.rfft(samples)
-        frequencies = np.fft.rfftfreq(sample_count, d = 1 / self.sample_rate)
+        fft_size = 2 * sample_count
+        spectrum = np.fft.rfft(samples, n=fft_size)
+        frequencies = np.fft.rfftfreq(fft_size, d = 1 / self.sample_rate)
         amplitudes = 2 * np.abs(spectrum) / sample_count
         return frequencies, amplitudes
 
