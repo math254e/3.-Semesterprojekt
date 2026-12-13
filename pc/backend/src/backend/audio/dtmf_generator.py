@@ -50,15 +50,20 @@ class DTMFGenerator:
         gap_samples = int(self.sample_rate * self.gap_duration)
         gap = np.zeros(gap_samples, dtype=np.float32)
 
+        packet_pause = np.zeros(int(1.25 * self.sample_rate), dtype=np.float32)
+
         signals = []
 
-        pause = np.zeros(int(self.sample_rate * 10), dtype=np.float32)
+        pause = np.zeros(int(self.sample_rate * 5), dtype=np.float32)
+
         signals = []
 
         #set windows volume to minimum level we want to collect
 
         #volume_levels = [1,2,5,10,20,30,40,60,80,100]
-        volume_levels = [100,80,60,40,30,20,10,5,2,1]
+
+        volume_levels = [100,80,60,40,30,20,10,8,6] 
+        #volume_levels = [60,40,30,20,10,5]
         #volume_levels = [3,6,10,20,30,40,60,80,100]
 
         started = monotonic()
@@ -67,10 +72,10 @@ class DTMFGenerator:
             signals = []
             set_windows_volume(volume_level)
 
-            for _ in range(5):
+            for _ in range(3):
 
                 signals.append(pause)
-                for packet in packets:
+                for packet_index, packet in enumerate(packets):
                     if not isinstance(packet, str):
                         raise ValueError("Each packet must be a string")
                     if not packet.startswith("*") or not packet.endswith("#"):
