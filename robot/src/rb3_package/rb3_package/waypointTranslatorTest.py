@@ -19,7 +19,7 @@ from waypointTranslator import waypointTrans, waypointTransImp
 
 #print("--------PATH_21--------")
 #test21 = waypointTransImp(path21,0.0)
-#rint(test21.getCommands())
+#print(test21.getCommands())
 #print("--------PATH_22--------")
 #test22 = waypointTransImp(path22,0.0)
 #print(test22.getCommands())
